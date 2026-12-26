@@ -17,7 +17,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: implementa el botón reutilizable `ThemeToggle` conectado a `useTheme()`, con accesibilidad completa por teclado y ARIA (`aria-label` estable + `aria-pressed`), etiquetas en inglés por defecto sobrescribibles vía `labels` para `#2`, tokens de `DESIGN.md`/`globals.css` y respeto a `prefers-reduced-motion`, junto con sus pruebas de componente.
 
-- [ ] **T3 — Wire anti-flash script and `ThemeProvider` in `RootLayout`, mount toggle on home, and add E2E tests**
+- [x] **T3 — Wire anti-flash script and `ThemeProvider` in `RootLayout`, mount toggle on home, and add E2E tests**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/app/layout.tsx`, `src/app/page.tsx`, `e2e/theme.spec.ts`
   - `complejidad:` baja
