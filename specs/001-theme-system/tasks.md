@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Implement theme store, anti-flash script, `ThemeProvider`, and `useTheme` hook**
+- [x] **T1 — Implement theme store, anti-flash script, `ThemeProvider`, and `useTheme` hook**
   - `cubre:` CA-1, CA-2, CA-4
   - `archivos:` `src/lib/theme/theme.ts`, `src/lib/theme/theme-provider.tsx`, `src/lib/theme/index.ts`, `src/lib/theme/theme-provider.test.tsx`
   - `complejidad:` media

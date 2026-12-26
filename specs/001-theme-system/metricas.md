@@ -19,3 +19,5 @@
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
+| T1 | `src/lib/theme/theme-provider.tsx`: `getServerSnapshot` retorna `DEFAULT_THEME` en lugar de `defaultTheme` -> propuesta: retornar `defaultTheme` para coherencia SSR si se pasa la prop | No |
+| T1 | `src/lib/theme/theme-provider.tsx`: `value` se recrea en cada render -> propuesta: envolver `value` en `useMemo` con `[theme, store]` para evitar re-renders innecesarios de consumidores | No |
