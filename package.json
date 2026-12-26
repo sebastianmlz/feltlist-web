@@ -1,0 +1,56 @@
+{
+  "name": "feltlist-web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "format:check": "prettier --check .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --pass-with-no-tests",
+    "openapi:sync": "node scripts/sync-openapi.mjs",
+    "openapi:types": "openapi-typescript openapi/openapi.json -o src/lib/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "tailwind-merge": "^3.4.0",
+    "tw-animate-css": "^1.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "jsdom": "^31.3.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.6.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

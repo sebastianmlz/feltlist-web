@@ -1,0 +1,889 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getInfo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Service health and version check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/playlists/generate": {
+      "post": {
+        "operationId": "PlaylistsController_generate",
+        "parameters": [
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Optional client-supplied correlation ID (1–128 chars matching [\\w.:-]+). Echoed in responses; a UUID is generated when omitted or invalid.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "trace-abc-123"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneratePlaylistRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified playlist",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneratePlaylistResponseDto"
+                },
+                "examples": {
+                  "completePlaylist": {
+                    "summary": "Complete playlist meeting all constraints",
+                    "value": {
+                      "title": "Late Night Lofi Study",
+                      "moodSummary": "Warm instrumental beats for deep focus.",
+                      "coverCollageUrls": [
+                        "https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg"
+                      ],
+                      "totalDurationSec": 210,
+                      "trackCount": 1,
+                      "fulfillment": {
+                        "status": "complete",
+                        "reason": null,
+                        "missingTracks": 0,
+                        "missingDurationSec": 0,
+                        "durationDeltaSec": null,
+                        "durationWithinTolerance": null
+                      },
+                      "constraintsApplied": {
+                        "targetTrackCount": 1,
+                        "allowExplicit": false,
+                        "popularityBalance": "balanced",
+                        "moodTags": [
+                          "lofi",
+                          "focus"
+                        ]
+                      },
+                      "attribution": {
+                        "providers": [
+                          "deezer"
+                        ],
+                        "deezer": {
+                          "name": "Deezer",
+                          "url": "https://www.deezer.com"
+                        }
+                      },
+                      "metrics": {
+                        "llmCalls": 1,
+                        "retryCount": 0,
+                        "retryOutcome": "not_needed",
+                        "resolvedCount": 1,
+                        "fallbackUsedCount": 0,
+                        "latencyMs": 1120
+                      },
+                      "tracks": [
+                        {
+                          "isrc": "USRC17607839",
+                          "deezerTrackId": "101",
+                          "title": "Midnight Desk",
+                          "artist": "Loft Tape",
+                          "album": "Quiet Hours",
+                          "durationSec": 210,
+                          "explicit": false,
+                          "popularityRank": 410000,
+                          "coverUrl": "https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg",
+                          "previewUrl": "https://cdns-preview.dzcdn.net/stream/101.mp3",
+                          "previewSource": "deezer",
+                          "externalUrl": "https://www.deezer.com/track/101",
+                          "reason": "Relaxed instrumental beat for studying."
+                        }
+                      ]
+                    }
+                  },
+                  "partialPlaylist": {
+                    "summary": "Partial playlist after retry including a track without preview",
+                    "value": {
+                      "title": "Rare Ambient Finds",
+                      "moodSummary": "Atmospheric ambient cuts with partial catalog coverage after one retry.",
+                      "coverCollageUrls": [],
+                      "totalDurationSec": 195,
+                      "trackCount": 1,
+                      "fulfillment": {
+                        "status": "partial",
+                        "reason": "insufficient_tracks",
+                        "missingTracks": 2,
+                        "missingDurationSec": 0,
+                        "durationDeltaSec": null,
+                        "durationWithinTolerance": null
+                      },
+                      "constraintsApplied": {
+                        "targetTrackCount": 3,
+                        "allowExplicit": false,
+                        "popularityBalance": "discovery",
+                        "moodTags": [
+                          "ambient",
+                          "minimal"
+                        ]
+                      },
+                      "attribution": {
+                        "providers": [
+                          "deezer"
+                        ],
+                        "deezer": {
+                          "name": "Deezer",
+                          "url": "https://www.deezer.com"
+                        }
+                      },
+                      "metrics": {
+                        "llmCalls": 2,
+                        "retryCount": 1,
+                        "retryOutcome": "succeeded",
+                        "resolvedCount": 1,
+                        "fallbackUsedCount": 0,
+                        "latencyMs": 2450
+                      },
+                      "tracks": [
+                        {
+                          "isrc": null,
+                          "deezerTrackId": "202",
+                          "title": "Rain On Glass",
+                          "artist": "Paper Clouds",
+                          "album": "Soft Focus",
+                          "durationSec": 195,
+                          "explicit": false,
+                          "popularityRank": 120000,
+                          "coverUrl": null,
+                          "previewUrl": null,
+                          "previewSource": "none",
+                          "externalUrl": "https://www.deezer.com/track/202"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "validationError": {
+                    "summary": "Invalid or out-of-range prompt",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Validation failed",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f",
+                        "details": [
+                          "prompt must be longer than or equal to 3 characters"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No valid tracks found",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "insufficientTracks": {
+                    "summary": "No valid tracks resolved after retry",
+                    "value": {
+                      "error": {
+                        "code": "INSUFFICIENT_TRACKS",
+                        "message": "No valid tracks could be assembled",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f",
+                        "details": {
+                          "reason": "no_valid_tracks",
+                          "resolvedCount": 0,
+                          "rejectedCount": 0,
+                          "unresolvedCount": 12,
+                          "retryCount": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (RATE_LIMITED per-IP throttling with Retry-After header) or upstream LLM quota exceeded (LLM_QUOTA_EXCEEDED without Retry-After)",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              },
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds until the client may retry. Present on per-IP RATE_LIMITED responses; omitted on upstream LLM_QUOTA_EXCEEDED responses.",
+                "schema": {
+                  "type": "string",
+                  "example": "60"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Per-IP rate limit exceeded (includes Retry-After header)",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMITED",
+                        "message": "Too many requests, please try again later",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                      }
+                    }
+                  },
+                  "llmQuotaExceeded": {
+                    "summary": "Upstream LLM quota exceeded (no Retry-After header)",
+                    "value": {
+                      "error": {
+                        "code": "LLM_QUOTA_EXCEEDED",
+                        "message": "LLM quota exceeded",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal server error (INTERNAL_ERROR)",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Unexpected unhandled failure",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Internal server error",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LLM or catalog unavailable",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "llmUnavailable": {
+                    "summary": "Upstream LLM provider unavailable",
+                    "value": {
+                      "error": {
+                        "code": "LLM_UNAVAILABLE",
+                        "message": "LLM provider unavailable",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Request or upstream timed out",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation ID echoed from the request or generated as a UUID",
+                "schema": {
+                  "type": "string",
+                  "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                },
+                "examples": {
+                  "requestTimeout": {
+                    "summary": "Overall request deadline exceeded",
+                    "value": {
+                      "error": {
+                        "code": "REQUEST_TIMEOUT",
+                        "message": "Request timed out",
+                        "requestId": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate a verified playlist from a mood or context prompt",
+        "tags": [
+          "playlists"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "FeltList Agent API",
+    "description": "Agentic playlist generation API built with NestJS, LangGraph and Gemini.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "health",
+      "description": "Service health and version checks"
+    },
+    {
+      "name": "playlists",
+      "description": "Generate verified playlists from mood or context prompts"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok",
+            "enum": [
+              "ok"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "uptimeSec": {
+            "type": "number",
+            "example": 42,
+            "description": "Process uptime in whole seconds"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "uptimeSec"
+        ]
+      },
+      "GeneratePlaylistRequestDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Free-text mood, activity, or context prompt used to generate the playlist (3–1000 Unicode code points after trimming whitespace)",
+            "example": "30 minutes of upbeat indie rock for a morning run, no explicit lyrics",
+            "minLength": 3,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "PlaylistFulfillmentDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "example": "complete"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "insufficient_tracks",
+              "insufficient_duration",
+              "duration_exceeds_target",
+              "duration_outside_tolerance"
+            ],
+            "example": null
+          },
+          "missingTracks": {
+            "type": "number",
+            "example": 0
+          },
+          "missingDurationSec": {
+            "type": "number",
+            "example": 0
+          },
+          "durationDeltaSec": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "durationWithinTolerance": {
+            "type": "boolean",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "missingTracks",
+          "missingDurationSec",
+          "durationDeltaSec",
+          "durationWithinTolerance"
+        ]
+      },
+      "PlaylistConstraintsAppliedDto": {
+        "type": "object",
+        "properties": {
+          "targetDurationSec": {
+            "type": "number"
+          },
+          "targetTrackCount": {
+            "type": "number"
+          },
+          "allowExplicit": {
+            "type": "boolean"
+          },
+          "popularityBalance": {
+            "type": "string",
+            "enum": [
+              "hits",
+              "balanced",
+              "discovery"
+            ]
+          },
+          "moodTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seedArtists": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedArtists": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "allowExplicit",
+          "popularityBalance",
+          "moodTags"
+        ]
+      },
+      "DeezerAttributionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "Deezer"
+            ],
+            "example": "Deezer"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://www.deezer.com"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "ItunesAttributionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "iTunes"
+            ],
+            "example": "iTunes"
+          },
+          "notice": {
+            "type": "string",
+            "example": "provided courtesy of iTunes"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://www.apple.com/itunes/"
+          }
+        },
+        "required": [
+          "name",
+          "notice",
+          "url"
+        ]
+      },
+      "PlaylistAttributionDto": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "example": [
+              "deezer"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "deezer",
+                "itunes"
+              ]
+            }
+          },
+          "deezer": {
+            "$ref": "#/components/schemas/DeezerAttributionDto"
+          },
+          "itunes": {
+            "$ref": "#/components/schemas/ItunesAttributionDto"
+          }
+        },
+        "required": [
+          "providers",
+          "deezer"
+        ]
+      },
+      "PlaylistMetricsDto": {
+        "type": "object",
+        "properties": {
+          "llmCalls": {
+            "type": "number",
+            "example": 1
+          },
+          "retryCount": {
+            "type": "number",
+            "example": 0,
+            "description": "Number of LLM retry attempts actually executed by fill_gaps (0 or 1). Skipped retries due to insufficient time budget do not increment this counter."
+          },
+          "retryOutcome": {
+            "type": "string",
+            "enum": [
+              "not_needed",
+              "succeeded",
+              "failed",
+              "skipped_budget"
+            ],
+            "example": "not_needed",
+            "description": "Observable outcome of the retry step: not_needed when pass 1 met constraints, skipped_budget when fill_gaps was skipped due to insufficient remaining time, failed when a retry attempt failed or timed out while keeping pass 1 tracks, or succeeded when fill_gaps returned valid proposals."
+          },
+          "resolvedCount": {
+            "type": "number",
+            "example": 16
+          },
+          "fallbackUsedCount": {
+            "type": "number",
+            "example": 1
+          },
+          "latencyMs": {
+            "type": "number",
+            "example": 2340
+          }
+        },
+        "required": [
+          "llmCalls",
+          "retryCount",
+          "retryOutcome",
+          "resolvedCount",
+          "fallbackUsedCount",
+          "latencyMs"
+        ]
+      },
+      "PlaylistTrackDto": {
+        "type": "object",
+        "properties": {
+          "isrc": {
+            "type": "string",
+            "nullable": true
+          },
+          "deezerTrackId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "album": {
+            "type": "string"
+          },
+          "durationSec": {
+            "type": "number"
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "popularityRank": {
+            "type": "number"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previewSource": {
+            "type": "string",
+            "enum": [
+              "deezer",
+              "itunes",
+              "none"
+            ]
+          },
+          "externalUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "isrc",
+          "deezerTrackId",
+          "title",
+          "artist",
+          "album",
+          "durationSec",
+          "explicit",
+          "popularityRank",
+          "coverUrl",
+          "previewUrl",
+          "previewSource",
+          "externalUrl"
+        ]
+      },
+      "GeneratePlaylistResponseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "moodSummary": {
+            "type": "string"
+          },
+          "coverCollageUrls": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "totalDurationSec": {
+            "type": "number"
+          },
+          "trackCount": {
+            "type": "number"
+          },
+          "fulfillment": {
+            "$ref": "#/components/schemas/PlaylistFulfillmentDto"
+          },
+          "constraintsApplied": {
+            "$ref": "#/components/schemas/PlaylistConstraintsAppliedDto"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/PlaylistAttributionDto"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/PlaylistMetricsDto"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaylistTrackDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "moodSummary",
+          "coverCollageUrls",
+          "totalDurationSec",
+          "trackCount",
+          "fulfillment",
+          "constraintsApplied",
+          "attribution",
+          "metrics",
+          "tracks"
+        ]
+      },
+      "ErrorDetailDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "LLM_QUOTA_EXCEEDED",
+              "LLM_UNAVAILABLE",
+              "CATALOG_UNAVAILABLE",
+              "INSUFFICIENT_TRACKS",
+              "RATE_LIMITED",
+              "REQUEST_TIMEOUT",
+              "NOT_FOUND",
+              "INTERNAL_ERROR"
+            ],
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation failed"
+          },
+          "requestId": {
+            "type": "string",
+            "example": "8b2c4e2a-5f2b-4d7c-9c2a-1e8b3c4d5e6f"
+          },
+          "details": {
+            "description": "Optional structured error details (e.g., validation error list or domain diagnostic metadata)",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ]
+      },
+      "ErrorEnvelopeDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetailDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  }
+}

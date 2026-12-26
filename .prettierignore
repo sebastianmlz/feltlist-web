@@ -1,0 +1,11 @@
+.next/
+out/
+build/
+node_modules/
+.agents/
+.sdd/
+openapi/
+src/lib/api/schema.d.ts
+pnpm-lock.yaml
+playwright-report/
+test-results/

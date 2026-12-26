@@ -1,0 +1,33 @@
+﻿# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Environment
+.e
+nv
+.e
+nv.*
+!.e
+nv.example
+
+# SDD transient artifacts
+.sdd/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

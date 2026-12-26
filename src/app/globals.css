@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Light mode — Apple editorial canvas with calibrated Wrapped accents */
+  --background: #f8f8fa;
+  --foreground: #0d0d12;
+  --card: #ffffff;
+  --card-foreground: #0d0d12;
+  --popover: #ffffff;
+  --popover-foreground: #0d0d12;
+  --primary: #0d0d12;
+  --primary-foreground: #f8f8fa;
+  --secondary: #efeff4;
+  --secondary-foreground: #1c1c24;
+  --muted: #ececf2;
+  --muted-foreground: #5a5a68;
+  --accent: #e8e8f0;
+  --accent-foreground: #0d0d12;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --border: rgba(13, 13, 18, 0.1);
+  --input: rgba(13, 13, 18, 0.14);
+  --ring: #0066ff;
+  --radius: 1rem;
+
+  /* Wrapped energy spectrum (calibrated for light surfaces) */
+  --felt-blue: #0066ff;
+  --felt-coral: #e5384f;
+  --felt-green: #149e47;
+  --felt-amber: #c97a00;
+  --felt-orange: #e05319;
+
+  /* Glass surface tokens */
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(13, 13, 18, 0.12);
+  --glass-shadow: 0 20px 50px rgba(13, 13, 18, 0.1);
+}
+
+.dark {
+  /* Dark mode — Spotify / Raycast deep canvas with phosphorescent Wrapped accents */
+  --background: #09090b;
+  --foreground: #f4f4f7;
+  --card: #121216;
+  --card-foreground: #f4f4f7;
+  --popover: #141419;
+  --popover-foreground: #f4f4f7;
+  --primary: #f4f4f7;
+  --primary-foreground: #09090b;
+  --secondary: #18181f;
+  --secondary-foreground: #e6e6ee;
+  --muted: #1b1b22;
+  --muted-foreground: #9b9baa;
+  --accent: #22222c;
+  --accent-foreground: #f4f4f7;
+  --destructive: #ff4558;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #2f80ff;
+
+  /* Wrapped energy spectrum (phosphorescent on dark) */
+  --felt-blue: #2f80ff;
+  --felt-coral: #ff3b5c;
+  --felt-green: #1ed760;
+  --felt-amber: #ffd23f;
+  --felt-orange: #ff6b2c;
+
+  /* Glass surface tokens */
+  --glass-bg: rgba(18, 18, 24, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-felt-blue: var(--felt-blue);
+  --color-felt-coral: var(--felt-coral);
+  --color-felt-green: var(--felt-green);
+  --color-felt-amber: var(--felt-amber);
+  --color-felt-orange: var(--felt-orange);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
