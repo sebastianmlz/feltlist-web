@@ -11,7 +11,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: crea el núcleo del sistema de temas (`Theme`, `DEFAULT_THEME`, `THEME_STORAGE_KEY`, lectura/escritura segura en `localStorage` con fallback a `"dark"`, sincronización al DOM de `.dark` y `color-scheme`, `getThemeInitScript()`, `ThemeProvider` con soporte multi-pestaña compatible con React 19 y `useTheme()`) junto con sus pruebas unitarias.
 
-- [ ] **T2 — Build accessible, i18n-ready `ThemeToggle` control**
+- [x] **T2 — Build accessible, i18n-ready `ThemeToggle` control**
   - `cubre:` CA-2, CA-3, CA-5
   - `archivos:` `src/components/ui/theme-toggle.tsx`, `src/components/ui/theme-toggle.test.tsx`
   - `complejidad:` baja

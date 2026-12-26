@@ -21,3 +21,5 @@
 | --- | --- | :-: |
 | T1 | `src/lib/theme/theme-provider.tsx`: `getServerSnapshot` retorna `DEFAULT_THEME` en lugar de `defaultTheme` -> propuesta: retornar `defaultTheme` para coherencia SSR si se pasa la prop | No |
 | T1 | `src/lib/theme/theme-provider.tsx`: `value` se recrea en cada render -> propuesta: envolver `value` en `useMemo` con `[theme, store]` para evitar re-renders innecesarios de consumidores | No |
+| T2 | `src/components/ui/theme-toggle.tsx`: usa `border-(--glass-border)!` por el reset `* { border-color: var(--border) }` sin `@layer base` en `globals.css` -> propuesta: mover ese reset a `@layer base` en un ajuste futuro para evitar `!important` | No |
+| T2 | `src/components/ui/theme-toggle.tsx`: no incluye `touch-manipulation` -> propuesta: agregar `touch-manipulation` para evitar retraso de doble tap en táctil | No |
