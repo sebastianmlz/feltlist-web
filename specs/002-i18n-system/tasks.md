@@ -23,7 +23,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: implementa el control segmentado reutilizable `LanguageToggle` (`EN` / `ES`) conectado a `useI18n()`, con `role="group"`, `aria-pressed` por opción, navegación completa por teclado, tokens CSS de `DESIGN.md`/`globals.css` (recordando `border-(--glass-border)!` en Tailwind v4), soporte Dark/Light y `prefers-reduced-motion`, junto con sus pruebas de componente.
 
-- [ ] **T4 — Wire `LanguageProvider` in `RootLayout`, localize `HomePage`, and add E2E tests**
+- [x] **T4 — Wire `LanguageProvider` in `RootLayout`, localize `HomePage`, and add E2E tests**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/layout.tsx`, `src/app/page.tsx`, `e2e/i18n.spec.ts`
   - `complejidad:` baja

@@ -7,7 +7,7 @@
 | T1 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 56 unit, 4 e2e) |
 | T2 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 73 unit, 4 e2e) |
 | T3 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 82 unit, 4 e2e) |
-| T4 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
+| T4 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 82 unit, 10 e2e) |
 
 ## Auditorías
 
