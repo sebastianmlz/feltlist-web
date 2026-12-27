@@ -4,7 +4,7 @@
 
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
-| T1 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
+| T1 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 56 unit, 4 e2e) |
 | T2 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
 | T3 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
 | T4 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
@@ -20,3 +20,4 @@
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
+| T1 | `src/lib/i18n/locale.test.ts`: el test de interpolación muta `dictionaries.en.home.tagline` en `try/finally` -> propuesta: si se congelan los diccionarios con `readonly`/`Object.freeze`, probar la interpolación contra una clave parametrizada o helper interno. | pendiente |

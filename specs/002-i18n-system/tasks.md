@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Implement typed `en`/`es` dictionaries and locale persistence helpers**
+- [x] **T1 — Implement typed `en`/`es` dictionaries and locale persistence helpers**
   - `cubre:` CA-1, CA-4
   - `archivos:` `src/lib/i18n/locale.ts`, `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`
   - `complejidad:` baja
