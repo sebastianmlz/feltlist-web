@@ -5,7 +5,7 @@
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
 | T1 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 56 unit, 4 e2e) |
-| T2 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
+| T2 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en intento 1 (lint, typecheck, 73 unit, 4 e2e) |
 | T3 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
 | T4 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
 
@@ -21,3 +21,5 @@
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
 | T1 | `src/lib/i18n/locale.test.ts`: el test de interpolación muta `dictionaries.en.home.tagline` en `try/finally` -> propuesta: si se congelan los diccionarios con `readonly`/`Object.freeze`, probar la interpolación contra una clave parametrizada o helper interno. | pendiente |
+| T2 | `src/lib/i18n/language-provider.tsx`: usar `defaultLocale` en el reset de `onStorage` -> propuesta: al recibir `removeItem`/`clear`, restaurar `defaultLocale` en vez de `DEFAULT_LOCALE` fijo. | pendiente |
+| T2 | `src/lib/i18n/language-provider.test.tsx`: añadir cobertura de evento `storage` con `storageArea` distinta (`sessionStorage`) -> propuesta: verificar que eventos de `sessionStorage` se ignoren si aplica. | pendiente |

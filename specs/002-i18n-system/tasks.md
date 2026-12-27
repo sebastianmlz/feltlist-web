@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: define `Locale`, `DEFAULT_LOCALE`, `LOCALE_STORAGE_KEY`, lectura/escritura segura en `localStorage`, sincronización de `html[lang]` y `getLocaleInitScript()`, junto con los diccionarios tipados `en`/`es` (`Dictionary`, `TranslationKey`, `translate` con interpolación opcional) y sus pruebas unitarias.
 
-- [ ] **T2 — Implement `LanguageProvider` and `useI18n` hook with cross-tab sync**
+- [x] **T2 — Implement `LanguageProvider` and `useI18n` hook with cross-tab sync**
   - `cubre:` CA-1, CA-2, CA-4
   - `archivos:` `src/lib/i18n/language-provider.tsx`, `src/lib/i18n/index.ts`, `src/lib/i18n/language-provider.test.tsx`
   - `complejidad:` media
