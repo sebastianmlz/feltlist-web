@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: crea `LanguageProvider` (basado en `useSyncExternalStore` compatible con React 19 y `cacheComponents: true`) y `useI18n()` con persistencia en `localStorage`, actualización inmediata de `document.documentElement.lang`, sincronización cross-tab vía evento `storage` (incluyendo `removeItem`/`clear`), barrel export y pruebas unitarias.
 
-- [ ] **T3 — Build accessible `LanguageToggle` (`EN` / `ES`) control**
+- [x] **T3 — Build accessible `LanguageToggle` (`EN` / `ES`) control**
   - `cubre:` CA-2, CA-3
   - `archivos:` `src/components/ui/language-toggle.tsx`, `src/components/ui/language-toggle.test.tsx`
   - `complejidad:` baja
