@@ -298,6 +298,66 @@ describe("ThemeProvider and useTheme", () => {
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
+  it("CA-2: resets theme to DEFAULT_THEME when a cross-tab storage event removes feltlist-theme", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
+
+    render(
+      <ThemeProvider>
+        <ThemeConsumer />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole("status", { name: "Current theme" }).textContent).toBe("light");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.style.colorScheme).toBe("light");
+
+    act(() => {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: THEME_STORAGE_KEY,
+          oldValue: "light",
+          newValue: null,
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+
+    expect(screen.getByRole("status", { name: "Current theme" }).textContent).toBe(DEFAULT_THEME);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+  });
+
+  it("CA-2: resets theme to DEFAULT_THEME when a cross-tab storage event clears localStorage", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
+
+    render(
+      <ThemeProvider>
+        <ThemeConsumer />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole("status", { name: "Current theme" }).textContent).toBe("light");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.style.colorScheme).toBe("light");
+
+    act(() => {
+      window.localStorage.clear();
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: null,
+          oldValue: null,
+          newValue: null,
+          storageArea: window.localStorage,
+        }),
+      );
+    });
+
+    expect(screen.getByRole("status", { name: "Current theme" }).textContent).toBe(DEFAULT_THEME);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.style.colorScheme).toBe("dark");
+  });
+
   it("CA-2: ignores cross-tab storage events with invalid values or unrelated keys", () => {
     render(
       <ThemeProvider>

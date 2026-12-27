@@ -33,7 +33,7 @@ export function ThemeToggle({ className, labels }: ThemeToggleProps): React.JSX.
       title={isDark ? switchToLight : switchToDark}
       onClick={toggleTheme}
       className={cn(
-        "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full",
+        "inline-flex size-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full",
         "border border-(--glass-border)! bg-(--glass-bg) text-foreground backdrop-blur-md",
         "hover:bg-accent active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
         "motion-safe:transition-[background-color,scale] motion-safe:active:scale-95",

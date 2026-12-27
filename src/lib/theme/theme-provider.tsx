@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
 
 import {
   DEFAULT_THEME,
@@ -41,7 +41,9 @@ function createThemeStore(defaultTheme: Theme) {
   }
 
   function onStorage(event: StorageEvent) {
-    if (event.key === THEME_STORAGE_KEY && isTheme(event.newValue)) {
+    if (event.key === null || (event.key === THEME_STORAGE_KEY && event.newValue === null)) {
+      update(DEFAULT_THEME);
+    } else if (event.key === THEME_STORAGE_KEY && isTheme(event.newValue)) {
       update(event.newValue);
     }
   }
@@ -60,7 +62,7 @@ function createThemeStore(defaultTheme: Theme) {
   return {
     subscribe,
     getSnapshot: () => current,
-    getServerSnapshot: () => DEFAULT_THEME,
+    getServerSnapshot: () => defaultTheme,
     setTheme,
     toggleTheme: () => setTheme(current === "dark" ? "light" : "dark"),
   };
@@ -69,7 +71,10 @@ function createThemeStore(defaultTheme: Theme) {
 export function ThemeProvider({ children, defaultTheme = DEFAULT_THEME }: ThemeProviderProps) {
   const [store] = useState(() => createThemeStore(defaultTheme));
   const theme = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
-  const value = { theme, setTheme: store.setTheme, toggleTheme: store.toggleTheme };
+  const value = useMemo(
+    () => ({ theme, setTheme: store.setTheme, toggleTheme: store.toggleTheme }),
+    [theme, store],
+  );
 
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }

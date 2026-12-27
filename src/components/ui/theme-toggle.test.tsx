@@ -1,4 +1,5 @@
-import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { THEME_STORAGE_KEY, ThemeProvider } from "@/lib/theme";
@@ -21,33 +22,6 @@ function renderWithProvider(props: ThemeToggleProps = {}) {
       <ThemeToggle {...props} />
     </ThemeProvider>,
   );
-}
-
-/**
- * Simulates native browser keyboard activation for Enter / Space on a focused button
- * without requiring redundant key handlers on a native `<button type="button">`.
- */
-function activateWithKey(element: HTMLElement, key: "Enter" | " "): void {
-  const pressedBefore = element.getAttribute("aria-pressed");
-  const keyDownEvent = createEvent.keyDown(element, { key, bubbles: true, cancelable: true });
-  fireEvent(element, keyDownEvent);
-
-  let prevented = keyDownEvent.defaultPrevented;
-  if (key === " ") {
-    const keyUpEvent = createEvent.keyUp(element, { key, bubbles: true, cancelable: true });
-    fireEvent(element, keyUpEvent);
-    prevented = prevented || keyUpEvent.defaultPrevented;
-  }
-
-  const changedByKeyHandler = element.getAttribute("aria-pressed") !== pressedBefore;
-  if (
-    !changedByKeyHandler &&
-    !prevented &&
-    element instanceof HTMLButtonElement &&
-    !element.disabled
-  ) {
-    fireEvent.click(element);
-  }
 }
 
 beforeEach(() => {
@@ -143,21 +117,22 @@ describe("ThemeToggle", () => {
     expect(button.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("CA-3: toggles theme when activated via Enter and Space keys", () => {
+  it("CA-3: toggles theme when activated via Enter and Space keys", async () => {
+    const user = userEvent.setup();
     renderWithProvider();
 
     const button = screen.getByRole("button", { name: "Dark mode" });
-    button.focus();
+    await user.tab();
     expect(document.activeElement).toBe(button);
 
-    activateWithKey(button, "Enter");
+    await user.keyboard("{Enter}");
 
     expect(button.getAttribute("aria-pressed")).toBe("false");
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(document.documentElement.style.colorScheme).toBe("light");
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
 
-    activateWithKey(button, " ");
+    await user.keyboard(" ");
 
     expect(button.getAttribute("aria-pressed")).toBe("true");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
