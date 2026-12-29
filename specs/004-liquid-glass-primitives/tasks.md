@@ -11,7 +11,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa la detección cliente-segura de WebGL2 y `prefers-reduced-motion` vía `useSyncExternalStore` (sin mismatches de hidratación ni `setState` en `useEffect`) y el primitivo base `GlassSurface` con capa WebGL2 decorativa (`aria-hidden="true"`) + degradación limpia a CSS `backdrop-filter` (`--glass-bg`, `--glass-border` con `!`, `--glass-shadow`) ante ausencia de WebGL2, `prefers-reduced-motion` o `webglcontextlost`, junto con pruebas unitarias offline para ambas rutas.
 
-- [ ] **T2 — Implement focalized `GlassCard`, `GlassButton` and `GlassActionButton` primitives**
+- [x] **T2 — Implement focalized `GlassCard`, `GlassButton` and `GlassActionButton` primitives**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/ui/glass-card.tsx`, `src/components/ui/glass-button.tsx`, `src/components/ui/glass-controls.test.tsx`
   - `complejidad:` media
