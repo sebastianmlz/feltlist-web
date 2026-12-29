@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Define typed API aliases and unified error mapper**
+- [x] **T1 — Define typed API aliases and unified error mapper**
   - `cubre:` CA-2, CA-4
   - `archivos:` `src/lib/api/types.ts`, `src/lib/api/errors.ts`, `src/lib/api/errors.test.ts`
   - `complejidad:` media
