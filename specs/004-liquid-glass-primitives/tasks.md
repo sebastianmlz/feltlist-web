@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add WebGL2 / reduced-motion capability detection and base `GlassSurface`**
+- [x] **T1 — Add WebGL2 / reduced-motion capability detection and base `GlassSurface`**
   - `cubre:` CA-1, CA-2, CA-3, CA-5
   - `archivos:` `src/lib/glass/capabilities.ts`, `src/lib/glass/index.ts`, `src/components/ui/glass-surface.tsx`, `src/lib/glass/capabilities.test.ts`, `src/components/ui/glass-surface.test.tsx`
   - `complejidad:` media
