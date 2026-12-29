@@ -14,13 +14,13 @@
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
 | Spec | Sonnet 5.5 Low | 0 | 0 | |
-| Rama | Sonnet 5.5 Low | 0 | 0 | |
+| Rama | Sonnet 5.5 Low | 4 | 1 | A4/E3 aplicado; A1, A2 y A3 descartados en Gate 2 |
 
 ## Observaciones del evaluador
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
-| T1 | `src/lib/i18n/locale.test.ts`: el test de interpolación muta `dictionaries.en.home.tagline` en `try/finally` -> propuesta: si se congelan los diccionarios con `readonly`/`Object.freeze`, probar la interpolación contra una clave parametrizada o helper interno. | pendiente |
-| T2 | `src/lib/i18n/language-provider.tsx`: usar `defaultLocale` en el reset de `onStorage` -> propuesta: al recibir `removeItem`/`clear`, restaurar `defaultLocale` en vez de `DEFAULT_LOCALE` fijo. | pendiente |
-| T2 | `src/lib/i18n/language-provider.test.tsx`: añadir cobertura de evento `storage` con `storageArea` distinta (`sessionStorage`) -> propuesta: verificar que eventos de `sessionStorage` se ignoren si aplica. | pendiente |
-| T3 | `src/components/ui/language-toggle.tsx`: solo usa `motion-safe:transition-transform` al cambiar estado -> propuesta: incluir transición de color/fondo en `motion-safe:transition-[background-color,color,transform]` para alinear suavidad con `ThemeToggle`; opcionalmente añadir `title` con el nombre completo del idioma. | pendiente |
+| T1 | `src/lib/i18n/locale.test.ts`: el test de interpolación muta `dictionaries.en.home.tagline` en `try/finally` -> propuesta: si se congelan los diccionarios con `readonly`/`Object.freeze`, probar la interpolación contra una clave parametrizada o helper interno. | No |
+| T2 | `src/lib/i18n/language-provider.tsx`: usar `defaultLocale` en el reset de `onStorage` -> propuesta: al recibir `removeItem`/`clear`, restaurar `defaultLocale` en vez de `DEFAULT_LOCALE` fijo. | Sí |
+| T2 | `src/lib/i18n/language-provider.test.tsx`: añadir cobertura de evento `storage` con `storageArea` distinta (`sessionStorage`) -> propuesta: verificar que eventos de `sessionStorage` se ignoren si aplica. | Sí |
+| T3 | `src/components/ui/language-toggle.tsx`: solo usa `motion-safe:transition-transform` al cambiar estado -> propuesta: incluir transición de color/fondo en `motion-safe:transition-[background-color,color,transform]` para alinear suavidad con `ThemeToggle`; opcionalmente añadir `title` con el nombre completo del idioma. | Sí |

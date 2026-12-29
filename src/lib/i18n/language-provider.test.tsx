@@ -358,6 +358,85 @@ describe("LanguageProvider and useI18n", () => {
     expect(document.documentElement.lang).toBe("en");
   });
 
+  it("CA-4: ignores cross-tab storage events from a different storageArea", () => {
+    render(
+      <LanguageProvider>
+        <I18nConsumer />
+      </LanguageProvider>,
+    );
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: LOCALE_STORAGE_KEY,
+          oldValue: "en",
+          newValue: "es",
+          storageArea: window.sessionStorage,
+        }),
+      );
+    });
+
+    expect(screen.getByRole("status", { name: "Current locale" }).textContent).toBe("en");
+    expect(document.documentElement.lang).toBe("en");
+    expect(screen.getByRole("status", { name: "Tagline via t" }).textContent).toBe(
+      dictionaries.en.home.tagline,
+    );
+  });
+
+  it.each([
+    {
+      label: "removeItem (newValue null)",
+      clearStorage: () => window.localStorage.removeItem(LOCALE_STORAGE_KEY),
+      eventInit: {
+        key: LOCALE_STORAGE_KEY,
+        oldValue: "en",
+        newValue: null,
+      },
+    },
+    {
+      label: "localStorage.clear() (key null)",
+      clearStorage: () => window.localStorage.clear(),
+      eventInit: {
+        key: null,
+        oldValue: null,
+        newValue: null,
+      },
+    },
+  ])(
+    "CA-4: restores defaultLocale instead of hardcoded en on cross-tab $label",
+    ({ clearStorage, eventInit }) => {
+      render(
+        <LanguageProvider defaultLocale="es">
+          <I18nConsumer />
+        </LanguageProvider>,
+      );
+
+      expect(screen.getByRole("status", { name: "Current locale" }).textContent).toBe("es");
+      expect(document.documentElement.lang).toBe("es");
+
+      fireEvent.click(screen.getByRole("button", { name: "Set en" }));
+
+      expect(screen.getByRole("status", { name: "Current locale" }).textContent).toBe("en");
+      expect(document.documentElement.lang).toBe("en");
+
+      act(() => {
+        clearStorage();
+        window.dispatchEvent(
+          new StorageEvent("storage", {
+            ...eventInit,
+            storageArea: window.localStorage,
+          }),
+        );
+      });
+
+      expect(screen.getByRole("status", { name: "Current locale" }).textContent).toBe("es");
+      expect(document.documentElement.lang).toBe("es");
+      expect(screen.getByRole("status", { name: "Tagline via t" }).textContent).toBe(
+        dictionaries.es.home.tagline,
+      );
+    },
+  );
+
   it("CA-4: ignores cross-tab storage events with invalid locale values", () => {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, "es");
 

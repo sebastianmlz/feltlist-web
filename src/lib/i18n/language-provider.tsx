@@ -59,7 +59,7 @@ function createLocaleStore(defaultLocale: Locale) {
     }
 
     if (key === null || newValue === null) {
-      update(DEFAULT_LOCALE);
+      update(defaultLocale);
     } else if (isLocale(newValue)) {
       update(newValue);
     }
