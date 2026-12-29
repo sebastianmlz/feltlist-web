@@ -558,6 +558,33 @@ describe("createApiClient — HTTP error mapping and malformed responses", () =>
     expect(rejected.retryable).toBe(true);
   });
 
+  const { tracks, attribution } = PARTIAL_PLAYLIST_WITH_ITUNES_AND_NO_PREVIEW;
+  it.each([
+    ["missing externalUrl", { tracks: [tracks[0], { ...tracks[1], externalUrl: undefined }] }],
+    ["invalid previewUrl", { tracks: [{ ...tracks[0], previewUrl: 42 }, tracks[1]] }],
+    ["unknown previewSource", { tracks: [{ ...tracks[0], previewSource: "other" }, tracks[1]] }],
+    ["unknown provider", { attribution: { ...attribution, providers: ["deezer", "other"] } }],
+    ["missing Deezer credit", { attribution: { ...attribution, deezer: undefined } }],
+    [
+      "incorrect Deezer name",
+      { attribution: { ...attribution, deezer: { ...attribution.deezer, name: "other" } } },
+    ],
+    [
+      "missing iTunes notice",
+      { attribution: { ...attribution, itunes: { ...attribution.itunes, notice: undefined } } },
+    ],
+  ] as const)("CA-4: rejects 200 OK with %s", async (_, overrides) => {
+    const body = { ...PARTIAL_PLAYLIST_WITH_ITUNES_AND_NO_PREVIEW, ...overrides };
+    const client = createApiClient({
+      fetch: vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(body)),
+    });
+
+    const error = await captureRejection(client.generatePlaylist({ prompt: "rainy night" }));
+
+    expect(error).toBeInstanceOf(FeltlistApiError);
+    expect(error).toMatchObject({ code: "INVALID_RESPONSE", status: 200, retryable: false });
+  });
+
   it("CA-4: generatePlaylist throws INVALID_RESPONSE when 200 OK body is malformed JSON", async () => {
     const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
       new Response("{not-valid-json", {

@@ -5,6 +5,8 @@ import type {
   GeneratePlaylistRequest,
   GeneratePlaylistResponse,
   HealthResponse,
+  PlaylistAttribution,
+  PlaylistTrack,
 } from "./types";
 
 export const DEFAULT_API_BASE_URL = "http://localhost:3001";
@@ -43,6 +45,44 @@ function isHealthResponse(body: unknown): body is HealthResponse {
   );
 }
 
+function isPlaylistTrack(track: unknown): track is PlaylistTrack {
+  return (
+    isRecord(track) &&
+    (track.isrc === null || typeof track.isrc === "string") &&
+    typeof track.deezerTrackId === "string" &&
+    typeof track.title === "string" &&
+    typeof track.artist === "string" &&
+    typeof track.album === "string" &&
+    typeof track.durationSec === "number" &&
+    typeof track.explicit === "boolean" &&
+    typeof track.popularityRank === "number" &&
+    (track.coverUrl === null || typeof track.coverUrl === "string") &&
+    (track.previewUrl === null || typeof track.previewUrl === "string") &&
+    (track.previewSource === "deezer" ||
+      track.previewSource === "itunes" ||
+      track.previewSource === "none") &&
+    typeof track.externalUrl === "string" &&
+    (track.reason === undefined || typeof track.reason === "string")
+  );
+}
+
+function isPlaylistAttribution(value: unknown): value is PlaylistAttribution {
+  if (!isRecord(value)) return false;
+  const { providers, deezer, itunes } = value;
+  return (
+    Array.isArray(providers) &&
+    providers.every((provider) => provider === "deezer" || provider === "itunes") &&
+    isRecord(deezer) &&
+    deezer.name === "Deezer" &&
+    typeof deezer.url === "string" &&
+    (itunes === undefined ||
+      (isRecord(itunes) &&
+        itunes.name === "iTunes" &&
+        typeof itunes.notice === "string" &&
+        typeof itunes.url === "string"))
+  );
+}
+
 function isPlaylistResponse(body: unknown): body is GeneratePlaylistResponse {
   return (
     isRecord(body) &&
@@ -54,10 +94,10 @@ function isPlaylistResponse(body: unknown): body is GeneratePlaylistResponse {
     isRecord(body.fulfillment) &&
     (body.fulfillment.status === "complete" || body.fulfillment.status === "partial") &&
     isRecord(body.constraintsApplied) &&
-    isRecord(body.attribution) &&
+    isPlaylistAttribution(body.attribution) &&
     isRecord(body.metrics) &&
     Array.isArray(body.tracks) &&
-    body.tracks.every(isRecord)
+    body.tracks.every(isPlaylistTrack)
   );
 }
 
