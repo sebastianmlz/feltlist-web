@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: construye `GlassCard` (para compositor `#9` y modal `#13`), `GlassButton` (controles focalizados `#5`/`#13`) y `GlassActionButton` (CTA principal Generate con estado `loading` / `aria-busy` que bloquea clicks duplicados), heredando soporte Dark/Light y degradación WebGL2 → CSS fallback, con pruebas unitarias de accesibilidad y ambas rutas de renderizado.
 
-- [ ] **T3 — Implement accessible `GlassTabs`, public glass exports and license notice**
+- [x] **T3 — Implement accessible `GlassTabs`, public glass exports and license notice**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/ui/glass-tabs.tsx`, `src/components/ui/glass-tabs.test.tsx`, `src/components/ui/glass.ts`, `THIRD_PARTY_LICENSES.md`
   - `complejidad:` baja

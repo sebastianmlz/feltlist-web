@@ -6,7 +6,7 @@
 | --- | --- | :-: | --- | --- |
 | T1 | Codex Astra medium | 0 | ninguno | Evaluador (Neon medium) aprobó en intento 1; checks 201/201 unit y 10/10 E2E verdes |
 | T2 | Gemini Neon high (fallback por límite de uso de Codex Astra medium) | 0 | fallback cuota | Evaluador (Neon medium) aprobó en intento 1; checks 221/221 unit y 10/10 E2E verdes |
-| T3 | Codex Astra medium | 0 | ninguno | |
+| T3 | Gemini Neon high (fallback por límite de uso de Codex Astra) | 0 | fallback cuota | Evaluador (Neon medium) aprobó en intento 1; checks 230/230 unit y 10/10 E2E verdes; observaciones: ninguna |
 
 ## Auditorías
 
