@@ -110,9 +110,11 @@ function spyWebGL2Context(
 }
 
 let originalMatchMediaDescriptor: PropertyDescriptor | undefined;
+let originalDevicePixelRatioDescriptor: PropertyDescriptor | undefined;
 
 beforeEach(() => {
   originalMatchMediaDescriptor = Object.getOwnPropertyDescriptor(window, "matchMedia");
+  originalDevicePixelRatioDescriptor = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
   resetGlassCapabilitiesCache();
 });
 
@@ -124,6 +126,11 @@ afterEach(() => {
     Object.defineProperty(window, "matchMedia", originalMatchMediaDescriptor);
   } else {
     Reflect.deleteProperty(window, "matchMedia");
+  }
+  if (originalDevicePixelRatioDescriptor) {
+    Object.defineProperty(window, "devicePixelRatio", originalDevicePixelRatioDescriptor);
+  } else {
+    Reflect.deleteProperty(window, "devicePixelRatio");
   }
 });
 
@@ -283,10 +290,12 @@ describe("GlassSurface", () => {
     const canvas = surface.querySelector("canvas[data-glass-canvas='true']");
     expect(canvas).not.toBeNull();
 
+    const contextLostEvent = new Event("webglcontextlost", { cancelable: true });
     act(() => {
-      fireEvent(canvas as HTMLCanvasElement, new Event("webglcontextlost", { cancelable: true }));
+      fireEvent(canvas as HTMLCanvasElement, contextLostEvent);
     });
 
+    expect(contextLostEvent.defaultPrevented).toBe(true);
     expect(surface.getAttribute("data-glass-mode")).toBe("fallback");
     expect(surface.querySelector("canvas")).toBeNull();
     expect(onModeChange).toHaveBeenCalledWith("fallback");
@@ -355,4 +364,76 @@ describe("GlassSurface", () => {
     expect(onModeChange).toHaveBeenCalledWith("fallback");
     expect(screen.getByText("Keep me mounted")).toBeTruthy();
   });
+
+  it.each([
+    { devicePixelRatio: 2, expectedScale: 2 },
+    { devicePixelRatio: 3, expectedScale: 2 },
+  ])(
+    "CA-2: scales canvas buffer, viewport, size, and radius uniforms for HiDPI (dpr=$devicePixelRatio capped at $expectedScale)",
+    ({ devicePixelRatio, expectedScale }) => {
+      installMatchMediaMock(false);
+      Object.defineProperty(window, "devicePixelRatio", {
+        configurable: true,
+        writable: true,
+        value: devicePixelRatio,
+      });
+
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(240);
+      vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(120);
+      const originalGetComputedStyle = window.getComputedStyle.bind(window);
+      vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudoElt) => {
+        const computed = originalGetComputedStyle(element, pseudoElt);
+        if (element instanceof HTMLCanvasElement) {
+          return new Proxy(computed, {
+            get(target, prop, receiver) {
+              if (prop === "borderTopLeftRadius") return "16px";
+              const value = Reflect.get(target, prop, receiver);
+              return typeof value === "function" ? value.bind(target) : value;
+            },
+          });
+        }
+        return computed;
+      });
+
+      const sizeUniform = { name: "size" };
+      const radiusUniform = { name: "radius" };
+      let mountedGl: WebGL2RenderingContext | null = null;
+
+      spyWebGL2Context(function (contextId) {
+        if (contextId !== "webgl2") return null;
+        const gl = createMockWebGL2Context();
+        Object.assign(gl, {
+          canvas: this,
+          getUniformLocation: vi.fn((_program: WebGLProgram, name: string) =>
+            name === "size" ? sizeUniform : name === "radius" ? radiusUniform : null,
+          ),
+        });
+        if (this.getAttribute("data-glass-canvas") === "true") {
+          mountedGl = gl;
+        }
+        return gl;
+      });
+
+      render(
+        <GlassSurface as="section" aria-label="HiDPI surface">
+          <p>Crisp glass rim</p>
+        </GlassSurface>,
+      );
+
+      const surface = screen.getByRole("region", { name: "HiDPI surface" });
+      const canvas = surface.querySelector("canvas[data-glass-canvas='true']") as HTMLCanvasElement;
+      expect(canvas).not.toBeNull();
+
+      const expectedWidth = 240 * expectedScale;
+      const expectedHeight = 120 * expectedScale;
+      const expectedRadius = 16 * expectedScale;
+
+      expect(canvas.width).toBe(expectedWidth);
+      expect(canvas.height).toBe(expectedHeight);
+      expect(mountedGl).not.toBeNull();
+      expect(mountedGl!.viewport).toHaveBeenCalledWith(0, 0, expectedWidth, expectedHeight);
+      expect(mountedGl!.uniform2f).toHaveBeenCalledWith(sizeUniform, expectedWidth, expectedHeight);
+      expect(mountedGl!.uniform1f).toHaveBeenCalledWith(radiusUniform, expectedRadius);
+    },
+  );
 });

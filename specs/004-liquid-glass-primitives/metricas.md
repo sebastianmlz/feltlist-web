@@ -13,14 +13,14 @@
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
 | Spec | Sonnet 5.5 low | 0 | 0 | |
-| Rama | Sonnet 5.5 low | 0 | 0 | |
+| Rama | Claude Sonnet 5.5 low | 7 | 3 | Tomados #1, #2, #3 (helper compartido src/lib/glass/webgl.ts, preventDefault unificado en webglcontextlost y escalado HiDPI + tests) |
 
 ## Observaciones del evaluador
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
-| T1 | `src/components/ui/glass-surface.tsx`: `draw()` dimensiona el canvas en píxeles CSS 1x -> propuesta: escalar buffer y uniforms por `Math.min(devicePixelRatio \|\| 1, 2)` para nitidez HiDPI | pendiente |
-| T1 | `src/components/ui/glass-surface.tsx`: `interactive` aplica `focus-within:outline-2` en cualquier foco -> propuesta: usar `has-[:focus-visible]:outline-2` con `outline-ring` para foco solo por teclado | pendiente |
-| T2 | `src/components/ui/glass-controls.test.tsx`: falta test directo de `webglcontextlost` en `GlassButton`/`GlassActionButton` -> propuesta: añadir test de pérdida de contexto WebGL2 para ambos botones | pendiente |
-| T2 | `src/components/ui/glass-button.tsx`: duplicación menor del montaje WebGL2 respecto a `glass-surface.tsx` -> propuesta: extraer helper compartido de capa WebGL2 cuando corresponda | pendiente |
-| T2 | `src/components/ui/glass-button.tsx`: `aria-disabled` en `GlassActionButton` sobreescribe props cuando `loading` es `false` -> propuesta: respetar `props["aria-disabled"]` si `loading` es `false` | pendiente |
+| T1 | `src/components/ui/glass-surface.tsx`: `draw()` dimensiona el canvas en píxeles CSS 1x -> propuesta: escalar buffer y uniforms por `Math.min(devicePixelRatio \|\| 1, 2)` para nitidez HiDPI | sí |
+| T1 | `src/components/ui/glass-surface.tsx`: `interactive` aplica `focus-within:outline-2` en cualquier foco -> propuesta: usar `has-[:focus-visible]:outline-2` con `outline-ring` para foco solo por teclado | no |
+| T2 | `src/components/ui/glass-controls.test.tsx`: falta test directo de `webglcontextlost` en `GlassButton`/`GlassActionButton` -> propuesta: añadir test de pérdida de contexto WebGL2 para ambos botones | sí |
+| T2 | `src/components/ui/glass-button.tsx`: duplicación menor del montaje WebGL2 respecto a `glass-surface.tsx` -> propuesta: extraer helper compartido de capa WebGL2 cuando corresponda | sí |
+| T2 | `src/components/ui/glass-button.tsx`: `aria-disabled` en `GlassActionButton` sobreescribe props cuando `loading` es `false` -> propuesta: respetar `props["aria-disabled"]` si `loading` es `false` | no |

@@ -249,10 +249,12 @@ describe("GlassCard", () => {
     const canvas = findGlassCanvas(container);
     expect(canvas).not.toBeNull();
 
+    const contextLostEvent = new Event("webglcontextlost", { cancelable: true });
     act(() => {
-      fireEvent(canvas as HTMLCanvasElement, new Event("webglcontextlost", { cancelable: true }));
+      fireEvent(canvas as HTMLCanvasElement, contextLostEvent);
     });
 
+    expect(contextLostEvent.defaultPrevented).toBe(true);
     expect(readGlassMode(card)).toBe("fallback");
     expect(findGlassCanvas(container)).toBeNull();
     expect(onModeChange).toHaveBeenCalledWith("fallback");
@@ -397,6 +399,38 @@ describe("GlassButton", () => {
         cleanup();
       }
     }
+  });
+
+  it("CA-3: degrades to fallback on webglcontextlost with preventDefault and preserves interaction", async () => {
+    const user = userEvent.setup();
+    installMatchMediaMock(false);
+    enableWebGL2Mock();
+
+    const onClick = vi.fn();
+    const { container } = render(<GlassButton onClick={onClick}>Save playlist</GlassButton>);
+
+    const button = screen.getByRole("button", { name: "Save playlist" });
+    expect(readGlassMode(button)).toBe("webgl");
+
+    const canvas = findGlassCanvas(container);
+    expect(canvas).not.toBeNull();
+
+    const contextLostEvent = new Event("webglcontextlost", { cancelable: true });
+    act(() => {
+      fireEvent(canvas as HTMLCanvasElement, contextLostEvent);
+    });
+
+    expect(contextLostEvent.defaultPrevented).toBe(true);
+    expect(readGlassMode(button)).toBe("fallback");
+    expect(findGlassCanvas(container)).toBeNull();
+    expect(screen.getByRole("button", { name: "Save playlist" })).toBe(button);
+
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
 
   it("CA-1: renders deterministic fallback markup during SSR renderToString", () => {
@@ -545,6 +579,46 @@ describe("GlassActionButton", () => {
     const button = screen.getByRole("button", { name: "Generate playlist" });
     expect(readGlassMode(button)).toBe("fallback");
     expect(findGlassCanvas(container)).toBeNull();
+  });
+
+  it("CA-3: degrades to fallback on webglcontextlost with preventDefault and preserves content and interaction", async () => {
+    const user = userEvent.setup();
+    installMatchMediaMock(false);
+    enableWebGL2Mock();
+
+    const onClick = vi.fn();
+    const { container } = render(
+      <GlassActionButton
+        onClick={onClick}
+        icon={<span data-testid="action-icon" aria-hidden="true" />}
+      >
+        Generate playlist
+      </GlassActionButton>,
+    );
+
+    const button = screen.getByRole("button", { name: "Generate playlist" });
+    expect(readGlassMode(button)).toBe("webgl");
+
+    const canvas = findGlassCanvas(container);
+    expect(canvas).not.toBeNull();
+
+    const contextLostEvent = new Event("webglcontextlost", { cancelable: true });
+    act(() => {
+      fireEvent(canvas as HTMLCanvasElement, contextLostEvent);
+    });
+
+    expect(contextLostEvent.defaultPrevented).toBe(true);
+    expect(readGlassMode(button)).toBe("fallback");
+    expect(findGlassCanvas(container)).toBeNull();
+    expect(screen.getByRole("button", { name: "Generate playlist" })).toBe(button);
+    expect(screen.getByTestId("action-icon")).toBeTruthy();
+
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    button.focus();
+    await user.keyboard(" ");
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
 
   it("CA-1: renders deterministic fallback markup during SSR renderToString", () => {
