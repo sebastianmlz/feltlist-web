@@ -11,7 +11,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: expone los alias tipados derivados de `src/lib/api/schema.d.ts` (sin editar `schema.d.ts`), implementa `FeltlistApiError`, `isFeltlistApiError`, `parseRetryAfter` (segundos y fecha HTTP), `isRetryableErrorCode`, `mapHttpErrorResponse` (todos los `error.code` documentados + fallbacks no-JSON) y `mapFetchError` (red y `AbortError`), junto con pruebas unitarias offline completas.
 
-- [ ] **T2 — Implement typed `feltlist-agent` HTTP client with `X-Request-Id` and `AbortSignal`**
+- [x] **T2 — Implement typed `feltlist-agent` HTTP client with `X-Request-Id` and `AbortSignal`**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/lib/api/client.ts`, `src/lib/api/index.ts`, `src/lib/api/client.test.ts`
   - `complejidad:` media
