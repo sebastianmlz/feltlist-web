@@ -191,7 +191,6 @@ async function expectDesktopSplitLayout(page: Page, copy: HeroCopy, label: strin
   await expect(hero.stageRegion).toBeVisible();
 
   await expectNoFakeInteractiveControls(hero.composerRegion, `${label}: composer slot`);
-  await expectNoFakeInteractiveControls(hero.stageRegion, `${label}: stage slot`);
 
   await page.evaluate(() => document.fonts.ready);
   const bannerBox = await getRequiredBox(hero.banner, `${label}: banner`);
@@ -262,7 +261,6 @@ async function expectMobileStackedLayout(
   await expect(hero.stageRegion).toBeVisible();
 
   await expectNoFakeInteractiveControls(hero.composerRegion, `${label}: composer slot`);
-  await expectNoFakeInteractiveControls(hero.stageRegion, `${label}: stage slot`);
 
   const bannerBox = await getRequiredBox(hero.banner, `${label}: banner`);
   const eyebrowBox = await getRequiredBox(hero.eyebrow, `${label}: eyebrow`);

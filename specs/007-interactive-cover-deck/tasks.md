@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `<CoverDeck />` (`"use client"`) con pila 3D de portadas cuadradas curadas 100% offline, ciclado circular por click, drag/swipe y teclado (`Enter`, `Space`, `ArrowRight`/`ArrowDown`, `ArrowLeft`/`ArrowUp`) con física de resorte en `motion/react`, halo cromático reactivo con tokens `--felt-*` calibrados para Dark y Light mode, modo discreto/estático bajo `prefers-reduced-motion: reduce`, estado accesible bilingüe `en`/`es` y pruebas unitarias basadas en comportamiento y roles ARIA.
 
-- [ ] **T3 — Mount `CoverDeck` in `HomePage` Hero stage and add offline E2E coverage**
+- [x] **T3 — Mount `CoverDeck` in `HomePage` Hero stage and add offline E2E coverage**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/page.tsx`, `src/components/landing/hero-section.tsx`, `e2e/hero.spec.ts`, `e2e/cover-deck.spec.ts`
   - `complejidad:` baja
