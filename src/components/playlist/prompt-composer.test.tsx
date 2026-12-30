@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FeltlistApiError, type FeltlistApiClient, type GeneratePlaylistResponse } from "@/lib/api";
+import { resetGlassCapabilitiesCache } from "@/lib/glass/capabilities";
 import {
   DEFAULT_LOCALE,
   LanguageProvider,
@@ -13,6 +14,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 
+import { LOADING_PROGRESS_STEPS, LOADING_STEP_INTERVAL_MS } from "./loading-progress";
 import { PlaylistProvider, usePlaylist, type PlaylistContextValue } from "./playlist-provider";
 import { PromptComposer, type PromptComposerProps } from "./prompt-composer";
 import {
@@ -179,6 +181,24 @@ function getSubmitButton(locale: Locale = "en", submitting = false): HTMLButtonE
   }) as HTMLButtonElement;
 }
 
+function getCancelButton(locale: Locale = "en"): HTMLButtonElement {
+  return screen.getByRole("button", {
+    name: dictionaries[locale].composer.cancelLabel,
+  }) as HTMLButtonElement;
+}
+
+function queryCancelButton(locale: Locale = "en"): HTMLButtonElement | null {
+  return screen.queryByRole("button", {
+    name: dictionaries[locale].composer.cancelLabel,
+  }) as HTMLButtonElement | null;
+}
+
+function getAuraRoot(container: HTMLElement): HTMLElement {
+  const root = container.querySelector<HTMLElement>("[data-wrapped-loading]");
+  expect(root).not.toBeNull();
+  return root as HTMLElement;
+}
+
 function getChipButton(locale: Locale, item: ExamplePromptItem): HTMLButtonElement {
   return screen.getByRole("button", {
     name: translate(locale, item.labelKey),
@@ -227,6 +247,7 @@ function installReducedMotionMock(matches: boolean): void {
     writable: true,
     value,
   });
+  resetGlassCapabilitiesCache();
 }
 
 function resetDocumentAndStorage(): void {
@@ -248,7 +269,9 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
+  resetGlassCapabilitiesCache();
   if (originalMatchMediaDescriptor) {
     Object.defineProperty(window, "matchMedia", originalMatchMediaDescriptor);
   } else {
@@ -755,5 +778,345 @@ describe("PromptComposer", () => {
         }),
       );
     });
+  });
+});
+
+describe("PromptComposer — 010-wrapped-loading-motion", () => {
+  it("CA-1: activates WrappedLoadingAura and GlassActionButton loading state during in-flight generation, blocks duplicate submits and chips, and returns to idle on success", async () => {
+    const deferred = createDeferred<GeneratePlaylistResponse>();
+    const playlist = createPlaylistFixture({ title: "Wrapped Flow", trackCount: 10 });
+    const { container, user, generatePlaylist } = renderComposer();
+    generatePlaylist.mockReturnValueOnce(deferred.promise);
+
+    const aura = getAuraRoot(container);
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    expect(aura.getAttribute("data-motion-mode")).toBe("animated");
+    expect(queryCancelButton("en")).toBeNull();
+
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste("High-energy synth pop for a night sprint");
+    await user.click(getSubmitButton("en"));
+
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("active");
+    expect(aura.getAttribute("data-motion-mode")).toBe("animated");
+    expect(textarea.readOnly).toBe(true);
+
+    const loadingButton = getSubmitButton("en", true);
+    expect(loadingButton.getAttribute("aria-busy")).toBe("true");
+    expect(loadingButton.getAttribute("data-loading")).toBe("true");
+    expect(getCancelButton("en")).toBeDefined();
+
+    // Duplicate click or Enter must not trigger another request.
+    await user.click(loadingButton);
+    await user.click(textarea);
+    await user.keyboard("{Enter}");
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+
+    for (const item of EXAMPLE_PROMPTS) {
+      const chip = getChipButton("en", item);
+      expect(chip.disabled || chip.getAttribute("aria-disabled") === "true").toBe(true);
+    }
+
+    deferred.resolve(playlist);
+
+    await waitFor(() => {
+      expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    });
+    expect(queryCancelButton("en")).toBeNull();
+    expect(getSubmitButton("en").getAttribute("aria-busy")).not.toBe("true");
+    expect(textarea.readOnly).toBe(false);
+  });
+
+  it("CA-2: rotates bilingual progress messages in a single polite role='status' region, translates live on EN <-> ES without cancelling, and stops cleanly on success", async () => {
+    vi.useFakeTimers();
+    const deferred = createDeferred<GeneratePlaylistResponse>();
+    const playlist = createPlaylistFixture({ title: "Midnight Pulse", trackCount: 11 });
+    const { generatePlaylist } = renderComposer({
+      withLocaleControls: true,
+    });
+    generatePlaylist.mockReturnValueOnce(deferred.promise);
+
+    const textarea = getTextarea("en");
+    fireEvent.change(textarea, {
+      target: { value: "Moody electronic tracks for coding late at night" },
+    });
+    fireEvent.click(getSubmitButton("en"));
+
+    const signal = generatePlaylist.mock.calls[0]?.[1]?.signal;
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(signal?.aborted).toBe(false);
+
+    // Strictly a single role="status" node with aria-live="polite".
+    const statusNodes = screen.getAllByRole("status");
+    expect(statusNodes).toHaveLength(1);
+    const statusRegion = statusNodes[0]!;
+    expect(statusRegion.getAttribute("aria-live")).toBe("polite");
+
+    expect(LOADING_PROGRESS_STEPS).toHaveLength(4);
+    expect(statusRegion.textContent).toBe(dictionaries.en.composer.loadingSteps.readingMood);
+    expect(getCancelButton("en")).toBeDefined();
+
+    // Advance to step 1 in EN.
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS);
+    });
+    expect(statusRegion.textContent).toBe(dictionaries.en.composer.loadingSteps.matchingTracks);
+
+    // Switch EN -> ES mid-flight without cancelling or restarting the request.
+    fireEvent.click(screen.getByRole("button", { name: "Switch locale to ES" }));
+    expect(signal?.aborted).toBe(false);
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+    expect(statusRegion.textContent).toBe(dictionaries.es.composer.loadingSteps.matchingTracks);
+    expect(getCancelButton("es")).toBeDefined();
+
+    // Advance to step 2 and step 3 in ES.
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS);
+    });
+    expect(statusRegion.textContent).toBe(dictionaries.es.composer.loadingSteps.fittingDuration);
+
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS);
+    });
+    expect(statusRegion.textContent).toBe(dictionaries.es.composer.loadingSteps.checkingPreviews);
+
+    // Switch ES -> EN mid-flight and cycle back to step 0.
+    fireEvent.click(screen.getByRole("button", { name: "Switch locale to EN" }));
+    expect(statusRegion.textContent).toBe(dictionaries.en.composer.loadingSteps.checkingPreviews);
+    expect(getCancelButton("en")).toBeDefined();
+
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS);
+    });
+    expect(statusRegion.textContent).toBe(dictionaries.en.composer.loadingSteps.readingMood);
+
+    // Resolve and verify readySummary replaces progress and timer stops.
+    await act(async () => {
+      deferred.resolve(playlist);
+      await Promise.resolve();
+    });
+
+    const expectedSummary = translate("en", "composer.readySummary", {
+      title: playlist.title,
+      count: playlist.trackCount,
+    });
+    expect(statusRegion.textContent).toContain(expectedSummary);
+
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS * 3);
+    });
+    expect(statusRegion.textContent).toContain(expectedSummary);
+  });
+
+  it("CA-3: clicking Cancel aborts the active signal, returns to idle with focus on textarea, preserves prompt, announces cancelledStatus, discards late responses, and restarts at step 0 on retry", async () => {
+    vi.useFakeTimers();
+    const firstDeferred = createDeferred<GeneratePlaylistResponse>();
+    const secondDeferred = createDeferred<GeneratePlaylistResponse>();
+    const secondPlaylist = createPlaylistFixture({ title: "Second Wind", trackCount: 8 });
+    const { container, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist
+      .mockReturnValueOnce(firstDeferred.promise)
+      .mockReturnValueOnce(secondDeferred.promise);
+
+    const aura = getAuraRoot(container);
+    const textarea = getTextarea("en");
+    const originalPrompt = "Warm soul grooves for cooking dinner";
+    fireEvent.change(textarea, { target: { value: originalPrompt } });
+    fireEvent.click(getSubmitButton("en"));
+
+    const firstSignal = generatePlaylist.mock.calls[0]?.[1]?.signal;
+    expect(firstSignal).toBeInstanceOf(AbortSignal);
+    expect(firstSignal?.aborted).toBe(false);
+
+    // Advance to step 2 before cancelling to verify next run resets to step 0.
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS * 2);
+    });
+    expect(screen.getByRole("status").textContent).toBe(
+      dictionaries.en.composer.loadingSteps.fittingDuration,
+    );
+
+    fireEvent.click(getCancelButton("en"));
+
+    expect(firstSignal?.aborted).toBe(true);
+    expect(getPlaylistState()?.status).toBe("idle");
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    expect(queryCancelButton("en")).toBeNull();
+    expect(textarea.value).toBe(originalPrompt);
+    expect(document.activeElement).toBe(textarea);
+    expect(screen.getByRole("status").textContent).toBe(dictionaries.en.composer.cancelledStatus);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Late resolution of the cancelled request must be ignored.
+    await act(async () => {
+      firstDeferred.resolve(createPlaylistFixture({ title: "Stale Playlist", trackCount: 99 }));
+      await Promise.resolve();
+    });
+    expect(getPlaylistState()?.status).toBe("idle");
+    expect(getPlaylistState()?.playlist).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe(dictionaries.en.composer.cancelledStatus);
+
+    // Editing the prompt clears the cancelled notice.
+    fireEvent.change(textarea, { target: { value: `${originalPrompt} with friends` } });
+    expect(screen.getByRole("status").textContent?.trim()).toBe("");
+
+    // Immediate resubmission starts cleanly from step 0.
+    fireEvent.click(getSubmitButton("en"));
+    expect(generatePlaylist).toHaveBeenCalledTimes(2);
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("active");
+    expect(screen.getByRole("status").textContent).toBe(
+      dictionaries.en.composer.loadingSteps.readingMood,
+    );
+
+    await act(async () => {
+      secondDeferred.resolve(secondPlaylist);
+      await Promise.resolve();
+    });
+    expect(getPlaylistState()?.status).toBe("success");
+    expect(getPlaylistState()?.playlist).toEqual(secondPlaylist);
+    expect(screen.getByRole("status").textContent).toContain(
+      translate("en", "composer.readySummary", {
+        title: secondPlaylist.title,
+        count: secondPlaylist.trackCount,
+      }),
+    );
+  });
+
+  it("CA-3: pressing Escape inside the composer cancels the in-flight request, returns focus to textarea, discards late rejection, and preserves any previously loaded playlist", async () => {
+    const firstPlaylist = createPlaylistFixture({ title: "Existing Mix", trackCount: 7 });
+    const secondDeferred = createDeferred<GeneratePlaylistResponse>();
+    const { container, user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist
+      .mockResolvedValueOnce(firstPlaylist)
+      .mockReturnValueOnce(secondDeferred.promise);
+
+    const aura = getAuraRoot(container);
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste("First acoustic session");
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.status).toBe("success");
+      expect(getPlaylistState()?.playlist).toEqual(firstPlaylist);
+    });
+
+    await user.clear(textarea);
+    await user.paste("Second late-night jazz session");
+    await user.click(getSubmitButton("en"));
+
+    const secondSignal = generatePlaylist.mock.calls[1]?.[1]?.signal;
+    expect(secondSignal).toBeInstanceOf(AbortSignal);
+    expect(secondSignal?.aborted).toBe(false);
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("active");
+
+    const cancelButton = getCancelButton("en");
+    cancelButton.focus();
+    expect(document.activeElement).toBe(cancelButton);
+
+    await user.keyboard("{Escape}");
+
+    expect(secondSignal?.aborted).toBe(true);
+    expect(getPlaylistState()?.status).toBe("idle");
+    expect(getPlaylistState()?.playlist).toEqual(firstPlaylist);
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    expect(queryCancelButton("en")).toBeNull();
+    expect(textarea.value).toBe("Second late-night jazz session");
+    expect(document.activeElement).toBe(textarea);
+    expect(screen.getByRole("status").textContent).toBe(dictionaries.en.composer.cancelledStatus);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    // Late rejection of the aborted request must not show an error alert.
+    await act(async () => {
+      secondDeferred.reject(
+        new FeltlistApiError({
+          code: "LLM_UNAVAILABLE",
+          message: "Late upstream error",
+          status: 503,
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(getPlaylistState()?.status).toBe("idle");
+    expect(getPlaylistState()?.error).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("CA-3: stops WrappedLoadingAura and progress rotation and hides Cancel when API fails during loading", async () => {
+    vi.useFakeTimers();
+    const deferred = createDeferred<GeneratePlaylistResponse>();
+    const { container, generatePlaylist } = renderComposer();
+    generatePlaylist.mockReturnValueOnce(deferred.promise);
+
+    const aura = getAuraRoot(container);
+    const textarea = getTextarea("en");
+    const userPrompt = "Chill ambient soundscapes for reading";
+    fireEvent.change(textarea, { target: { value: userPrompt } });
+    fireEvent.click(getSubmitButton("en"));
+
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("active");
+    expect(getCancelButton("en")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe(
+      dictionaries.en.composer.loadingSteps.readingMood,
+    );
+
+    await act(async () => {
+      deferred.reject(
+        new FeltlistApiError({
+          code: "LLM_UNAVAILABLE",
+          message: "Service temporarily unavailable",
+          status: 503,
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    expect(queryCancelButton("en")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain(
+      dictionaries.en.composer.submitFallbackError,
+    );
+    expect(textarea.value).toBe(userPrompt);
+
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS * 2);
+    });
+    expect(screen.getByRole("status").textContent?.trim()).toBe("");
+  });
+
+  it("CA-4: honors prefers-reduced-motion: reduce with data-motion-mode='reduced' while keeping progress rotation and Cancel functional", () => {
+    vi.useFakeTimers();
+    installReducedMotionMock(true);
+    const deferred = createDeferred<GeneratePlaylistResponse>();
+    const { container, generatePlaylist } = renderComposer();
+    generatePlaylist.mockReturnValueOnce(deferred.promise);
+
+    const aura = getAuraRoot(container);
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    expect(aura.getAttribute("data-motion-mode")).toBe("reduced");
+
+    const textarea = getTextarea("en");
+    fireEvent.change(textarea, { target: { value: "Calm acoustic guitar for Sunday morning" } });
+    fireEvent.click(getSubmitButton("en"));
+
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("active");
+    expect(aura.getAttribute("data-motion-mode")).toBe("reduced");
+    expect(screen.getByRole("status").textContent).toBe(
+      dictionaries.en.composer.loadingSteps.readingMood,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(LOADING_STEP_INTERVAL_MS);
+    });
+    expect(screen.getByRole("status").textContent).toBe(
+      dictionaries.en.composer.loadingSteps.matchingTracks,
+    );
+
+    fireEvent.click(getCancelButton("en"));
+    expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
+    expect(document.activeElement).toBe(textarea);
+    expect(screen.getByRole("status").textContent).toBe(dictionaries.en.composer.cancelledStatus);
   });
 });

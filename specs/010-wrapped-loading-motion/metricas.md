@@ -6,7 +6,7 @@
 | --- | --- | :-: | --- | --- |
 | T1 | Gemini 4 Neon High (fallback) | 0 | Codex sin cuota → Neon High | Aprobado en primer intento |
 | T2 | Gemini 4 Neon High (fallback) | 0 | Codex sin cuota → Neon High | Aprobado en primer intento |
-| T3 | GPT-6.3 Astra Medium | 0 | ninguno | |
+| T3 | Gemini 4 Neon High (fallback) | 0 | Codex sin cuota → Neon High | Aprobado en primer intento |
 
 ## Auditorías
 

@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `WrappedLoadingAura` con líneas y halo de los 5 colores Wrapped (`--felt-blue`, `--felt-green`, `--felt-amber`, `--felt-orange`, `--felt-coral`) calibrados para Dark y Light mode, degradando a un indicador calmado sin ondas continuas bajo `prefers-reduced-motion: reduce` (`data-wrapped-loading` y `data-motion-mode`); y refina la transición morph de `GlassActionButton` hacia el estado de carga respetando movimiento reducido y su contrato ARIA existente.
 
-- [ ] **T3 — Wire Wrapped loading, rotating status and cancel flow in PromptComposer with offline E2E**
+- [x] **T3 — Wire Wrapped loading, rotating status and cancel flow in PromptComposer with offline E2E**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/playlist/prompt-composer.tsx`, `src/components/playlist/prompt-composer.test.tsx`, `e2e/wrapped-loading-motion.spec.ts`
   - `complejidad:` media
