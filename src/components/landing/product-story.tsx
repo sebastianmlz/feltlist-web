@@ -74,8 +74,7 @@ export function ProductStory({ className }: ProductStoryProps = {}) {
           {PRODUCT_STORY_ITEMS.map(({ id, step, accent, titleKey, bodyKey }) => (
             <motion.article
               key={id}
-              initial={false}
-              animate={reveal ? { opacity: 0.7, y: 12 } : { opacity: 1, y: 0 }}
+              initial={reveal ? { opacity: 0.7, y: 12 } : false}
               whileInView={reveal ? { opacity: 1, y: 0 } : undefined}
               viewport={{ once: true, amount: "some" }}
               transition={reveal ? { duration: 0.45, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}

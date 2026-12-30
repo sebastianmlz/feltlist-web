@@ -218,16 +218,6 @@ async function expectNoInteractiveControls(region: Locator, label: string): Prom
   }
 }
 
-async function expectFullyOpaque(locator: Locator, label: string): Promise<void> {
-  await expect
-    .poll(
-      async () =>
-        locator.evaluate((element) => Number.parseFloat(window.getComputedStyle(element).opacity)),
-      { message: `${label} should settle at full opacity (never trapped at 0)` },
-    )
-    .toBeCloseTo(1, 2);
-}
-
 async function expectStoryAndFooterCopy(
   page: Page,
   copy: LandingCopy,
@@ -315,6 +305,7 @@ async function expectStoryAndFooterLayout(
   const footer = getFooterLocators(page, copy);
 
   await expect(story.section).toBeVisible();
+  await expect(story.section).toHaveAttribute("data-reduced-motion", "false");
   await story.section.scrollIntoViewIfNeeded();
   await expectStoryAndFooterCopy(page, copy, otherCopy, label);
 
@@ -323,7 +314,7 @@ async function expectStoryAndFooterLayout(
   for (let index = 0; index < copy.story.items.length; index += 1) {
     const article = story.articles.nth(index);
     await article.scrollIntoViewIfNeeded();
-    await expectFullyOpaque(article, `${label}: story item ${index + 1}`);
+    await expect(article, `${label}: story item ${index + 1}`).toHaveCSS("opacity", "1");
   }
 
   await footer.footer.scrollIntoViewIfNeeded();
@@ -387,6 +378,7 @@ test.describe("008-landing-story-footer", () => {
     }) => {
       const diagnostics = trackDiagnostics(page);
 
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/");
 

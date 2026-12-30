@@ -13,7 +13,7 @@
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
 | Spec | Sonnet 5.5 Low | 0 | 0 | |
-| Rama | Sonnet 5.5 Low | 0 | 0 | |
+| Rama | Sonnet 5.5 Low | 2 | 2 | Hallazgos #1 (evitar parpadeo post-hidratación) y #2 (test IntersectionObserver + opacity=1 en E2E) aplicados en Gate 2 |
 
 ## Observaciones del evaluador
 

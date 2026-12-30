@@ -88,6 +88,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   if (originalMatchMediaDescriptor) {
     Object.defineProperty(window, "matchMedia", originalMatchMediaDescriptor);
@@ -227,6 +228,28 @@ describe("ProductStory", () => {
 
       expect(heading.closest('[style*="opacity: 0"]')).toBeNull();
       expect(body.closest('[style*="opacity: 0"]')).toBeNull();
+    }
+  });
+
+  it("CA-3: observes all three articles for reveal when motion is enabled", () => {
+    const observe = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe = observe;
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    renderProductStory();
+
+    const storyRegion = screen.getByRole("region", { name: dictionaries.en.story.heading });
+    expect(storyRegion.getAttribute("data-reduced-motion")).toBe("false");
+    const articles = within(storyRegion).getAllByRole("article");
+    expect(articles).toHaveLength(3);
+    for (const article of articles) {
+      expect(observe).toHaveBeenCalledWith(article);
+      expect(within(article).getByRole("heading", { level: 3 })).toBeDefined();
     }
   });
 
