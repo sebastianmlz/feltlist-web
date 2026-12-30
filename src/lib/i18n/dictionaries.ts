@@ -25,6 +25,24 @@ const en = {
     composerSlotLabel: "Prompt composer",
     stageSlotLabel: "Featured album covers",
   },
+  deck: {
+    nextCoverAction: "Next album cover: {title} ({position} of {total})",
+    previousCoverAction: "Previous album cover",
+    statusAnnouncement: "Showing {title} — {mood} ({position} of {total})",
+    hint: "Click, drag, or use arrow keys to flip",
+    covers: {
+      midnightDriveTitle: "Midnight Drive",
+      midnightDriveMood: "Neon rain & synth pulse",
+      goldenHourTitle: "Golden Hour",
+      goldenHourMood: "Warm grooves & late sun",
+      velvetFocusTitle: "Velvet Focus",
+      velvetFocusMood: "Deep emerald lo-fi flow",
+      afterglowTitle: "Afterglow",
+      afterglowMood: "Electric coral rooftop",
+      sunburstTitle: "Sunburst Run",
+      sunburstMood: "High-tempo amber energy",
+    },
+  },
 } satisfies MessageTree;
 
 export type Dictionary = typeof en;
@@ -58,6 +76,24 @@ const es: Dictionary = {
     headline: "Convierte tu estado de ánimo en una playlist real",
     composerSlotLabel: "Compositor de prompt",
     stageSlotLabel: "Portadas destacadas",
+  },
+  deck: {
+    nextCoverAction: "Siguiente portada: {title} ({position} de {total})",
+    previousCoverAction: "Portada anterior",
+    statusAnnouncement: "Mostrando {title} — {mood} ({position} de {total})",
+    hint: "Haz clic, arrastra o usa las flechas para pasar",
+    covers: {
+      midnightDriveTitle: "Ruta de Medianoche",
+      midnightDriveMood: "Lluvia neón y pulso synth",
+      goldenHourTitle: "Hora Dorada",
+      goldenHourMood: "Grooves cálidos al atardecer",
+      velvetFocusTitle: "Enfoque Terciopelo",
+      velvetFocusMood: "Flujo lo-fi esmeralda",
+      afterglowTitle: "Resplandor",
+      afterglowMood: "Azotea coral eléctrica",
+      sunburstTitle: "Impulso Solar",
+      sunburstMood: "Energía ámbar de alto ritmo",
+    },
   },
 };
 
