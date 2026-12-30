@@ -208,6 +208,36 @@ describe("CoverDeck", () => {
     expect(deckRoot.getAttribute("data-active-cover")).toBe(firstCover.id);
   });
 
+  it("CA-1: retreats the active cover on previousCoverAction click including circular wrap", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn<(item: CoverDeckItem, index: number) => void>();
+    const total = CURATED_COVERS.length;
+    const lastIndex = total - 1;
+    const secondToLastIndex = total - 2;
+    const lastCover = getCoverAt(CURATED_COVERS, lastIndex);
+    const secondToLastCover = getCoverAt(CURATED_COVERS, secondToLastIndex);
+
+    const { container } = renderCoverDeck({ onActiveChange });
+    const deckRoot = getDeckRoot(container);
+    const previousButton = screen.getByRole("button", {
+      name: dictionaries.en.deck.previousCoverAction,
+    });
+
+    await user.click(previousButton);
+
+    expect(deckRoot.getAttribute("data-active-cover")).toBe(lastCover.id);
+    expect(deckRoot.getAttribute("data-active-accent")).toBe(lastCover.accent);
+    expectStatusMatchesCover(deckRoot, "en", lastCover, lastIndex, total);
+    expect(onActiveChange).toHaveBeenNthCalledWith(1, lastCover, lastIndex);
+
+    await user.click(previousButton);
+
+    expect(deckRoot.getAttribute("data-active-cover")).toBe(secondToLastCover.id);
+    expect(deckRoot.getAttribute("data-active-accent")).toBe(secondToLastCover.accent);
+    expectStatusMatchesCover(deckRoot, "en", secondToLastCover, secondToLastIndex, total);
+    expect(onActiveChange).toHaveBeenNthCalledWith(2, secondToLastCover, secondToLastIndex);
+  });
+
   it("CA-1: handles rapid consecutive clicks deterministically without losing covers", async () => {
     const user = userEvent.setup();
     const total = CURATED_COVERS.length;

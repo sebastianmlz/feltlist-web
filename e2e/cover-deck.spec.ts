@@ -89,13 +89,23 @@ interface Diagnostics {
   externalRequests: string[];
 }
 
-function trackDiagnostics(page: Page): Diagnostics {
+function getHttpOrigin(url: string): string | null {
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return new URL(url).origin;
+  }
+  return null;
+}
+
+function trackDiagnostics(page: Page, baseURL?: string): Diagnostics {
   const diagnostics: Diagnostics = {
     consoleErrors: [],
     hydrationWarnings: [],
     pageErrors: [],
     externalRequests: [],
   };
+
+  let allowedOrigin: string | null =
+    (baseURL ? getHttpOrigin(baseURL) : null) ?? getHttpOrigin(page.url());
 
   page.on("pageerror", (error) => {
     diagnostics.pageErrors.push(error.message);
@@ -116,11 +126,21 @@ function trackDiagnostics(page: Page): Diagnostics {
 
   page.on("request", (request) => {
     const url = request.url();
-    if (url.startsWith("http://") || url.startsWith("https://")) {
-      const origin = new URL(url).origin;
-      if (origin !== "http://localhost:3100") {
-        diagnostics.externalRequests.push(url);
-      }
+    const origin = getHttpOrigin(url);
+    if (!origin) {
+      return;
+    }
+
+    if (!allowedOrigin) {
+      allowedOrigin = getHttpOrigin(page.url());
+    }
+
+    if (!allowedOrigin && request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      allowedOrigin = origin;
+    }
+
+    if (allowedOrigin && origin !== allowedOrigin) {
+      diagnostics.externalRequests.push(url);
     }
   });
 
@@ -246,8 +266,9 @@ async function dragFrontCoverLeft(nextButton: Locator): Promise<void> {
 test.describe("007-interactive-cover-deck", () => {
   test("CA-1, CA-5: mounts inside Featured album covers and cycles seamlessly via click, keyboard, and drag", async ({
     page,
+    baseURL,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = trackDiagnostics(page, baseURL);
 
     await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: DESKTOP_VIEWPORT.height });
     await page.goto("/");
@@ -289,13 +310,18 @@ test.describe("007-interactive-cover-deck", () => {
     await dragFrontCoverLeft(loc.nextButton);
     await expectActiveCover(page, 2, "en");
 
+    // Previous cover button click retreats the active cover.
+    await loc.previousButton.click();
+    await expectActiveCover(page, 1, "en");
+
     expectNoDiagnostics(diagnostics);
   });
 
   test("CA-2: updates reactive halo accent across dark and light modes above the fold without overflow on desktop", async ({
     page,
+    baseURL,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = trackDiagnostics(page, baseURL);
 
     await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: DESKTOP_VIEWPORT.height });
     await page.goto("/");
@@ -337,8 +363,9 @@ test.describe("007-interactive-cover-deck", () => {
   for (const viewport of MOBILE_VIEWPORTS) {
     test(`CA-2: keeps deck contained with no horizontal overflow on ${viewport.name} (${viewport.width}x${viewport.height}) in dark and light mode`, async ({
       page,
+      baseURL,
     }) => {
-      const diagnostics = trackDiagnostics(page);
+      const diagnostics = trackDiagnostics(page, baseURL);
 
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/");
@@ -369,8 +396,9 @@ test.describe("007-interactive-cover-deck", () => {
 
   test("CA-3: honors prefers-reduced-motion: reduce and cycles cleanly without console or hydration errors", async ({
     page,
+    baseURL,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = trackDiagnostics(page, baseURL);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: DESKTOP_VIEWPORT.height });
@@ -402,8 +430,9 @@ test.describe("007-interactive-cover-deck", () => {
 
   test("CA-4: switches EN -> ES -> EN from TopNav updating labels immediately without losing active cover or reloading", async ({
     page,
+    baseURL,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = trackDiagnostics(page, baseURL);
 
     await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: DESKTOP_VIEWPORT.height });
     await page.goto("/");

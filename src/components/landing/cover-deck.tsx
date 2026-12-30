@@ -602,9 +602,11 @@ export function CoverDeck({
       return;
     }
 
+    const absOffsetX = Math.abs(info.offset.x);
     const passedThreshold =
-      Math.abs(info.offset.x) >= SWIPE_DISTANCE_THRESHOLD ||
-      Math.abs(info.velocity.x) >= SWIPE_VELOCITY_THRESHOLD;
+      absOffsetX >= SWIPE_DISTANCE_THRESHOLD ||
+      (absOffsetX > DRAG_CLICK_SUPPRESS_PX &&
+        Math.abs(info.velocity.x) >= SWIPE_VELOCITY_THRESHOLD);
 
     if (passedThreshold) {
       const swipeDirection: 1 | -1 = info.offset.x < 0 ? -1 : 1;
@@ -823,7 +825,7 @@ export function CoverDeck({
               aria-label={messages.deck.previousCoverAction}
               onClick={retreatCover}
               className={cn(
-                "inline-flex size-8 items-center justify-center rounded-full border border-border bg-card/85 text-foreground/85 transition-colors hover:bg-accent hover:text-foreground",
+                "inline-flex size-11 items-center justify-center rounded-full border border-border bg-card/85 text-foreground/85 transition-colors hover:bg-accent hover:text-foreground sm:size-9",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               )}
             >
@@ -842,7 +844,7 @@ export function CoverDeck({
                   <span
                     key={item.id}
                     className={cn(
-                      "h-1.5 rounded-full transition-all",
+                      "h-1.5 rounded-full transition-[width,background-color]",
                       prefersReducedMotion ? "duration-0" : "duration-300",
                       isCurrent
                         ? cn("w-4", ACCENT_THEMES[item.accent].dotClass)

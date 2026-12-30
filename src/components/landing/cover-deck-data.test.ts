@@ -101,6 +101,16 @@ describe("circular queue helpers", () => {
     expect(seenFronts).toEqual(["a", "b", "c", "d", "e"]);
   });
 
+  it("CA-1: getOrderedDeck normalizes negative and out-of-range activeIndex values circularly", () => {
+    const source = ["a", "b", "c", "d", "e"] as const;
+
+    expect(getOrderedDeck(source, -1)).toEqual(["e", "a", "b", "c", "d"]);
+    expect(getOrderedDeck(source, -6)).toEqual(["e", "a", "b", "c", "d"]);
+    expect(getOrderedDeck(source, source.length)).toEqual(["a", "b", "c", "d", "e"]);
+    expect(getOrderedDeck(source, source.length + 2)).toEqual(["c", "d", "e", "a", "b"]);
+    expect(source).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
   it("CA-1: getOrderedDeck handles single-item and empty lists", () => {
     expect(getOrderedDeck(["only"], 0)).toEqual(["only"]);
     expect(getOrderedDeck([], 0)).toEqual([]);
