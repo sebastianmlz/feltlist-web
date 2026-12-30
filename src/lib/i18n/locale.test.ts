@@ -28,6 +28,10 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "language.esLabel",
   "home.title",
   "home.tagline",
+  "hero.eyebrow",
+  "hero.headline",
+  "hero.composerSlotLabel",
+  "hero.stageSlotLabel",
   "nav.homeAriaLabel",
   "nav.controlsLabel",
 ];
@@ -230,6 +234,26 @@ describe("dictionaries and translate", () => {
     expect(translate("en", "theme.ariaLabel")).not.toBe(translate("es", "theme.ariaLabel"));
     expect(translate("en", "language.groupLabel")).not.toBe(translate("es", "language.groupLabel"));
     expect(translate("en", "home.tagline")).not.toBe(translate("es", "home.tagline"));
+    expect(translate("en", "hero.eyebrow")).not.toBe(translate("es", "hero.eyebrow"));
+    expect(translate("en", "hero.headline")).not.toBe(translate("es", "hero.headline"));
+    expect(translate("en", "hero.composerSlotLabel")).not.toBe(
+      translate("es", "hero.composerSlotLabel"),
+    );
+    expect(translate("en", "hero.stageSlotLabel")).not.toBe(translate("es", "hero.stageSlotLabel"));
+  });
+
+  it("CA-2: defines exact hero editorial and slot labels for en and es", () => {
+    expect(translate("en", "hero.eyebrow")).toBe("Mood-to-playlist studio");
+    expect(translate("en", "hero.headline")).toBe("Turn a mood into a real playlist");
+    expect(translate("en", "hero.composerSlotLabel")).toBe("Prompt composer");
+    expect(translate("en", "hero.stageSlotLabel")).toBe("Featured album covers");
+
+    expect(translate("es", "hero.eyebrow")).toBe("Estudio de playlists por estado de ánimo");
+    expect(translate("es", "hero.headline")).toBe(
+      "Convierte tu estado de ánimo en una playlist real",
+    );
+    expect(translate("es", "hero.composerSlotLabel")).toBe("Compositor de prompt");
+    expect(translate("es", "hero.stageSlotLabel")).toBe("Portadas destacadas");
   });
 
   it("CA-1: translate interpolates params including zero and preserves missing placeholders", () => {
