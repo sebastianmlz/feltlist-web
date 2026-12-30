@@ -34,6 +34,20 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "hero.stageSlotLabel",
   "nav.homeAriaLabel",
   "nav.controlsLabel",
+  "deck.nextCoverAction",
+  "deck.previousCoverAction",
+  "deck.statusAnnouncement",
+  "deck.hint",
+  "deck.covers.midnightDriveTitle",
+  "deck.covers.midnightDriveMood",
+  "deck.covers.goldenHourTitle",
+  "deck.covers.goldenHourMood",
+  "deck.covers.velvetFocusTitle",
+  "deck.covers.velvetFocusMood",
+  "deck.covers.afterglowTitle",
+  "deck.covers.afterglowMood",
+  "deck.covers.sunburstTitle",
+  "deck.covers.sunburstMood",
 ];
 
 function collectLeafEntries(record: Record<string, unknown>, prefix = ""): Array<[string, string]> {
@@ -54,13 +68,17 @@ function collectLeafEntries(record: Record<string, unknown>, prefix = ""): Array
 }
 
 function getValueByKey(dictionary: Dictionary, key: TranslationKey): string {
-  const [section, field] = key.split(".") as [keyof Dictionary, string];
-  const group = dictionary[section] as Record<string, string>;
-  const value = group[field];
-  if (typeof value !== "string") {
+  let current: unknown = dictionary;
+  for (const segment of key.split(".")) {
+    if (typeof current !== "object" || current === null || Array.isArray(current)) {
+      throw new Error(`Missing string translation for key "${key}"`);
+    }
+    current = (current as Record<string, unknown>)[segment];
+  }
+  if (typeof current !== "string") {
     throw new Error(`Missing string translation for key "${key}"`);
   }
-  return value;
+  return current;
 }
 
 function runInitScript(script: string): void {
@@ -254,6 +272,50 @@ describe("dictionaries and translate", () => {
     );
     expect(translate("es", "hero.composerSlotLabel")).toBe("Compositor de prompt");
     expect(translate("es", "hero.stageSlotLabel")).toBe("Portadas destacadas");
+  });
+
+  it("CA-4: defines and interpolates deck keys in en and es", () => {
+    expect(
+      translate("en", "deck.nextCoverAction", {
+        title: "Midnight Drive",
+        position: 1,
+        total: 5,
+      }),
+    ).toBe("Next album cover: Midnight Drive (1 of 5)");
+    expect(
+      translate("en", "deck.statusAnnouncement", {
+        title: "Midnight Drive",
+        mood: "Neon rain & synth pulse",
+        position: 1,
+        total: 5,
+      }),
+    ).toBe("Showing Midnight Drive — Neon rain & synth pulse (1 of 5)");
+    expect(translate("en", "deck.previousCoverAction")).toBe("Previous album cover");
+    expect(translate("en", "deck.hint")).toBe("Click, drag, or use arrow keys to flip");
+
+    expect(
+      translate("es", "deck.nextCoverAction", {
+        title: "Ruta de Medianoche",
+        position: 1,
+        total: 5,
+      }),
+    ).toBe("Siguiente portada: Ruta de Medianoche (1 de 5)");
+    expect(
+      translate("es", "deck.statusAnnouncement", {
+        title: "Ruta de Medianoche",
+        mood: "Lluvia neón y pulso synth",
+        position: 1,
+        total: 5,
+      }),
+    ).toBe("Mostrando Ruta de Medianoche — Lluvia neón y pulso synth (1 de 5)");
+    expect(translate("es", "deck.previousCoverAction")).toBe("Portada anterior");
+    expect(translate("es", "deck.hint")).toBe("Haz clic, arrastra o usa las flechas para pasar");
+
+    const enTitle = translate("en", "deck.covers.midnightDriveTitle");
+    const esTitle = translate("es", "deck.covers.midnightDriveTitle");
+    expect(enTitle).toBe("Midnight Drive");
+    expect(esTitle).toBe("Ruta de Medianoche");
+    expect(enTitle).not.toBe(esTitle);
   });
 
   it("CA-1: translate interpolates params including zero and preserves missing placeholders", () => {
