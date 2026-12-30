@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `<ProductStory />` (`"use client"`) con las 3 secciones puramente editoriales (`<h2>`/`<h3>`, sin botones ni CTAs), scroll-reveal en `motion/react` (`whileInView`, `viewport={{ once: true, amount: "some" }}`) y fallback SSR-safe para `prefers-reduced-motion: reduce` (`data-reduced-motion`), más `<DeveloperFooter />` (`"use client"`) como landmark `<footer>` (`contentinfo`) sobrio que acredita a `sebastianmlz` con enlaces accesibles y seguros (`target="_blank"`, `rel="noopener noreferrer"`) a su portafolio y GitHub, calibrados para Dark/Light y `en`/`es` con pruebas unitarias basadas en comportamiento y roles ARIA.
 
-- [ ] **T3 — Mount `ProductStory` in `HomePage`, `DeveloperFooter` in `RootLayout`, and add offline E2E coverage**
+- [x] **T3 — Mount `ProductStory` in `HomePage`, `DeveloperFooter` in `RootLayout`, and add offline E2E coverage**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/page.tsx`, `src/app/layout.tsx`, `e2e/landing-story-footer.spec.ts`
   - `complejidad:` baja
