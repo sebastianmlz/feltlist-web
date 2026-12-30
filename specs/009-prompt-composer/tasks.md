@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: añade el namespace `composer` completo en `en` y `es` (etiquetas, contador, mensajes de validación, 4 chips de ejemplo y resumen de resultado) en `src/lib/i18n/dictionaries.ts`; actualiza `EXPECTED_KEYS` y pruebas de interpolación en `src/lib/i18n/locale.test.ts`; crea `src/components/playlist/prompt-validation.ts` con `PROMPT_MIN_LENGTH`, `PROMPT_MAX_LENGTH`, `countUnicodeCodePoints`, `validatePrompt` y `EXAMPLE_PROMPTS` cubiertos por pruebas unitarias.
 
-- [ ] **T2 — Build `PlaylistProvider` and `usePlaylist` hook wired to typed API client**
+- [x] **T2 — Build `PlaylistProvider` and `usePlaylist` hook wired to typed API client**
   - `cubre:` CA-3, CA-5
   - `archivos:` `src/components/playlist/playlist-provider.tsx`, `src/components/playlist/playlist-provider.test.tsx`
   - `complejidad:` media
