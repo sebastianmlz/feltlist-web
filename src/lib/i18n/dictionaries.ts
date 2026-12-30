@@ -37,6 +37,14 @@ const en = {
     examplesLabel: "Try an example prompt",
     readySummary: "Playlist ready: {title} ({count} tracks)",
     submitFallbackError: "Could not generate your playlist right now. Please try again.",
+    cancelLabel: "Cancel",
+    cancelledStatus: "Generation cancelled. You can edit your prompt or try again.",
+    loadingSteps: {
+      readingMood: "Reading your mood…",
+      matchingTracks: "Matching real tracks…",
+      fittingDuration: "Fitting duration & balance…",
+      checkingPreviews: "Checking 30-second previews…",
+    },
     examples: {
       morningRunLabel: "30 min morning run",
       morningRunPrompt: "30 minutes of upbeat indie rock for a morning run, no explicit lyrics",
@@ -139,6 +147,14 @@ const es: Dictionary = {
     examplesLabel: "Prueba un prompt de ejemplo",
     readySummary: "Playlist lista: {title} ({count} canciones)",
     submitFallbackError: "No pudimos generar tu playlist en este momento. Inténtalo de nuevo.",
+    cancelLabel: "Cancelar",
+    cancelledStatus: "Generación cancelada. Puedes editar tu prompt o intentarlo de nuevo.",
+    loadingSteps: {
+      readingMood: "Leyendo tu estado de ánimo…",
+      matchingTracks: "Buscando canciones reales…",
+      fittingDuration: "Ajustando duración y balance…",
+      checkingPreviews: "Verificando avances de 30 segundos…",
+    },
     examples: {
       morningRunLabel: "30 min corriendo",
       morningRunPrompt:

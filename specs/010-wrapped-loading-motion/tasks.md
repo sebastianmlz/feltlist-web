@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add loading progress i18n keys and rotation hook**
+- [x] **T1 — Add loading progress i18n keys and rotation hook**
   - `cubre:` CA-2, CA-3
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/playlist/loading-progress.ts`, `src/components/playlist/loading-progress.test.ts`
   - `complejidad:` baja
