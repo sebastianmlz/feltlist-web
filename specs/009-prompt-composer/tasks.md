@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add `composer` i18n keys, Unicode prompt validation, and example prompts catalog**
+- [x] **T1 — Add `composer` i18n keys, Unicode prompt validation, and example prompts catalog**
   - `cubre:` CA-1, CA-2, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/playlist/prompt-validation.ts`, `src/components/playlist/prompt-validation.test.ts`
   - `complejidad:` baja

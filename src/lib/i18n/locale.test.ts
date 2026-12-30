@@ -62,6 +62,25 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "footer.portfolioAriaLabel",
   "footer.githubLabel",
   "footer.githubAriaLabel",
+  "composer.inputLabel",
+  "composer.placeholder",
+  "composer.submitLabel",
+  "composer.submittingLabel",
+  "composer.charCount",
+  "composer.hint",
+  "composer.tooShortError",
+  "composer.tooLongError",
+  "composer.examplesLabel",
+  "composer.readySummary",
+  "composer.submitFallbackError",
+  "composer.examples.morningRunLabel",
+  "composer.examples.morningRunPrompt",
+  "composer.examples.lateNightFocusLabel",
+  "composer.examples.lateNightFocusPrompt",
+  "composer.examples.sunsetDriveLabel",
+  "composer.examples.sunsetDrivePrompt",
+  "composer.examples.rainyCafeLabel",
+  "composer.examples.rainyCafePrompt",
 ];
 
 const STORY_KEYS: TranslationKey[] = [
@@ -407,6 +426,87 @@ describe("dictionaries and translate", () => {
       expect(esAria).toContain("sebastianmlz");
       expect(enAria).toMatch(/new tab/i);
       expect(esAria).toMatch(/nueva pestaña/i);
+    }
+  });
+
+  it("CA-1: defines distinct non-empty composer example labels and prompts in en and es", () => {
+    const exampleKeys: TranslationKey[] = [
+      "composer.examples.morningRunLabel",
+      "composer.examples.morningRunPrompt",
+      "composer.examples.lateNightFocusLabel",
+      "composer.examples.lateNightFocusPrompt",
+      "composer.examples.sunsetDriveLabel",
+      "composer.examples.sunsetDrivePrompt",
+      "composer.examples.rainyCafeLabel",
+      "composer.examples.rainyCafePrompt",
+    ];
+
+    expect(translate("en", "composer.examplesLabel")).not.toBe(
+      translate("es", "composer.examplesLabel"),
+    );
+
+    for (const key of exampleKeys) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+    }
+  });
+
+  it("CA-2: interpolates composer length guidance and counter messages in en and es", () => {
+    expect(translate("en", "composer.charCount", { count: 42, max: 1000 })).toBe("42 / 1000");
+    expect(translate("es", "composer.charCount", { count: 42, max: 1000 })).toBe("42 / 1000");
+
+    expect(translate("en", "composer.hint", { min: 3 })).toBe(
+      "Write at least 3 characters — include mood, activity, or duration.",
+    );
+    expect(translate("es", "composer.hint", { min: 3 })).toBe(
+      "Escribe al menos 3 caracteres: incluye ánimo, actividad o duración.",
+    );
+
+    expect(translate("en", "composer.tooShortError", { min: 3 })).toBe(
+      "Please enter at least 3 characters so we can match real tracks.",
+    );
+    expect(translate("es", "composer.tooShortError", { min: 3 })).toBe(
+      "Escribe al menos 3 caracteres para encontrar canciones reales.",
+    );
+
+    expect(translate("en", "composer.tooLongError", { overflow: 5, max: 1000 })).toBe(
+      "Prompt is 5 characters over the 1000-character limit.",
+    );
+    expect(translate("es", "composer.tooLongError", { overflow: 5, max: 1000 })).toBe(
+      "El prompt supera el límite de 1000 caracteres por 5.",
+    );
+  });
+
+  it("CA-4: interpolates composer.readySummary and localizes composer chrome in en and es", () => {
+    expect(
+      translate("en", "composer.readySummary", {
+        title: "Midnight Run",
+        count: 10,
+      }),
+    ).toBe("Playlist ready: Midnight Run (10 tracks)");
+    expect(
+      translate("es", "composer.readySummary", {
+        title: "Ruta Nocturna",
+        count: 10,
+      }),
+    ).toBe("Playlist lista: Ruta Nocturna (10 canciones)");
+
+    for (const key of [
+      "composer.inputLabel",
+      "composer.placeholder",
+      "composer.submitLabel",
+      "composer.submittingLabel",
+      "composer.submitFallbackError",
+    ] as const) {
+      expect(translate("en", key)).not.toBe(key);
+      expect(translate("es", key)).not.toBe(key);
+      expect(translate("en", key)).not.toBe(translate("es", key));
     }
   });
 });

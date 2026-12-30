@@ -4,7 +4,7 @@
 
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | :-: | --- |
-| T1 | Codex Astra medium | 0 | ninguno | |
+| T1 | Codex Astra medium | 0 | ninguno | Aprobado en primer intento; lint/typecheck/unit/e2e (33/33) en verde |
 | T2 | Codex Astra medium | 0 | ninguno | |
 | T3 | Codex Astra medium | 0 | ninguno | |
 | T4 | Codex Astra medium | 0 | ninguno | |
@@ -20,3 +20,4 @@
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
+| T1 | `src/lib/i18n/dictionaries.ts`: `composer.tooLongError` y `composer.readySummary` usan plural fijo cuando el valor es 1 -> propuesta: soportar singular/plural si se refina el copy más adelante. | no |
