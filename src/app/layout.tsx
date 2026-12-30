@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { TopNav } from "@/components/landing/top-nav";
 import { getLocaleInitScript, LanguageProvider } from "@/lib/i18n";
 import { getThemeInitScript, ThemeProvider } from "@/lib/theme";
 
@@ -30,9 +31,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
         <script dangerouslySetInnerHTML={{ __html: getLocaleInitScript() }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} flex min-h-dvh flex-col antialiased`}
+      >
         <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <TopNav />
+            {children}
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>
