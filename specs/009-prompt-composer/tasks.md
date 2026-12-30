@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa el proveedor y hook cliente `PlaylistProvider` / `usePlaylist()` conectado a `apiClient.generatePlaylist` (con `client` inyectable para pruebas offline), exponiendo `status`, `playlist`, `lastPrompt`, `error`, `generate`, `cancel` y `clearError`; valida longitud Unicode antes de llamar a la API, bloquea envíos duplicados en vuelo y maneja `AbortController` sin fugas ni estados obsoletos.
 
-- [ ] **T3 — Build Liquid Glass `PromptComposer` with length guidance and example chips**
+- [x] **T3 — Build Liquid Glass `PromptComposer` with length guidance and example chips**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/playlist/prompt-composer.tsx`, `src/components/playlist/prompt-composer.test.tsx`
   - `complejidad:` media

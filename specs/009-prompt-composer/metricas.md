@@ -6,7 +6,7 @@
 | --- | --- | :-: | :-: | --- |
 | T1 | Codex Astra medium | 0 | ninguno | Aprobado en primer intento; lint/typecheck/unit/e2e (33/33) en verde |
 | T2 | Codex Astra medium | 0 | ninguno | Aprobado en primer intento; lint/typecheck/unit (325)/e2e (33/33) en verde |
-| T3 | Codex Astra medium | 0 | ninguno | |
+| T3 | Codex Astra medium | 0 | ninguno | Aprobado en primer intento; fixture SERVICE_UNAVAILABLE corregido a LLM_UNAVAILABLE por Tester; lint/typecheck/unit (342)/e2e (33/33) en verde |
 | T4 | Codex Astra medium | 0 | ninguno | |
 
 ## Auditorías
@@ -22,3 +22,4 @@
 | --- | --- | :-: |
 | T1 | `src/lib/i18n/dictionaries.ts`: `composer.tooLongError` y `composer.readySummary` usan plural fijo cuando el valor es 1 -> propuesta: soportar singular/plural si se refina el copy más adelante. | no |
 | T2 | `src/components/playlist/playlist-provider.test.tsx`: no prueba el rechazo con un `Error` genérico ni un nuevo `generate` inmediato tras `cancel` con la promesa previa pendiente -> propuesta: añadir ambos casos si se amplían pruebas de regresión en futuras tareas. | no |
+| T3 | `src/components/playlist/prompt-composer.tsx`: `<textarea>` sin `name` ni `autoComplete`, chips sin `touch-manipulation`, y anillo de foco de `GlassCard` siempre en `felt-blue` -> propuesta: añadir `name="prompt"`, `autoComplete="off"`, `touch-manipulation` en chips y color de error en el anillo de foco cuando `invalid` es `true`. | no |
