@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: añade las claves `nav.homeAriaLabel` y `nav.controlsLabel` en `en` y `es` con paridad tipada, crea el componente `TopNav` (`<header>` banner landmark, marca/wordmark **FeltList** en `<Link href="/">` sin `<h1>`, encuadre hairline, layout compacto mobile/desktop, `LanguageToggle` + `ThemeToggle` y slot opcional `actions`) y agrega pruebas unitarias de accesibilidad, cambio inmediato de idioma/tema y degradación Liquid Glass.
 
-- [ ] **T3 — Mount `TopNav` in `RootLayout`, clean up `HomePage`, and add E2E header tests**
+- [x] **T3 — Mount `TopNav` in `RootLayout`, clean up `HomePage`, and add E2E header tests**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/layout.tsx`, `src/app/page.tsx`, `e2e/header.spec.ts`
   - `complejidad:` baja
