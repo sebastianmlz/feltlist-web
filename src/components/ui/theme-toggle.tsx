@@ -2,8 +2,8 @@
 
 import { Moon, Sun } from "lucide-react";
 
+import { GlassButton } from "@/components/ui/glass-button";
 import { useTheme } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 
 export interface ThemeToggleLabels {
   ariaLabel?: string;
@@ -14,9 +14,14 @@ export interface ThemeToggleLabels {
 export interface ThemeToggleProps {
   className?: string;
   labels?: ThemeToggleLabels;
+  forceFallback?: boolean;
 }
 
-export function ThemeToggle({ className, labels }: ThemeToggleProps): React.JSX.Element {
+export function ThemeToggle({
+  className,
+  labels,
+  forceFallback,
+}: ThemeToggleProps): React.JSX.Element {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
   const {
@@ -26,22 +31,19 @@ export function ThemeToggle({ className, labels }: ThemeToggleProps): React.JSX.
   } = labels ?? {};
 
   return (
-    <button
+    <GlassButton
       type="button"
+      size="icon"
+      variant="subtle"
+      forceFallback={forceFallback}
       aria-label={ariaLabel}
       aria-pressed={isDark}
       title={isDark ? switchToLight : switchToDark}
       onClick={toggleTheme}
-      className={cn(
-        "inline-flex size-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full",
-        "border border-(--glass-border)! bg-(--glass-bg) text-foreground backdrop-blur-md",
-        "hover:bg-accent active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
-        "motion-safe:transition-[background-color,scale] motion-safe:active:scale-95",
-        className,
-      )}
+      className={className}
     >
       <Sun aria-hidden="true" className="size-5 dark:hidden" />
       <Moon aria-hidden="true" className="hidden size-5 dark:block" />
-    </button>
+    </GlassButton>
   );
 }

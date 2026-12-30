@@ -1,23 +1,28 @@
 "use client";
 
+import { GlassSurface } from "@/components/ui/glass-surface";
 import { SUPPORTED_LOCALES, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface LanguageToggleProps {
   className?: string;
+  forceFallback?: boolean;
 }
 
-export function LanguageToggle({ className }: LanguageToggleProps): React.JSX.Element {
+export function LanguageToggle({
+  className,
+  forceFallback,
+}: LanguageToggleProps): React.JSX.Element {
   const { locale, messages, setLocale } = useI18n();
 
   return (
-    <div
+    <GlassSurface
+      as="div"
+      intensity="subtle"
+      forceFallback={forceFallback}
       role="group"
       aria-label={messages.language.groupLabel}
-      className={cn(
-        "inline-flex shrink-0 gap-1 rounded-full border border-(--glass-border)! bg-(--glass-bg) p-[3px] backdrop-blur-md",
-        className,
-      )}
+      className={cn("inline-flex shrink-0 gap-1 rounded-full p-[3px]", className)}
     >
       {SUPPORTED_LOCALES.map((option) => (
         <button
@@ -40,6 +45,6 @@ export function LanguageToggle({ className }: LanguageToggleProps): React.JSX.El
           {option.toUpperCase()}
         </button>
       ))}
-    </div>
+    </GlassSurface>
   );
 }

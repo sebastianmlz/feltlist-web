@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Integrate focalized Liquid Glass primitives into `ThemeToggle` and `LanguageToggle`**
+- [x] **T1 — Integrate focalized Liquid Glass primitives into `ThemeToggle` and `LanguageToggle`**
   - `cubre:` CA-2, CA-4, CA-5
   - `archivos:` `src/components/ui/theme-toggle.tsx`, `src/components/ui/language-toggle.tsx`, `src/components/ui/theme-toggle.test.tsx`, `src/components/ui/language-toggle.test.tsx`
   - `complejidad:` baja
