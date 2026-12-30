@@ -25,6 +25,32 @@ const en = {
     composerSlotLabel: "Prompt composer",
     stageSlotLabel: "Featured album covers",
   },
+  composer: {
+    inputLabel: "Describe your mood, moment, or time limit",
+    placeholder: "e.g. 30 minutes of upbeat indie rock for a morning run, no explicit lyrics",
+    submitLabel: "Generate",
+    submittingLabel: "Generating…",
+    charCount: "{count} / {max}",
+    hint: "Write at least {min} characters — include mood, activity, or duration.",
+    tooShortError: "Please enter at least {min} characters so we can match real tracks.",
+    tooLongError: "Prompt is {overflow} characters over the {max}-character limit.",
+    examplesLabel: "Try an example prompt",
+    readySummary: "Playlist ready: {title} ({count} tracks)",
+    submitFallbackError: "Could not generate your playlist right now. Please try again.",
+    examples: {
+      morningRunLabel: "30 min morning run",
+      morningRunPrompt: "30 minutes of upbeat indie rock for a morning run, no explicit lyrics",
+      lateNightFocusLabel: "Late-night focus",
+      lateNightFocusPrompt:
+        "Warm instrumental lo-fi and ambient tracks for 45 minutes of deep late-night focus",
+      sunsetDriveLabel: "Sunset drive",
+      sunsetDrivePrompt:
+        "Dreamy synthwave and indie pop for a coastal sunset drive, mix of hits and hidden gems",
+      rainyCafeLabel: "Rainy café jazz",
+      rainyCafePrompt:
+        "Cozy acoustic soul and soft jazz for a rainy afternoon in a café, clean tracks only",
+    },
+  },
   deck: {
     nextCoverAction: "Next album cover: {title} ({position} of {total})",
     previousCoverAction: "Previous album cover",
@@ -99,6 +125,34 @@ const es: Dictionary = {
     headline: "Convierte tu estado de ánimo en una playlist real",
     composerSlotLabel: "Compositor de prompt",
     stageSlotLabel: "Portadas destacadas",
+  },
+  composer: {
+    inputLabel: "Describe tu estado de ánimo, momento o tiempo disponible",
+    placeholder:
+      "ej. 30 minutos de indie rock energético para correr por la mañana, sin letras explícitas",
+    submitLabel: "Generar",
+    submittingLabel: "Generando…",
+    charCount: "{count} / {max}",
+    hint: "Escribe al menos {min} caracteres: incluye ánimo, actividad o duración.",
+    tooShortError: "Escribe al menos {min} caracteres para encontrar canciones reales.",
+    tooLongError: "El prompt supera el límite de {max} caracteres por {overflow}.",
+    examplesLabel: "Prueba un prompt de ejemplo",
+    readySummary: "Playlist lista: {title} ({count} canciones)",
+    submitFallbackError: "No pudimos generar tu playlist en este momento. Inténtalo de nuevo.",
+    examples: {
+      morningRunLabel: "30 min corriendo",
+      morningRunPrompt:
+        "30 minutos de indie rock energético para salir a correr por la mañana, sin letras explícitas",
+      lateNightFocusLabel: "Enfoque nocturno",
+      lateNightFocusPrompt:
+        "Lo-fi instrumental cálido y ambient para 45 minutos de concentración nocturna",
+      sunsetDriveLabel: "Atardecer en ruta",
+      sunsetDrivePrompt:
+        "Synthwave soñador e indie pop para manejar al atardecer, mezclando clásicos y descubrimientos",
+      rainyCafeLabel: "Café con lluvia",
+      rainyCafePrompt:
+        "Soul acústico y jazz suave para una tarde lluviosa en un café, solo canciones limpias",
+    },
   },
   deck: {
     nextCoverAction: "Siguiente portada: {title} ({position} de {total})",
