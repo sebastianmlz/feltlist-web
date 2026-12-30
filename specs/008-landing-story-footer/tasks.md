@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: añade los namespaces `story` (eyebrow, titular y los 3 bloques en lenguaje claro orientado al usuario, sin jerga técnica) y `footer` (landmark, autoría con `{author}` y etiquetas accesibles para Portfolio y GitHub) en `en` y `es` dentro de `src/lib/i18n/dictionaries.ts`; actualiza `EXPECTED_KEYS` y pruebas de paridad/interpolación en `src/lib/i18n/locale.test.ts`; crea `src/components/landing/product-story-data.ts` con `PRODUCT_STORY_ITEMS`, `DEVELOPER_HANDLE` y `DEVELOPER_LINKS` cubiertos por pruebas unitarias.
 
-- [ ] **T2 — Build `ProductStory` scroll-reveal sections and sober `DeveloperFooter` component**
+- [x] **T2 — Build `ProductStory` scroll-reveal sections and sober `DeveloperFooter` component**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/landing/product-story.tsx`, `src/components/landing/product-story.test.tsx`, `src/components/landing/developer-footer.tsx`, `src/components/landing/developer-footer.test.tsx`
   - `complejidad:` media
