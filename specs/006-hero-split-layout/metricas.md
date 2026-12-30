@@ -4,7 +4,7 @@
 
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
-| T1 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
+| T1 | Codex GPT-6.3 Astra Medium | 0 | ninguno | Aprobado en primer intento |
 | T2 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
 
 ## Auditorías
@@ -18,3 +18,4 @@
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
+| T1 | `src/components/landing/hero-section.tsx`: el halo `blur-3xl` de `CoverArtwork` puede sangrar visualmente más allá del padding horizontal en 320px -> propuesta: si en T2 o #7 molesta visualmente, añadir `overflow-x-clip` al `<section>`. | pendiente |

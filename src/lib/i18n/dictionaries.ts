@@ -19,6 +19,12 @@ const en = {
     tagline:
       "Turn a mood, moment, or time limit into a verified playlist of real tracks with 30-second previews.",
   },
+  hero: {
+    eyebrow: "Mood-to-playlist studio",
+    headline: "Turn a mood into a real playlist",
+    composerSlotLabel: "Prompt composer",
+    stageSlotLabel: "Featured album covers",
+  },
 } satisfies MessageTree;
 
 export type Dictionary = typeof en;
@@ -46,6 +52,12 @@ const es: Dictionary = {
     title: "FeltList",
     tagline:
       "Convierte tu estado de ánimo, un momento o el tiempo que tienes en una playlist verificada con canciones reales y avances de 30 segundos.",
+  },
+  hero: {
+    eyebrow: "Estudio de playlists por estado de ánimo",
+    headline: "Convierte tu estado de ánimo en una playlist real",
+    composerSlotLabel: "Compositor de prompt",
+    stageSlotLabel: "Portadas destacadas",
   },
 };
 
