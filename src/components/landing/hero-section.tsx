@@ -74,7 +74,7 @@ export function HeroSection({
       aria-labelledby={headlineId}
       className={cn(
         "mx-auto grid w-full max-w-7xl items-center gap-6 px-4 py-10 text-foreground sm:px-6 sm:py-14",
-        "lg:min-h-[calc(100svh-5rem)] lg:grid-cols-2 lg:gap-12 lg:px-10",
+        "lg:grid-cols-2 lg:gap-12 lg:px-10",
         className,
       )}
     >

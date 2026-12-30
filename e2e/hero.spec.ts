@@ -156,7 +156,11 @@ async function expectNoFakeInteractiveControls(region: Locator, label: string): 
   }
 }
 
-async function expectHeroCopyVisible(page: Page, copy: HeroCopy, otherCopy: HeroCopy): Promise<void> {
+async function expectHeroCopyVisible(
+  page: Page,
+  copy: HeroCopy,
+  otherCopy: HeroCopy,
+): Promise<void> {
   const hero = getHeroLocators(page, copy);
 
   await expect(hero.main).toBeVisible();
@@ -175,12 +179,7 @@ async function expectHeroCopyVisible(page: Page, copy: HeroCopy, otherCopy: Hero
   await expect(page.getByRole("region", { name: otherCopy.stageSlotLabel })).toHaveCount(0);
 }
 
-async function expectDesktopSplitLayout(
-  page: Page,
-  copy: HeroCopy,
-  label: string,
-): Promise<void> {
-  const tolerance = 0.5;
+async function expectDesktopSplitLayout(page: Page, copy: HeroCopy, label: string): Promise<void> {
   const hero = getHeroLocators(page, copy);
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -194,56 +193,53 @@ async function expectDesktopSplitLayout(
   await expectNoFakeInteractiveControls(hero.composerRegion, `${label}: composer slot`);
   await expectNoFakeInteractiveControls(hero.stageRegion, `${label}: stage slot`);
 
+  await page.evaluate(() => document.fonts.ready);
   const bannerBox = await getRequiredBox(hero.banner, `${label}: banner`);
+  const sectionBox = await getRequiredBox(hero.heroSection, `${label}: hero section`);
   const eyebrowBox = await getRequiredBox(hero.eyebrow, `${label}: eyebrow`);
   const headingBox = await getRequiredBox(hero.heading, `${label}: h1`);
   const taglineBox = await getRequiredBox(hero.tagline, `${label}: tagline`);
   const composerBox = await getRequiredBox(hero.composerRegion, `${label}: composer slot`);
   const stageBox = await getRequiredBox(hero.stageRegion, `${label}: stage slot`);
 
-  // Horizontal split: stage sits clearly to the right of the left editorial column.
-  expect(
-    stageBox.x,
-    `${label}: stage should sit to the right of heading`,
-  ).toBeGreaterThanOrEqual(headingBox.x + headingBox.width - tolerance);
-  expect(
-    stageBox.x,
-    `${label}: stage should sit to the right of tagline`,
-  ).toBeGreaterThanOrEqual(taglineBox.x + taglineBox.width - tolerance);
-  expect(
-    stageBox.x,
-    `${label}: stage should sit to the right of composer slot`,
-  ).toBeGreaterThanOrEqual(composerBox.x + composerBox.width - tolerance);
-
-  // No overlap with banner or between left editorial column and stage.
-  for (const [name, box] of [
+  const leftColumn = [
     ["eyebrow", eyebrowBox],
     ["h1", headingBox],
     ["tagline", taglineBox],
     ["composer slot", composerBox],
+  ] as const;
+
+  let previousBottom = bannerBox.y + bannerBox.height;
+  for (const [name, box] of leftColumn) {
+    expect(box.y, `${label}: ${name} should follow previous content`).toBeGreaterThanOrEqual(
+      previousBottom,
+    );
+    previousBottom = box.y + box.height;
+    expect(stageBox.x, `${label}: stage should sit right of ${name}`).toBeGreaterThanOrEqual(
+      box.x + box.width,
+    );
+  }
+
+  for (const [name, box] of [
+    ["hero section", sectionBox],
+    ...leftColumn,
     ["stage slot", stageBox],
   ] as const) {
-    expectNoOverlap(bannerBox, box, `${label}: banner and ${name}`);
     expect(box.y, `${label}: ${name} should appear below banner`).toBeGreaterThanOrEqual(
-      bannerBox.y + bannerBox.height - tolerance,
+      bannerBox.y + bannerBox.height,
     );
     expect(
       box.y + box.height,
       `${label}: ${name} should be visible above the fold`,
-    ).toBeLessThanOrEqual(DESKTOP_VIEWPORT.height + tolerance);
+    ).toBeLessThanOrEqual(DESKTOP_VIEWPORT.height);
     expect(box.x, `${label}: ${name} left edge should stay within viewport`).toBeGreaterThanOrEqual(
-      -tolerance,
+      0,
     );
     expect(
       box.x + box.width,
       `${label}: ${name} right edge should stay within viewport`,
-    ).toBeLessThanOrEqual(DESKTOP_VIEWPORT.width + tolerance);
+    ).toBeLessThanOrEqual(DESKTOP_VIEWPORT.width);
   }
-
-  expectNoOverlap(eyebrowBox, stageBox, `${label}: eyebrow and stage slot`);
-  expectNoOverlap(headingBox, stageBox, `${label}: h1 and stage slot`);
-  expectNoOverlap(taglineBox, stageBox, `${label}: tagline and stage slot`);
-  expectNoOverlap(composerBox, stageBox, `${label}: composer slot and stage slot`);
 
   await expectNoHorizontalOverflow(page, label);
 }
@@ -285,9 +281,10 @@ async function expectMobileStackedLayout(
   expect(composerBox.y, `${label}: composer slot should follow tagline`).toBeGreaterThanOrEqual(
     taglineBox.y + taglineBox.height - tolerance,
   );
-  expect(stageBox.y, `${label}: stage slot should stack below composer slot`).toBeGreaterThanOrEqual(
-    composerBox.y + composerBox.height - tolerance,
-  );
+  expect(
+    stageBox.y,
+    `${label}: stage slot should stack below composer slot`,
+  ).toBeGreaterThanOrEqual(composerBox.y + composerBox.height - tolerance);
 
   for (const [name, box] of [
     ["eyebrow", eyebrowBox],
@@ -311,7 +308,7 @@ async function expectMobileStackedLayout(
 }
 
 test.describe("006-hero-split-layout", () => {
-  test("CA-1, CA-3: renders horizontal split layout above the fold with stable slots in dark and light mode on desktop (1280x800)", async ({
+  test("CA-1, CA-3: fits the entire desktop Hero above the fold in en and es in dark and light mode (1280x800)", async ({
     page,
   }) => {
     const diagnostics = trackDiagnostics(page);
@@ -331,6 +328,16 @@ test.describe("006-hero-split-layout", () => {
     await expect(html).not.toHaveClass(/\bdark\b/);
     await expect(html).toHaveCSS("color-scheme", "light");
     await expectDesktopSplitLayout(page, EN_COPY, "desktop light (en)");
+
+    const banner = page.getByRole("banner");
+    await getLanguageControls(banner, EN_COPY.languageGroup).esButton.click();
+    await expect(html).toHaveAttribute("lang", "es");
+    await expect(html).toHaveCSS("color-scheme", "light");
+    await expectDesktopSplitLayout(page, ES_COPY, "desktop light (es)");
+
+    await banner.getByRole("button", { name: ES_COPY.themeLabel }).click();
+    await expect(html).toHaveCSS("color-scheme", "dark");
+    await expectDesktopSplitLayout(page, ES_COPY, "desktop dark (es)");
 
     expectNoDiagnostics(diagnostics);
   });
