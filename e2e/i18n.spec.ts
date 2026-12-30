@@ -6,6 +6,7 @@ const HYDRATION_WARNING_PATTERN = /hydrat|did not match|mismatch/i;
 
 const EN_COPY = {
   brandName: "FeltList",
+  heroHeadline: "Turn a mood into a real playlist",
   tagline:
     "Turn a mood, moment, or time limit into a verified playlist of real tracks with 30-second previews.",
   languageGroup: "Language",
@@ -109,7 +110,7 @@ test.describe("002-i18n-system", () => {
     const { group, enButton, esButton } = getLanguageControls(page, EN_COPY.languageGroup);
 
     await expect(html).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { name: EN_COPY.brandName })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: EN_COPY.heroHeadline })).toBeVisible();
     await expect(page.getByText(EN_COPY.tagline)).toBeVisible();
     await expect(page.getByText(ES_COPY.tagline)).toBeHidden();
     await expect(group).toBeVisible();

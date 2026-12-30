@@ -11,7 +11,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: añade el namespace `hero` (`eyebrow`, `headline`, `composerSlotLabel`, `stageSlotLabel`) en `en` y `es` manteniendo intactos `home.title` y `home.tagline`, actualiza `EXPECTED_KEYS` en `src/lib/i18n/locale.test.ts`, implementa `HeroSection` con layout split responsivo (dos columnas en desktop, apilado limpio en mobile), único `<h1>` editorial + propuesta de valor y slots de integración estables (`composer`, `stage`) con reservas visuales no interactivas, y añade pruebas unitarias de accesibilidad, i18n y slots.
 
-- [ ] **T2 — Mount `HeroSection` on `HomePage` and add offline Hero E2E coverage**
+- [x] **T2 — Mount `HeroSection` on `HomePage` and add offline Hero E2E coverage**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/page.tsx`, `e2e/i18n.spec.ts`, `e2e/hero.spec.ts`
   - `complejidad:` baja
