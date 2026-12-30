@@ -28,6 +28,8 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "language.esLabel",
   "home.title",
   "home.tagline",
+  "nav.homeAriaLabel",
+  "nav.controlsLabel",
 ];
 
 function collectLeafEntries(record: Record<string, unknown>, prefix = ""): Array<[string, string]> {

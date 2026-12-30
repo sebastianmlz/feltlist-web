@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: migra `ThemeToggle` sobre `GlassButton` (`size="icon"`) y `LanguageToggle` sobre `GlassSurface` (`role="group"`), añadiendo prop opcional `forceFallback`, preservando intactos todos los contratos ARIA/teclado de `#1` y `#2` (`role="button"`, `role="group"`, `aria-pressed`, `Tab`/`Shift+Tab`, `className`) y cubriendo con tests unitarios ambas rutas (`webgl` y `fallback`).
 
-- [ ] **T2 — Build `TopNav` header component and `nav` i18n dictionary keys**
+- [x] **T2 — Build `TopNav` header component and `nav` i18n dictionary keys**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/components/landing/top-nav.tsx`, `src/components/landing/top-nav.test.tsx`
   - `complejidad:` media

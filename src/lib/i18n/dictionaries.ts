@@ -4,6 +4,10 @@ type MessageTree = { [key: string]: string | MessageTree };
 
 const en = {
   common: { brandName: "FeltList" },
+  nav: {
+    homeAriaLabel: "FeltList — Home",
+    controlsLabel: "Display and language preferences",
+  },
   theme: {
     ariaLabel: "Dark mode",
     switchToLight: "Switch to light mode",
@@ -28,6 +32,10 @@ export type TranslationParams = Record<string, string | number>;
 
 const es: Dictionary = {
   common: { brandName: "FeltList" },
+  nav: {
+    homeAriaLabel: "FeltList — Inicio",
+    controlsLabel: "Preferencias de apariencia e idioma",
+  },
   theme: {
     ariaLabel: "Modo oscuro",
     switchToLight: "Cambiar a modo claro",
