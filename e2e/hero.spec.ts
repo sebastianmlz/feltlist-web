@@ -8,6 +8,8 @@ const EN_COPY = {
   tagline:
     "Turn a mood, moment, or time limit into a verified playlist of real tracks with 30-second previews.",
   composerSlotLabel: "Prompt composer",
+  submitLabel: "Generate",
+  examplesLabel: "Try an example prompt",
   stageSlotLabel: "Featured album covers",
   languageGroup: "Language",
   themeLabel: "Dark mode",
@@ -19,6 +21,8 @@ const ES_COPY = {
   tagline:
     "Convierte tu estado de ánimo, un momento o el tiempo que tienes en una playlist verificada con canciones reales y avances de 30 segundos.",
   composerSlotLabel: "Compositor de prompt",
+  submitLabel: "Generar",
+  examplesLabel: "Prueba un prompt de ejemplo",
   stageSlotLabel: "Portadas destacadas",
   languageGroup: "Idioma",
   themeLabel: "Modo oscuro",
@@ -136,6 +140,16 @@ async function expectNoHorizontalOverflow(page: Page, label: string): Promise<vo
   );
 }
 
+async function expectComposerControls(region: Locator, copy: HeroCopy): Promise<void> {
+  await expect(region).toBeVisible();
+  await expect(region.getByRole("textbox")).toHaveCount(1);
+  const submit = region.getByRole("button", { name: copy.submitLabel, exact: true });
+  await expect(submit).toBeVisible();
+  await expect(submit).toHaveAttribute("type", "submit");
+  const examples = region.getByRole("group", { name: copy.examplesLabel });
+  await expect(examples.getByRole("button")).toHaveCount(4);
+}
+
 async function expectHeroCopyVisible(
   page: Page,
   copy: HeroCopy,
@@ -149,7 +163,7 @@ async function expectHeroCopyVisible(
   await expect(hero.heading).toBeVisible();
   await expect(hero.eyebrow).toBeVisible();
   await expect(hero.tagline).toBeVisible();
-  await expect(hero.composerRegion).toBeVisible();
+  await expectComposerControls(hero.composerRegion, copy);
   await expect(hero.stageRegion).toBeVisible();
 
   await expect(page.getByText(otherCopy.eyebrow, { exact: true })).toHaveCount(0);
@@ -167,7 +181,7 @@ async function expectDesktopSplitLayout(page: Page, copy: HeroCopy, label: strin
   await expect(hero.eyebrow).toBeVisible();
   await expect(hero.heading).toBeVisible();
   await expect(hero.tagline).toBeVisible();
-  await expect(hero.composerRegion).toBeVisible();
+  await expectComposerControls(hero.composerRegion, copy);
   await expect(hero.stageRegion).toBeVisible();
 
   await page.evaluate(() => document.fonts.ready);
@@ -235,7 +249,7 @@ async function expectMobileStackedLayout(
   await expect(hero.eyebrow).toBeVisible();
   await expect(hero.heading).toBeVisible();
   await expect(hero.tagline).toBeVisible();
-  await expect(hero.composerRegion).toBeVisible();
+  await expectComposerControls(hero.composerRegion, copy);
   await expect(hero.stageRegion).toBeVisible();
 
   const bannerBox = await getRequiredBox(hero.banner, `${label}: banner`);
@@ -395,7 +409,7 @@ test.describe("006-hero-split-layout", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 
     await expect(hero.heroSection).toBeVisible();
-    await expect(hero.composerRegion).toBeVisible();
+    await expectComposerControls(hero.composerRegion, EN_COPY);
     await expect(hero.stageRegion).toBeVisible();
     await getRequiredBox(hero.composerRegion, "reduced-motion composer slot");
     await getRequiredBox(hero.stageRegion, "reduced-motion stage slot");

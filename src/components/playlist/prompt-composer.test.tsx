@@ -392,6 +392,8 @@ describe("PromptComposer", () => {
     expect(textarea.value).toBe("");
     expect(textarea.getAttribute("aria-invalid")).not.toBe("true");
     expect(textarea.hasAttribute("maxlength")).toBe(false);
+    expect(textarea.name).toBe("prompt");
+    expect(textarea.getAttribute("autocomplete")).toBe("off");
     expect(
       screen.getByText(translate("en", "composer.charCount", { count: 0, max: PROMPT_MAX_LENGTH })),
     ).toBeDefined();
@@ -588,15 +590,18 @@ describe("PromptComposer", () => {
 
     deferred.resolve(playlist);
 
+    const summary = translate("en", "composer.readySummary", {
+      title: playlist.title,
+      count: playlist.trackCount,
+    });
     await waitFor(() => {
       expect(getPlaylistState()?.status).toBe("success");
-      expect(screen.getByRole("status").textContent).toContain(
-        translate("en", "composer.readySummary", {
-          title: playlist.title,
-          count: playlist.trackCount,
-        }),
-      );
+      expect(screen.getByRole("status").textContent).toContain(summary);
     });
+
+    await user.type(textarea, " for running");
+    expect(textarea.value).toContain("for running");
+    expect(screen.getByRole("status").textContent).toContain(summary);
 
     expect(getPlaylistState()?.playlist).toEqual(playlist);
     expect(getPlaylistState()?.lastPrompt).toBe("30 minutes of upbeat indie rock");

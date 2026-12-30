@@ -22,7 +22,7 @@ export interface PromptComposerProps {
 export function PromptComposer({ className }: PromptComposerProps = {}): React.JSX.Element {
   const { messages, t } = useI18n();
   const { composer } = messages;
-  const { status, playlist, lastPrompt, generate, clearError } = usePlaylist();
+  const { status, playlist, generate, clearError } = usePlaylist();
   const loading = status === "loading";
   const inputId = useId();
   const guidanceId = useId();
@@ -48,7 +48,12 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
 
   return (
     <div className={cn("min-w-0", className)}>
-      <GlassCard className="p-3.5 has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-felt-blue sm:px-4 sm:py-3">
+      <GlassCard
+        className={cn(
+          "p-3.5 has-[textarea:focus]:ring-2 sm:px-4 sm:py-3",
+          invalid ? "has-[textarea:focus]:ring-destructive" : "has-[textarea:focus]:ring-felt-blue",
+        )}
+      >
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -66,6 +71,8 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
           </label>
           <textarea
             id={inputId}
+            name="prompt"
+            autoComplete="off"
             ref={input}
             rows={2}
             readOnly={loading}
@@ -133,8 +140,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
       )}
       <p role="status" className="mt-2 text-sm font-medium wrap-anywhere empty:mt-0">
         {status === "success" &&
-          playlist &&
-          lastPrompt === validation.trimmed &&
+          playlist !== null &&
           t("composer.readySummary", { title: playlist.title, count: playlist.trackCount })}
       </p>
       <fieldset className="mt-3 min-w-0">
@@ -146,7 +152,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
               type="button"
               disabled={loading}
               onClick={() => selectExample(t(promptKey))}
-              className="min-h-9 cursor-pointer rounded-full border border-(--glass-border)! px-3 text-xs font-medium hover:border-felt-blue! hover:bg-felt-blue/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-safe:transition-colors"
+              className="min-h-9 cursor-pointer touch-manipulation rounded-full border border-(--glass-border)! px-3 text-xs font-medium hover:border-felt-blue! hover:bg-felt-blue/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-safe:transition-colors"
             >
               {t(labelKey)}
             </button>
