@@ -5,7 +5,7 @@
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
 | T1 | Antigravity Gemini 4 Neon High (fallback) | 0 | cuota Codex (resets 07:35Z) | |
-| T2 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
+| T2 | Antigravity Gemini 4 Neon High (fallback) | 0 | cuota Codex (resets 07:35Z) | |
 | T3 | Codex GPT-6.3 Astra Medium | 0 | ninguno | |
 
 ## Auditorías
@@ -20,3 +20,6 @@
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
 | T1 | `src/components/landing/cover-deck-data.test.ts`: cubre índices en rango y `total <= 1` -> propuesta: sumar un caso con `activeIndex` negativo o mayor al total en `getOrderedDeck` para fijar también esa normalización. | no |
+| T2 | `src/components/landing/cover-deck.tsx`: los indicadores de puntos usan `transition-all` -> propuesta: limitar a `transition-[width,background-color]`. | no |
+| T2 | `src/components/landing/cover-deck.tsx`: el botón anterior usa `size-8` -> propuesta: ampliar área táctil a 44px en mobile. | no |
+| T2 | `src/components/landing/cover-deck.test.tsx`: no ejercita click en el botón anterior -> propuesta: añadir aserción de click en `previousCoverAction`. | no |

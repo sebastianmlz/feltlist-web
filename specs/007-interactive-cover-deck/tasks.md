@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: añade el namespace `deck` (acciones accesibles, anuncio de estado, hint y metadatos de las 5 portadas curadas) en `en` y `es` dentro de `src/lib/i18n/dictionaries.ts`, actualiza `EXPECTED_KEYS` (y el helper de lectura anidada) en `src/lib/i18n/locale.test.ts`, y crea `src/components/landing/cover-deck-data.ts` con `CURATED_COVERS` (los 5 acentos Wrapped de `DESIGN.md`) y los helpers puros de cola circular (`getNextCoverIndex`, `getPreviousCoverIndex`, `getOrderedDeck`) cubiertos con pruebas unitarias.
 
-- [ ] **T2 — Build interactive 3D `CoverDeck` component with reactive halo and reduced-motion fallback**
+- [x] **T2 — Build interactive 3D `CoverDeck` component with reactive halo and reduced-motion fallback**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/landing/cover-deck.tsx`, `src/components/landing/cover-deck.test.tsx`
   - `complejidad:` media
