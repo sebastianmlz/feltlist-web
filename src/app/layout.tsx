@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { DeveloperFooter } from "@/components/landing/developer-footer";
 import { TopNav } from "@/components/landing/top-nav";
 import { getLocaleInitScript, LanguageProvider } from "@/lib/i18n";
 import { getThemeInitScript, ThemeProvider } from "@/lib/theme";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <LanguageProvider>
             <TopNav />
             {children}
+            <DeveloperFooter />
           </LanguageProvider>
         </ThemeProvider>
       </body>

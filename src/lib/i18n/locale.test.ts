@@ -48,7 +48,35 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "deck.covers.afterglowMood",
   "deck.covers.sunburstTitle",
   "deck.covers.sunburstMood",
+  "story.eyebrow",
+  "story.heading",
+  "story.items.moodTimeTitle",
+  "story.items.moodTimeBody",
+  "story.items.verifiedPreviewsTitle",
+  "story.items.verifiedPreviewsBody",
+  "story.items.cleanDiscoveryTitle",
+  "story.items.cleanDiscoveryBody",
+  "footer.ariaLabel",
+  "footer.craftedBy",
+  "footer.portfolioLabel",
+  "footer.portfolioAriaLabel",
+  "footer.githubLabel",
+  "footer.githubAriaLabel",
 ];
+
+const STORY_KEYS: TranslationKey[] = [
+  "story.eyebrow",
+  "story.heading",
+  "story.items.moodTimeTitle",
+  "story.items.moodTimeBody",
+  "story.items.verifiedPreviewsTitle",
+  "story.items.verifiedPreviewsBody",
+  "story.items.cleanDiscoveryTitle",
+  "story.items.cleanDiscoveryBody",
+];
+
+const TECHNICAL_JARGON_PATTERN =
+  /\b(llm|llms|api|apis|openapi|json|http|https|webgl|endpoint|endpoints|pipeline|pipelines)\b/i;
 
 function collectLeafEntries(record: Record<string, unknown>, prefix = ""): Array<[string, string]> {
   const entries: Array<[string, string]> = [];
@@ -334,5 +362,51 @@ describe("dictionaries and translate", () => {
     expect(translate("en", "common.brandName", { unused: "value" })).toBe(
       dictionaries.en.common.brandName,
     );
+  });
+
+  it("CA-1: defines clear, jargon-free story copy in en and es", () => {
+    for (const key of STORY_KEYS) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+
+    expect(translate("en", "story.items.verifiedPreviewsBody")).toMatch(/\b30\b/);
+    expect(translate("es", "story.items.verifiedPreviewsBody")).toMatch(/\b30\b/);
+  });
+
+  it("CA-2: defines footer keys, interpolates author, and describes new-tab links in en and es", () => {
+    expect(translate("en", "footer.craftedBy", { author: "sebastianmlz" })).toBe(
+      "Crafted by sebastianmlz",
+    );
+    expect(translate("es", "footer.craftedBy", { author: "sebastianmlz" })).toBe(
+      "Creado por sebastianmlz",
+    );
+
+    expect(translate("en", "footer.ariaLabel")).not.toBe("footer.ariaLabel");
+    expect(translate("es", "footer.ariaLabel")).not.toBe("footer.ariaLabel");
+    expect(translate("en", "footer.ariaLabel")).not.toBe(translate("es", "footer.ariaLabel"));
+
+    expect(translate("en", "footer.portfolioLabel")).toBe("Portfolio");
+    expect(translate("es", "footer.portfolioLabel")).toBe("Portafolio");
+    expect(translate("en", "footer.githubLabel")).toBe("GitHub");
+    expect(translate("es", "footer.githubLabel")).toBe("GitHub");
+
+    for (const ariaKey of ["footer.portfolioAriaLabel", "footer.githubAriaLabel"] as const) {
+      const enAria = translate("en", ariaKey);
+      const esAria = translate("es", ariaKey);
+
+      expect(enAria).toContain("sebastianmlz");
+      expect(esAria).toContain("sebastianmlz");
+      expect(enAria).toMatch(/new tab/i);
+      expect(esAria).toMatch(/nueva pestaña/i);
+    }
   });
 });
