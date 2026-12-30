@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -619,6 +619,222 @@ describe("GlassActionButton", () => {
     button.focus();
     await user.keyboard(" ");
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["fallback", "webgl"] as const)(
+    "CA-1: transitions between idle and loading in %s mode updating data-loading, aria-busy, aria-disabled, loadingLabel, and blocking interaction",
+    async (expectedMode) => {
+      const user = userEvent.setup();
+      installMatchMediaMock(false);
+      if (expectedMode === "webgl") {
+        enableWebGL2Mock();
+      } else {
+        disableWebGL2Mock();
+      }
+
+      const onClick = vi.fn();
+      const { rerender } = render(
+        <GlassActionButton
+          loading={false}
+          loadingLabel="Generating..."
+          icon={<span data-testid="action-icon" aria-hidden="true" />}
+          onClick={onClick}
+        >
+          Generate playlist
+        </GlassActionButton>,
+      );
+
+      const idleButton = screen.getByRole("button", { name: "Generate playlist" });
+      expect(readGlassMode(idleButton)).toBe(expectedMode);
+      expect(idleButton.getAttribute("data-loading")).toBeNull();
+      expect(idleButton.getAttribute("aria-busy")).not.toBe("true");
+      expect(idleButton.getAttribute("aria-disabled")).not.toBe("true");
+      expect(screen.getByTestId("action-icon")).toBeTruthy();
+
+      await user.click(idleButton);
+      expect(onClick).toHaveBeenCalledTimes(1);
+
+      rerender(
+        <GlassActionButton
+          loading
+          loadingLabel="Generating..."
+          icon={<span data-testid="action-icon" aria-hidden="true" />}
+          onClick={onClick}
+        >
+          Generate playlist
+        </GlassActionButton>,
+      );
+
+      const loadingButton = screen.getByRole("button");
+      expect(loadingButton.getAttribute("data-loading")).toBe("true");
+      expect(loadingButton.getAttribute("aria-busy")).toBe("true");
+      expect(loadingButton.getAttribute("aria-disabled")).toBe("true");
+
+      await waitFor(() => {
+        expect(screen.getByText("Generating...")).toBeTruthy();
+        expect(screen.queryByTestId("action-icon")).toBeNull();
+      });
+
+      await user.click(loadingButton);
+      loadingButton.focus();
+      await user.keyboard("{Enter}");
+      await user.keyboard(" ");
+      fireEvent.keyDown(loadingButton, { key: "Enter" });
+      fireEvent.keyDown(loadingButton, { key: " " });
+      expect(onClick).toHaveBeenCalledTimes(1);
+
+      rerender(
+        <GlassActionButton
+          loading={false}
+          loadingLabel="Generating..."
+          icon={<span data-testid="action-icon" aria-hidden="true" />}
+          onClick={onClick}
+        >
+          Generate playlist
+        </GlassActionButton>,
+      );
+
+      const restoredButton = screen.getByRole("button", { name: "Generate playlist" });
+      expect(restoredButton.getAttribute("data-loading")).toBeNull();
+      expect(restoredButton.getAttribute("aria-busy")).not.toBe("true");
+      expect(restoredButton.getAttribute("aria-disabled")).not.toBe("true");
+
+      await waitFor(() => {
+        expect(screen.getByTestId("action-icon")).toBeTruthy();
+        expect(screen.queryByText("Generating...")).toBeNull();
+      });
+
+      await user.click(restoredButton);
+      expect(onClick).toHaveBeenCalledTimes(2);
+      restoredButton.focus();
+      await user.keyboard("{Enter}");
+      expect(onClick).toHaveBeenCalledTimes(3);
+    },
+  );
+
+  it("CA-4: transitions cleanly between idle and loading under prefers-reduced-motion: reduce", async () => {
+    const user = userEvent.setup();
+    installMatchMediaMock(true);
+    enableWebGL2Mock();
+
+    const onClick = vi.fn();
+    const { container, rerender } = render(
+      <GlassActionButton
+        loading={false}
+        loadingLabel="Generating..."
+        icon={<span data-testid="action-icon" aria-hidden="true" />}
+        onClick={onClick}
+      >
+        Generate playlist
+      </GlassActionButton>,
+    );
+
+    const idleButton = screen.getByRole("button", { name: "Generate playlist" });
+    expect(readGlassMode(idleButton)).toBe("fallback");
+    expect(findGlassCanvas(container)).toBeNull();
+    expect(idleButton.getAttribute("data-loading")).toBeNull();
+    expect(idleButton.getAttribute("aria-busy")).not.toBe("true");
+
+    await user.click(idleButton);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <GlassActionButton
+        loading
+        loadingLabel="Generating..."
+        icon={<span data-testid="action-icon" aria-hidden="true" />}
+        onClick={onClick}
+      >
+        Generate playlist
+      </GlassActionButton>,
+    );
+
+    const loadingButton = screen.getByRole("button");
+    expect(readGlassMode(loadingButton)).toBe("fallback");
+    expect(findGlassCanvas(container)).toBeNull();
+    expect(loadingButton.getAttribute("data-loading")).toBe("true");
+    expect(loadingButton.getAttribute("aria-busy")).toBe("true");
+    expect(loadingButton.getAttribute("aria-disabled")).toBe("true");
+
+    await waitFor(() => {
+      expect(screen.getByText("Generating...")).toBeTruthy();
+      expect(screen.queryByTestId("action-icon")).toBeNull();
+    });
+
+    await user.click(loadingButton);
+    loadingButton.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <GlassActionButton
+        loading={false}
+        loadingLabel="Generating..."
+        icon={<span data-testid="action-icon" aria-hidden="true" />}
+        onClick={onClick}
+      >
+        Generate playlist
+      </GlassActionButton>,
+    );
+
+    const restoredButton = screen.getByRole("button", { name: "Generate playlist" });
+    expect(restoredButton.getAttribute("data-loading")).toBeNull();
+    expect(restoredButton.getAttribute("aria-busy")).not.toBe("true");
+    expect(restoredButton.getAttribute("aria-disabled")).not.toBe("true");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("action-icon")).toBeTruthy();
+    });
+
+    await user.click(restoredButton);
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("CA-4: preserves loading ARIA contract and blocks clicks when prefers-reduced-motion toggles dynamically", async () => {
+    const user = userEvent.setup();
+    const media = installMatchMediaMock(false);
+    enableWebGL2Mock();
+
+    const onClick = vi.fn();
+    const { container } = render(
+      <GlassActionButton loading loadingLabel="Generating..." onClick={onClick}>
+        Generate playlist
+      </GlassActionButton>,
+    );
+
+    const button = screen.getByRole("button");
+    expect(readGlassMode(button)).toBe("webgl");
+    expect(button.getAttribute("data-loading")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByText("Generating...")).toBeTruthy();
+
+    act(() => {
+      media.setMatches(true);
+    });
+
+    expect(readGlassMode(button)).toBe("fallback");
+    expect(findGlassCanvas(container)).toBeNull();
+    expect(button.getAttribute("data-loading")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByText("Generating...")).toBeTruthy();
+
+    await user.click(button);
+    button.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onClick).not.toHaveBeenCalled();
+
+    act(() => {
+      media.setMatches(false);
+    });
+
+    expect(button.getAttribute("data-loading")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it("CA-1: renders deterministic fallback markup during SSR renderToString", () => {

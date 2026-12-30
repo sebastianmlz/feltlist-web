@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: agrega las claves bilingües (`en`/`es`) para los 4 micro-mensajes humanos de progreso, el botón de cancelar y el estado de cancelación (actualizando `EXPECTED_KEYS` en `locale.test.ts`), y crea el catálogo tipado `LOADING_PROGRESS_STEPS` junto al hook SSR/ESLint-10-safe `useLoadingProgress(active, intervalMs?)` que cicla los pasos durante la carga y se reinicia limpiamente en cada generación.
 
-- [ ] **T2 — Build WrappedLoadingAura and refine GlassActionButton loading morph**
+- [x] **T2 — Build WrappedLoadingAura and refine GlassActionButton loading morph**
   - `cubre:` CA-1, CA-4
   - `archivos:` `src/components/playlist/wrapped-loading-aura.tsx`, `src/components/playlist/wrapped-loading-aura.test.tsx`, `src/components/ui/glass-button.tsx`, `src/components/ui/glass-controls.test.tsx`
   - `complejidad:` media

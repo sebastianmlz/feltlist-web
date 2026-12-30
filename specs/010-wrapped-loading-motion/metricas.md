@@ -5,7 +5,7 @@
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
 | T1 | Gemini 4 Neon High (fallback) | 0 | Codex sin cuota → Neon High | Aprobado en primer intento |
-| T2 | GPT-6.3 Astra Medium | 0 | ninguno | |
+| T2 | Gemini 4 Neon High (fallback) | 0 | Codex sin cuota → Neon High | Aprobado en primer intento |
 | T3 | GPT-6.3 Astra Medium | 0 | ninguno | |
 
 ## Auditorías
@@ -20,3 +20,4 @@
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
 | T1 | `src/components/playlist/loading-progress.test.ts`: no cubre valores inválidos de `intervalMs` (`0` o `NaN`) → propuesta: añadir un caso breve si en el futuro `intervalMs` viene de configuración dinámica. | no |
+| T2 | `src/components/ui/glass-button.tsx`: el `motion.span` de `labelContent` usa `initial` con `opacity: 0` fuera de `AnimatePresence`, lo que puede ocultar el texto en HTML SSR hasta hidratar → propuesta: envolverlo en `AnimatePresence initial={false}` o animar solo al cambiar `loading`. | no |
