@@ -25,6 +25,7 @@ const ES_COPY = {
 const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
   { name: "mobile", width: 375, height: 812 },
+  { name: "narrow mobile", width: 320, height: 568 },
 ] as const;
 
 declare global {
@@ -172,6 +173,10 @@ async function expectHeaderLayout(
   ).toBeLessThanOrEqual(themeBox.x + 0.5);
 
   expect(
+    Math.abs(verticalCenter(bannerBox) - verticalCenter(brandBox)),
+    `${label}: brand link should be centered in the banner`,
+  ).toBeLessThanOrEqual(8);
+  expect(
     Math.abs(verticalCenter(brandBox) - verticalCenter(languageBox)),
     `${label}: brand link and language toggle should be vertically aligned`,
   ).toBeLessThanOrEqual(8);
@@ -180,10 +185,16 @@ async function expectHeaderLayout(
     `${label}: language toggle and theme toggle should be vertically aligned`,
   ).toBeLessThanOrEqual(8);
 
-  const overflow = await page.evaluate(() => ({
+  const overflow = await banner.evaluate((header) => ({
+    headerScrollWidth: header.scrollWidth,
+    headerClientWidth: header.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
   }));
+  expect(
+    overflow.headerScrollWidth,
+    `${label}: banner should not overflow horizontally`,
+  ).toBeLessThanOrEqual(overflow.headerClientWidth);
   expect(
     overflow.scrollWidth,
     `${label}: page should not overflow horizontally`,
