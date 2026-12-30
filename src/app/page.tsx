@@ -1,12 +1,16 @@
 import { CoverDeck } from "@/components/landing/cover-deck";
 import { HeroSection } from "@/components/landing/hero-section";
 import { ProductStory } from "@/components/landing/product-story";
+import { PlaylistProvider } from "@/components/playlist/playlist-provider";
+import { PromptComposer } from "@/components/playlist/prompt-composer";
 
 export default function HomePage() {
   return (
     <main className="flex-1">
-      <HeroSection stage={<CoverDeck />} />
-      <ProductStory />
+      <PlaylistProvider>
+        <HeroSection className="lg:py-9" composer={<PromptComposer />} stage={<CoverDeck />} />
+        <ProductStory />
+      </PlaylistProvider>
     </main>
   );
 }

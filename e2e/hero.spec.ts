@@ -136,26 +136,6 @@ async function expectNoHorizontalOverflow(page: Page, label: string): Promise<vo
   );
 }
 
-async function expectNoFakeInteractiveControls(region: Locator, label: string): Promise<void> {
-  const interactiveRoles = [
-    "button",
-    "link",
-    "textbox",
-    "combobox",
-    "checkbox",
-    "radio",
-    "switch",
-    "slider",
-  ] as const;
-
-  for (const role of interactiveRoles) {
-    await expect(
-      region.getByRole(role),
-      `${label} should not expose fake ${role} controls`,
-    ).toHaveCount(0);
-  }
-}
-
 async function expectHeroCopyVisible(
   page: Page,
   copy: HeroCopy,
@@ -189,8 +169,6 @@ async function expectDesktopSplitLayout(page: Page, copy: HeroCopy, label: strin
   await expect(hero.tagline).toBeVisible();
   await expect(hero.composerRegion).toBeVisible();
   await expect(hero.stageRegion).toBeVisible();
-
-  await expectNoFakeInteractiveControls(hero.composerRegion, `${label}: composer slot`);
 
   await page.evaluate(() => document.fonts.ready);
   const bannerBox = await getRequiredBox(hero.banner, `${label}: banner`);
@@ -259,8 +237,6 @@ async function expectMobileStackedLayout(
   await expect(hero.tagline).toBeVisible();
   await expect(hero.composerRegion).toBeVisible();
   await expect(hero.stageRegion).toBeVisible();
-
-  await expectNoFakeInteractiveControls(hero.composerRegion, `${label}: composer slot`);
 
   const bannerBox = await getRequiredBox(hero.banner, `${label}: banner`);
   const eyebrowBox = await getRequiredBox(hero.eyebrow, `${label}: eyebrow`);

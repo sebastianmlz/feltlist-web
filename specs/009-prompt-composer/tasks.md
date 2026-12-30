@@ -23,7 +23,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: crea `PromptComposer` sobre `GlassCard` y `GlassActionButton` con `<textarea>` accesible (sin `maxLength` HTML), contador Unicode `tabular-nums`, guía inline para `< 3` y `> 1000` puntos de código, 4 chips clickeables en `en`/`es` que rellenan y enfocan el campo sin auto-enviar, envío por teclado (`Enter` sin `Shift` y `Ctrl`/`Cmd+Enter`), anuncio accesible del resultado (`role="status"`) y respaldo seguro ante error preservando el prompt, con pruebas basadas en comportamiento y roles ARIA.
 
-- [ ] **T4 — Mount `PlaylistProvider` and `PromptComposer` in `HomePage` and add offline E2E coverage**
+- [x] **T4 — Mount `PlaylistProvider` and `PromptComposer` in `HomePage` and add offline E2E coverage**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/page.tsx`, `e2e/hero.spec.ts`, `e2e/prompt-composer.spec.ts`
   - `complejidad:` baja
