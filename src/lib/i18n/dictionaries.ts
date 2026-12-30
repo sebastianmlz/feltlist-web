@@ -43,6 +43,29 @@ const en = {
       sunburstMood: "High-tempo amber energy",
     },
   },
+  story: {
+    eyebrow: "How it works",
+    heading: "Made for the way you actually listen",
+    items: {
+      moodTimeTitle: "Describe the moment, not a formula",
+      moodTimeBody:
+        "Write how you feel, what you are doing, or how much time you have — from a 25-minute evening walk to a late-night focus session.",
+      verifiedPreviewsTitle: "Real songs you can hear right away",
+      verifiedPreviewsBody:
+        "Every track is matched to a real catalog so you never hit dead links, with instant 30-second previews to check the vibe before saving.",
+      cleanDiscoveryTitle: "Clean when you need it, fresh when you want it",
+      cleanDiscoveryBody:
+        "Ask for a clean playlist for work or family, and get a natural balance between familiar favorites and new songs worth keeping.",
+    },
+  },
+  footer: {
+    ariaLabel: "Developer information",
+    craftedBy: "Crafted by {author}",
+    portfolioLabel: "Portfolio",
+    portfolioAriaLabel: "Visit sebastianmlz portfolio (opens in a new tab)",
+    githubLabel: "GitHub",
+    githubAriaLabel: "Visit sebastianmlz on GitHub (opens in a new tab)",
+  },
 } satisfies MessageTree;
 
 export type Dictionary = typeof en;
@@ -94,6 +117,29 @@ const es: Dictionary = {
       sunburstTitle: "Impulso Solar",
       sunburstMood: "Energía ámbar de alto ritmo",
     },
+  },
+  story: {
+    eyebrow: "Cómo funciona",
+    heading: "Pensado para cómo escuchas música de verdad",
+    items: {
+      moodTimeTitle: "Describe el momento, sin fórmulas",
+      moodTimeBody:
+        "Escribe cómo te sientes, qué estás haciendo o cuánto tiempo tienes: desde una caminata de 25 minutos hasta una noche de concentración.",
+      verifiedPreviewsTitle: "Canciones reales que puedes escuchar al instante",
+      verifiedPreviewsBody:
+        "Cada canción corresponde a un catálogo real para evitar enlaces rotos, con avances de 30 segundos para comprobar el ambiente al momento.",
+      cleanDiscoveryTitle: "Limpia cuando lo necesitas, fresca cuando buscas algo nuevo",
+      cleanDiscoveryBody:
+        "Pide una playlist sin letras explícitas para el trabajo o en familia, con un balance natural entre canciones familiares y hallazgos nuevos.",
+    },
+  },
+  footer: {
+    ariaLabel: "Información del desarrollador",
+    craftedBy: "Creado por {author}",
+    portfolioLabel: "Portafolio",
+    portfolioAriaLabel: "Visitar el portafolio de sebastianmlz (se abre en una nueva pestaña)",
+    githubLabel: "GitHub",
+    githubAriaLabel: "Visitar a sebastianmlz en GitHub (se abre en una nueva pestaña)",
   },
 };
 

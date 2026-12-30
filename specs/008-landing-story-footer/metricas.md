@@ -4,7 +4,7 @@
 
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
-| T1 | GPT-6.3 Astra Medium | 0 | ninguno | |
+| T1 | GPT-6.3 Astra Medium | 0 | ninguno | Tester Gemini Helium High, Evaluador Gemini Neon Medium (aprobado sin observaciones) |
 | T2 | GPT-6.3 Astra Medium | 0 | ninguno | |
 | T3 | GPT-6.3 Astra Medium | 0 | ninguno | |
 

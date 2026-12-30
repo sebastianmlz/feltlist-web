@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add `story` and `footer` i18n keys and product story data definitions**
+- [x] **T1 — Add `story` and `footer` i18n keys and product story data definitions**
   - `cubre:` CA-1, CA-2, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/landing/product-story-data.ts`, `src/components/landing/product-story-data.test.ts`
   - `complejidad:` baja
