@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: agrega las claves bilingües (`en`/`es`) libres de jerga bajo `composer.errors.*` para todos los `BackendErrorCode` del contrato OpenAPI, errores de red/respuesta y etiquetas de cuenta regresiva/reintento (actualizando `EXPECTED_KEYS` en `locale.test.ts`), e implementa el mapeo puro `getApiErrorFeedback` junto al hook React 19 / ESLint 10 safe `useRetryCountdown(error, tickMs?)` con pruebas unitarias deterministas usando timers falsos.
 
-- [ ] **T2 — Build ApiErrorBanner component with accessible alert semantics and live countdown**
+- [x] **T2 — Build ApiErrorBanner component with accessible alert semantics and live countdown**
   - `cubre:` CA-1, CA-2, CA-4
   - `archivos:` `src/components/playlist/api-error-banner.tsx`, `src/components/playlist/api-error-banner.test.tsx`
   - `complejidad:` media

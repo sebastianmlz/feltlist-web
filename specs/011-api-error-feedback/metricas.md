@@ -5,7 +5,7 @@
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
 | T1 | Astra medium | 0 | ninguno | aprobado en intento 1 (sin observaciones) |
-| T2 | Astra medium | 0 | ninguno | |
+| T2 | Astra medium | 0 | ninguno | aprobado en intento 1 (sin observaciones) |
 | T3 | Astra medium | 0 | ninguno | |
 
 ## Auditorías
