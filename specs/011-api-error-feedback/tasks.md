@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: crea el componente cliente `ApiErrorBanner` con `role="alert"` (`aria-atomic="false"`), `data-error-code`, contador tabular (`font-mono tabular-nums`, `aria-live="off"`, `data-retry-countdown`), botón inline **Try again** / **Intentar de nuevo** para errores recuperables (deshabilitado mientras corre la cuenta regresiva), contraste WCAG AA en Dark y Light mode y soporte para `prefers-reduced-motion: reduce`, cubierto por pruebas de componente basadas en comportamiento y roles ARIA.
 
-- [ ] **T3 — Wire ApiErrorBanner and Retry-After lock into PromptComposer with offline E2E**
+- [x] **T3 — Wire ApiErrorBanner and Retry-After lock into PromptComposer with offline E2E**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/playlist/prompt-composer.tsx`, `src/components/playlist/prompt-composer.test.tsx`, `e2e/prompt-composer.spec.ts`, `e2e/api-error-feedback.spec.ts`
   - `complejidad:` media
