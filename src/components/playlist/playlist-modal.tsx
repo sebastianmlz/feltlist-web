@@ -6,6 +6,7 @@ import { GlassModal } from "@/components/ui/glass";
 import type { GeneratePlaylistResponse } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
+import { PlaylistHeader } from "./playlist-header";
 import { usePlaylist } from "./playlist-provider";
 
 export interface PlaylistModalProps {
@@ -26,7 +27,7 @@ export function PlaylistModal({
   className,
 }: PlaylistModalProps = {}): React.JSX.Element | null {
   const { playlist, isModalOpen, closeModal, getModalFocusTarget } = usePlaylist();
-  const { messages, t } = useI18n();
+  const { messages } = useI18n();
   const { modal } = messages;
 
   if (!playlist) return null;
@@ -45,7 +46,17 @@ export function PlaylistModal({
       headerRegionLabel={modal.headerRegionLabel}
       bodyRegionLabel={modal.tracklistRegionLabel}
       footerRegionLabel={modal.playerRegionLabel}
-      header={renderHeader?.(playlist)}
+      header={
+        renderHeader
+          ? renderHeader(playlist)
+          : ({ Title, Description }) => (
+              <PlaylistHeader
+                playlist={playlist}
+                TitleComponent={Title}
+                DescriptionComponent={Description}
+              />
+            )
+      }
       footer={renderFooter?.(playlist)}
       finalFocus={() => {
         // Base UI can suppress focus on outside press. Wait for React to commit the remounted button.
@@ -61,37 +72,28 @@ export function PlaylistModal({
     >
       {renderTracklist ? (
         renderTracklist(playlist)
+      ) : playlist.tracks.length === 0 ? (
+        <p className="py-6 text-sm">{modal.emptyTracklist}</p>
       ) : (
-        <>
-          <p className="mb-2 font-mono text-xs font-medium text-foreground/80 tabular-nums">
-            {playlist.tracks.length === 1
-              ? modal.tracksCountSingular
-              : t("modal.tracksCount", { count: playlist.tracks.length })}
-          </p>
-          {playlist.tracks.length === 0 ? (
-            <p className="py-6 text-sm">{modal.emptyTracklist}</p>
-          ) : (
-            <ol>
-              {playlist.tracks.map((track, index) => (
-                <li
-                  key={track.deezerTrackId}
-                  className="flex items-center gap-3 border-b py-3 last:border-0 sm:gap-5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 font-mono text-xs text-foreground/75 tabular-nums"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-medium">{track.title}</p>
-                    <p className="text-sm text-foreground/80">{track.artist}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </>
+        <ol>
+          {playlist.tracks.map((track, index) => (
+            <li
+              key={track.deezerTrackId}
+              className="flex items-center gap-3 border-b py-3 last:border-0 sm:gap-5"
+            >
+              <span
+                aria-hidden="true"
+                className="shrink-0 font-mono text-xs text-foreground/75 tabular-nums"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0">
+                <p className="font-medium">{track.title}</p>
+                <p className="text-sm text-foreground/80">{track.artist}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </GlassModal>
   );

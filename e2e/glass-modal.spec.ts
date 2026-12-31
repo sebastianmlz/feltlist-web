@@ -43,9 +43,17 @@ const VIEWPORTS = [
   { name: "narrow mobile", width: 320, height: 568, isDesktop: false },
 ] as const;
 
+const OFFLINE_COVER_COLORS = ["#1e40af", "#7c3aed", "#be123c", "#0f766e"] as const;
+
+function createOfflineCoverDataUri(label: string, fill: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250"><rect width="250" height="250" fill="${fill}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="24">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 function buildPlaylistFixture(trackCount: number) {
   const tracks = Array.from({ length: trackCount }, (_, index) => {
     const id = String(1001 + index);
+    const fill = OFFLINE_COVER_COLORS[index % OFFLINE_COVER_COLORS.length]!;
     return {
       isrc: `USRC1760${String(index).padStart(4, "0")}`,
       deezerTrackId: id,
@@ -55,7 +63,7 @@ function buildPlaylistFixture(trackCount: number) {
       durationSec: 210,
       explicit: false,
       popularityRank: 400000 - index * 1000,
-      coverUrl: `https://e-cdns-images.dzcdn.net/images/cover/${id}/250x250.jpg`,
+      coverUrl: createOfflineCoverDataUri(`Track ${index + 1}`, fill),
       previewUrl: `https://cdns-preview.dzcdn.net/stream/${id}.mp3`,
       previewSource: "deezer" as const,
       externalUrl: `https://www.deezer.com/track/${id}`,
@@ -240,7 +248,7 @@ test.describe("013-glass-modal-shell", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("aria-modal", "true");
     await expect(dialog).toHaveAccessibleDescription(LONG_PLAYLIST.moodSummary);
-    await expect(dialog.getByText("20 tracks")).toBeVisible();
+    await expect(dialog.getByText("20 tracks", { exact: true })).toBeVisible();
     await expect(dialog.getByText("Track 1 — Midnight Pulse")).toBeVisible();
 
     const glassSurface = dialog.locator("[data-glass-mode]").first();
@@ -492,7 +500,7 @@ test.describe("013-glass-modal-shell", () => {
     await expect(dialog.getByRole("button", { name: EN_COPY.modalCloseLabel })).toBeVisible();
     await expect(dialog.getByRole("region", { name: EN_COPY.headerRegionLabel })).toBeVisible();
     await expect(dialog.getByRole("region", { name: EN_COPY.tracklistRegionLabel })).toBeVisible();
-    await expect(dialog.getByText("20 tracks")).toBeVisible();
+    await expect(dialog.getByText("20 tracks", { exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page, "desktop dark en modal");
 
     // Close, switch to Light mode and Spanish, then reopen from session.
@@ -516,7 +524,7 @@ test.describe("013-glass-modal-shell", () => {
     await expect(dialog.getByRole("button", { name: ES_COPY.modalCloseLabel })).toBeVisible();
     await expect(dialog.getByRole("region", { name: ES_COPY.headerRegionLabel })).toBeVisible();
     await expect(dialog.getByRole("region", { name: ES_COPY.tracklistRegionLabel })).toBeVisible();
-    await expect(dialog.getByText("20 canciones")).toBeVisible();
+    await expect(dialog.getByText("20 canciones", { exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page, "desktop light es modal");
 
     // Empty tracklist renders localized empty state cleanly.

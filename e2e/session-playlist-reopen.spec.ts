@@ -29,10 +29,18 @@ const CORS_HEADERS = {
   "Access-Control-Expose-Headers": "X-Request-Id, Retry-After",
 } as const;
 
+function createOfflineCoverDataUri(label: string, fill: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250"><rect width="250" height="250" fill="${fill}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="24">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const FIRST_COVER = createOfflineCoverDataUri("Morning", "#0f766e");
+const SECOND_COVER = createOfflineCoverDataUri("Sunset", "#be123c");
+
 const FIRST_PLAYLIST = {
   title: "Morning Stride",
   moodSummary: "Upbeat indie rock paced for a brisk morning run.",
-  coverCollageUrls: ["https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg"],
+  coverCollageUrls: [FIRST_COVER],
   totalDurationSec: 1800,
   trackCount: 12,
   fulfillment: {
@@ -79,7 +87,7 @@ const FIRST_PLAYLIST = {
       durationSec: 210,
       explicit: false,
       popularityRank: 420000,
-      coverUrl: "https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg",
+      coverUrl: FIRST_COVER,
       previewUrl: "https://cdns-preview.dzcdn.net/stream/101.mp3",
       previewSource: "itunes",
       externalUrl: "https://www.deezer.com/track/3135556",
@@ -91,7 +99,7 @@ const FIRST_PLAYLIST = {
 const SECOND_PLAYLIST = {
   title: "Sunset Drive",
   moodSummary: "Dreamy synthwave and indie pop for a coastal sunset.",
-  coverCollageUrls: ["https://e-cdns-images.dzcdn.net/images/cover/202/250x250.jpg"],
+  coverCollageUrls: [SECOND_COVER],
   totalDurationSec: 1440,
   trackCount: 8,
   fulfillment: {
@@ -133,7 +141,7 @@ const SECOND_PLAYLIST = {
       durationSec: 210,
       explicit: false,
       popularityRank: 390000,
-      coverUrl: "https://e-cdns-images.dzcdn.net/images/cover/202/250x250.jpg",
+      coverUrl: SECOND_COVER,
       previewUrl: null,
       previewSource: "none",
       externalUrl: "https://www.deezer.com/track/202",

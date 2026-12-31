@@ -111,6 +111,53 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "modal.tracksCountSingular",
   "modal.tracksCount",
   "modal.emptyTracklist",
+  "modal.header.collageAriaLabel",
+  "modal.header.metricsLabel",
+  "modal.header.totalDurationLabel",
+  "modal.header.constraintsListLabel",
+  "modal.header.targetDurationChip",
+  "modal.header.targetTracksChipSingular",
+  "modal.header.targetTracksChip",
+  "modal.header.cleanOnlyChip",
+  "modal.header.balanceHitsChip",
+  "modal.header.balanceBalancedChip",
+  "modal.header.balanceDiscoveryChip",
+  "modal.header.partialBannerTitle",
+  "modal.header.partialInsufficientTracksSingular",
+  "modal.header.partialInsufficientTracks",
+  "modal.header.partialInsufficientTracksGeneric",
+  "modal.header.partialInsufficientDuration",
+  "modal.header.partialInsufficientDurationGeneric",
+  "modal.header.partialDurationExceeds",
+  "modal.header.partialDurationExceedsGeneric",
+  "modal.header.partialDurationOutsideTolerance",
+  "modal.header.partialDurationOutsideToleranceGeneric",
+  "modal.header.partialGeneric",
+];
+
+const MODAL_HEADER_KEYS: TranslationKey[] = [
+  "modal.header.collageAriaLabel",
+  "modal.header.metricsLabel",
+  "modal.header.totalDurationLabel",
+  "modal.header.constraintsListLabel",
+  "modal.header.targetDurationChip",
+  "modal.header.targetTracksChipSingular",
+  "modal.header.targetTracksChip",
+  "modal.header.cleanOnlyChip",
+  "modal.header.balanceHitsChip",
+  "modal.header.balanceBalancedChip",
+  "modal.header.balanceDiscoveryChip",
+  "modal.header.partialBannerTitle",
+  "modal.header.partialInsufficientTracksSingular",
+  "modal.header.partialInsufficientTracks",
+  "modal.header.partialInsufficientTracksGeneric",
+  "modal.header.partialInsufficientDuration",
+  "modal.header.partialInsufficientDurationGeneric",
+  "modal.header.partialDurationExceeds",
+  "modal.header.partialDurationExceedsGeneric",
+  "modal.header.partialDurationOutsideTolerance",
+  "modal.header.partialDurationOutsideToleranceGeneric",
+  "modal.header.partialGeneric",
 ];
 
 const MODAL_KEYS: TranslationKey[] = [
@@ -779,5 +826,148 @@ describe("dictionaries and translate", () => {
     expect(esCount).not.toMatch(TECHNICAL_JARGON_PATTERN);
     expect(enZero).not.toMatch(TECHNICAL_JARGON_PATTERN);
     expect(esZero).not.toMatch(TECHNICAL_JARGON_PATTERN);
+  });
+
+  it("CA-1: defines non-empty, jargon-free modal.header keys with en/es parity", () => {
+    for (const key of MODAL_HEADER_KEYS) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+  });
+
+  it("CA-4: interpolates modal.header collage, metrics, and constraint chip labels in en and es", () => {
+    expect(
+      translate("en", "modal.header.collageAriaLabel", {
+        title: "Midnight Run",
+      }),
+    ).toBe("Album cover collage for Midnight Run");
+    expect(
+      translate("es", "modal.header.collageAriaLabel", {
+        title: "Ruta Nocturna",
+      }),
+    ).toBe("Collage de portadas de Ruta Nocturna");
+
+    expect(translate("en", "modal.header.metricsLabel")).toBe("Playlist metrics");
+    expect(translate("es", "modal.header.metricsLabel")).toBe("Métricas de la playlist");
+    expect(translate("en", "modal.header.totalDurationLabel")).toBe("Total duration");
+    expect(translate("es", "modal.header.totalDurationLabel")).toBe("Duración total");
+    expect(translate("en", "modal.header.constraintsListLabel")).toBe("Applied constraints");
+    expect(translate("es", "modal.header.constraintsListLabel")).toBe("Restricciones aplicadas");
+
+    expect(translate("en", "modal.header.targetDurationChip", { duration: "30 min" })).toBe(
+      "Target: 30 min",
+    );
+    expect(translate("es", "modal.header.targetDurationChip", { duration: "30 min" })).toBe(
+      "Meta: 30 min",
+    );
+    expect(translate("en", "modal.header.targetTracksChipSingular")).toBe("Target: 1 track");
+    expect(translate("es", "modal.header.targetTracksChipSingular")).toBe("Meta: 1 canción");
+    expect(translate("en", "modal.header.targetTracksChip", { count: 8 })).toBe(
+      "Target: 8 tracks",
+    );
+    expect(translate("es", "modal.header.targetTracksChip", { count: 8 })).toBe(
+      "Meta: 8 canciones",
+    );
+    expect(translate("en", "modal.header.targetTracksChip", { count: 0 })).toBe(
+      "Target: 0 tracks",
+    );
+    expect(translate("es", "modal.header.targetTracksChip", { count: 0 })).toBe(
+      "Meta: 0 canciones",
+    );
+
+    expect(translate("en", "modal.header.cleanOnlyChip")).toBe("Clean only");
+    expect(translate("es", "modal.header.cleanOnlyChip")).toBe("Solo limpias");
+    expect(translate("en", "modal.header.balanceHitsChip")).toBe("Popular hits");
+    expect(translate("es", "modal.header.balanceHitsChip")).toBe("Éxitos");
+    expect(translate("en", "modal.header.balanceBalancedChip")).toBe("Balanced mix");
+    expect(translate("es", "modal.header.balanceBalancedChip")).toBe("Mix equilibrado");
+    expect(translate("en", "modal.header.balanceDiscoveryChip")).toBe("Hidden gems");
+    expect(translate("es", "modal.header.balanceDiscoveryChip")).toBe("Descubrimientos");
+  });
+
+  it("CA-2: interpolates modal.header partial fulfillment messages in en and es", () => {
+    expect(translate("en", "modal.header.partialBannerTitle")).toBe("Partial match");
+    expect(translate("es", "modal.header.partialBannerTitle")).toBe("Coincidencia parcial");
+
+    expect(translate("en", "modal.header.partialInsufficientTracksSingular")).toBe(
+      "We found 1 fewer track than requested while keeping only verified matches.",
+    );
+    expect(translate("es", "modal.header.partialInsufficientTracksSingular")).toBe(
+      "Encontramos 1 canción menos de lo pedido para mantener solo resultados verificados.",
+    );
+    expect(translate("en", "modal.header.partialInsufficientTracks", { count: 3 })).toBe(
+      "We found 3 fewer tracks than requested while keeping only verified matches.",
+    );
+    expect(translate("es", "modal.header.partialInsufficientTracks", { count: 3 })).toBe(
+      "Encontramos 3 canciones menos de lo pedido para mantener solo resultados verificados.",
+    );
+    expect(translate("en", "modal.header.partialInsufficientTracksGeneric")).toBe(
+      "We found fewer tracks than requested while keeping only verified matches.",
+    );
+    expect(translate("es", "modal.header.partialInsufficientTracksGeneric")).toBe(
+      "Encontramos menos canciones de lo pedido para mantener solo resultados verificados.",
+    );
+
+    expect(
+      translate("en", "modal.header.partialInsufficientDuration", { duration: "5 min" }),
+    ).toBe(
+      "This playlist is about 5 min shorter than requested based on available verified tracks.",
+    );
+    expect(
+      translate("es", "modal.header.partialInsufficientDuration", { duration: "5 min" }),
+    ).toBe(
+      "Esta playlist dura aproximadamente 5 min menos de lo pedido según las canciones verificadas disponibles.",
+    );
+    expect(translate("en", "modal.header.partialInsufficientDurationGeneric")).toBe(
+      "This playlist is shorter than requested based on available verified tracks.",
+    );
+    expect(translate("es", "modal.header.partialInsufficientDurationGeneric")).toBe(
+      "Esta playlist es más corta de lo pedido según las canciones verificadas disponibles.",
+    );
+
+    expect(translate("en", "modal.header.partialDurationExceeds", { duration: "4 min" })).toBe(
+      "This playlist is about 4 min longer than requested to fit complete tracks.",
+    );
+    expect(translate("es", "modal.header.partialDurationExceeds", { duration: "4 min" })).toBe(
+      "Esta playlist dura aproximadamente 4 min más de lo pedido para incluir canciones completas.",
+    );
+    expect(translate("en", "modal.header.partialDurationExceedsGeneric")).toBe(
+      "This playlist is longer than requested to fit complete tracks.",
+    );
+    expect(translate("es", "modal.header.partialDurationExceedsGeneric")).toBe(
+      "Esta playlist supera la duración pedida para incluir canciones completas.",
+    );
+
+    expect(
+      translate("en", "modal.header.partialDurationOutsideTolerance", { duration: "3 min" }),
+    ).toBe(
+      "Total length differs from your target by about 3 min to keep complete verified tracks.",
+    );
+    expect(
+      translate("es", "modal.header.partialDurationOutsideTolerance", { duration: "3 min" }),
+    ).toBe(
+      "La duración total varía aproximadamente 3 min respecto a tu meta para mantener canciones completas verificadas.",
+    );
+    expect(translate("en", "modal.header.partialDurationOutsideToleranceGeneric")).toBe(
+      "Total length could not match your exact target while keeping verified tracks.",
+    );
+    expect(translate("es", "modal.header.partialDurationOutsideToleranceGeneric")).toBe(
+      "La duración total no pudo ajustarse con exactitud a tu meta manteniendo canciones verificadas.",
+    );
+
+    expect(translate("en", "modal.header.partialGeneric")).toBe(
+      "Some of your constraints could only be partially met with available verified tracks.",
+    );
+    expect(translate("es", "modal.header.partialGeneric")).toBe(
+      "Algunas de tus restricciones solo pudieron cumplirse parcialmente con las canciones verificadas disponibles.",
+    );
   });
 });

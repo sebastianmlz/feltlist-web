@@ -1,9 +1,9 @@
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FeltlistApiClient, GeneratePlaylistResponse } from "@/lib/api";
+import type { FeltlistApiClient, GeneratePlaylistResponse, PlaylistFulfillment } from "@/lib/api";
 import { resetGlassCapabilitiesCache } from "@/lib/glass/capabilities";
 import { DEFAULT_LOCALE, LanguageProvider, dictionaries, translate, useI18n } from "@/lib/i18n";
 
@@ -218,11 +218,36 @@ function readGlassMode(element: Element): string | null {
   );
 }
 
-function resolveReferencedText(ids: string | null): string {
-  if (!ids) return "";
+function resolveReferencedElements(ids: string | null): HTMLElement[] {
+  if (!ids) return [];
   return ids
     .split(/\s+/)
-    .map((id) => document.getElementById(id)?.textContent ?? "")
+    .filter(Boolean)
+    .map((id) => document.getElementById(id))
+    .filter((element): element is HTMLElement => element !== null);
+}
+
+function getRenderedCoverSources(container: HTMLElement): string[] {
+  return Array.from(container.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "");
+}
+
+function createPartialFulfillment(
+  overrides: Partial<PlaylistFulfillment> = {},
+): PlaylistFulfillment {
+  return {
+    status: "partial",
+    reason: null,
+    missingTracks: 0,
+    missingDurationSec: 0,
+    durationDeltaSec: null,
+    durationWithinTolerance: null,
+    ...overrides,
+  };
+}
+
+function resolveReferencedText(ids: string | null): string {
+  return resolveReferencedElements(ids)
+    .map((element) => element.textContent ?? "")
     .join(" ")
     .trim();
 }
@@ -401,29 +426,59 @@ describe("PlaylistModal", () => {
     expect(getPlaylistState().isModalOpen).toBe(true);
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(readGlassMode(dialog)).toBe("fallback");
-    expect(resolveReferencedText(dialog.getAttribute("aria-labelledby"))).toContain(playlist.title);
-    expect(resolveReferencedText(dialog.getAttribute("aria-describedby"))).toContain(
-      playlist.moodSummary,
-    );
-    expect(within(dialog).getByText(playlist.title)).toBeTruthy();
-    expect(within(dialog).getByText(playlist.moodSummary)).toBeTruthy();
-    expect(
-      within(dialog).getByText(
-        translate("en", "modal.tracksCount", { count: playlist.trackCount }),
-      ),
-    ).toBeTruthy();
 
+    const headerRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.headerRegionLabel,
+    });
     const tracklistRegion = within(dialog).getByRole("region", {
       name: dictionaries.en.modal.tracklistRegionLabel,
     });
+
+    // CA-1: default PlaylistHeader renders collage, title, summary, metrics, duration, and chips.
+    const collage = within(headerRegion).getByRole("img", {
+      name: translate("en", "modal.header.collageAriaLabel", { title: playlist.title }),
+    });
+    expect(getRenderedCoverSources(collage)).toEqual(playlist.coverCollageUrls);
+
+    const duration = within(headerRegion).getByText("6:45");
+    expect(
+      duration.classList.contains("tabular-nums") || Boolean(duration.closest(".tabular-nums")),
+    ).toBe(true);
+
+    const constraintsList = within(headerRegion).getByRole("list", {
+      name: dictionaries.en.modal.header.constraintsListLabel,
+    });
+    expect(within(constraintsList).getByText("Target: 30 min")).toBeTruthy();
+    expect(within(constraintsList).getByText("Clean only")).toBeTruthy();
+    expect(within(constraintsList).getByText("Balanced mix")).toBeTruthy();
+
+    // CA-1: title, moodSummary, and track count appear exactly once (no sr-only or body duplicate).
+    const tracksCountText = translate("en", "modal.tracksCount", { count: playlist.trackCount });
+    expect(within(dialog).queryAllByText(playlist.title)).toHaveLength(1);
+    expect(within(dialog).queryAllByText(playlist.moodSummary)).toHaveLength(1);
+    expect(within(dialog).queryAllByText(tracksCountText)).toHaveLength(1);
+    expect(within(headerRegion).getByText(tracksCountText)).toBeTruthy();
+    expect(within(tracklistRegion).queryByText(tracksCountText)).toBeNull();
+
+    // CA-1: aria-labelledby and aria-describedby target the visible header title and summary.
+    const visibleTitle = within(headerRegion).getByRole("heading", { name: playlist.title });
+    const visibleSummary = within(headerRegion).getByText(playlist.moodSummary);
+    const labelledByElements = resolveReferencedElements(dialog.getAttribute("aria-labelledby"));
+    const describedByElements = resolveReferencedElements(dialog.getAttribute("aria-describedby"));
+    expect(labelledByElements).toContain(visibleTitle);
+    expect(describedByElements).toContain(visibleSummary);
+    expect(visibleTitle.closest(".sr-only")).toBeNull();
+    expect(visibleSummary.closest(".sr-only")).toBeNull();
+
+    // CA-2: no partial fulfillment banner when fulfillment.status === "complete".
+    expect(within(dialog).queryByRole("status")).toBeNull();
+    expect(within(dialog).queryByText(dictionaries.en.modal.header.partialBannerTitle)).toBeNull();
+
     for (const track of playlist.tracks) {
       expect(within(tracklistRegion).getByText(track.title)).toBeTruthy();
       expect(within(tracklistRegion).getByText(new RegExp(track.artist))).toBeTruthy();
     }
 
-    expect(
-      within(dialog).getByRole("region", { name: dictionaries.en.modal.headerRegionLabel }),
-    ).toBeTruthy();
     expect(
       within(dialog).queryByRole("region", { name: dictionaries.en.modal.playerRegionLabel }),
     ).toBeNull();
@@ -581,6 +636,15 @@ describe("PlaylistModal", () => {
       name: dictionaries.en.modal.headerRegionLabel,
     });
     expect(within(headerRegion).getByText(`Custom header for ${playlist.title}`)).toBeTruthy();
+    expect(
+      within(headerRegion).queryByRole("img", {
+        name: translate("en", "modal.header.collageAriaLabel", { title: playlist.title }),
+      }),
+    ).toBeNull();
+    expect(resolveReferencedText(dialog.getAttribute("aria-labelledby"))).toContain(playlist.title);
+    expect(resolveReferencedText(dialog.getAttribute("aria-describedby"))).toContain(
+      playlist.moodSummary,
+    );
 
     const tracklistRegion = within(dialog).getByRole("region", {
       name: dictionaries.en.modal.tracklistRegionLabel,
@@ -723,11 +787,186 @@ describe("PlaylistModal", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
+  it("CA-1: renders default PlaylistHeader with 4-cover collage, targetTrackCount chip, and fallback title when blank", async () => {
+    const fourCovers = [
+      "https://cdn.example.com/cover-1.jpg",
+      "https://cdn.example.com/cover-2.jpg",
+      "https://cdn.example.com/cover-3.jpg",
+      "https://cdn.example.com/cover-4.jpg",
+    ];
+    const playlist = createPlaylistFixture({
+      title: "   ",
+      moodSummary: "   ",
+      coverCollageUrls: fourCovers,
+      totalDurationSec: 4325,
+      constraintsApplied: {
+        targetDurationSec: 3600,
+        targetTrackCount: 12,
+        allowExplicit: true,
+        popularityBalance: "discovery",
+        moodTags: ["indie"],
+      },
+    });
+    writeStoredSessionPlaylist({ prompt: "hour of hidden gems", playlist });
+
+    const { getPlaylistState } = renderPlaylistModal();
+    act(() => {
+      getPlaylistState().openModal();
+    });
+
+    const fallbackTitle = dictionaries.en.modal.dialogFallbackTitle;
+    const dialog = await screen.findByRole("dialog", { name: fallbackTitle });
+    const headerRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.headerRegionLabel,
+    });
+
+    const collage = within(headerRegion).getByRole("img", {
+      name: translate("en", "modal.header.collageAriaLabel", { title: fallbackTitle }),
+    });
+    expect(getRenderedCoverSources(collage)).toEqual(fourCovers);
+
+    expect(within(dialog).queryAllByText(fallbackTitle)).toHaveLength(1);
+    const visibleTitle = within(headerRegion).getByRole("heading", { name: fallbackTitle });
+    expect(resolveReferencedElements(dialog.getAttribute("aria-labelledby"))).toContain(
+      visibleTitle,
+    );
+    expect(visibleTitle.closest(".sr-only")).toBeNull();
+    expect(resolveReferencedText(dialog.getAttribute("aria-describedby"))).toBe("");
+
+    const duration = within(headerRegion).getByText("1:12:05");
+    expect(
+      duration.classList.contains("tabular-nums") || Boolean(duration.closest(".tabular-nums")),
+    ).toBe(true);
+
+    const constraintsList = within(headerRegion).getByRole("list", {
+      name: dictionaries.en.modal.header.constraintsListLabel,
+    });
+    expect(within(constraintsList).getByText("Target: 1 h")).toBeTruthy();
+    expect(within(constraintsList).getByText("Target: 12 tracks")).toBeTruthy();
+    expect(within(constraintsList).queryByText("Clean only")).toBeNull();
+    expect(within(constraintsList).getByText("Hidden gems")).toBeTruthy();
+  });
+
+  it("CA-2: shows non-blocking partial fulfillment banner and still lets users browse tracks and close the modal", async () => {
+    const playlist = createPlaylistFixture({
+      fulfillment: createPartialFulfillment({
+        reason: "insufficient_tracks",
+        missingTracks: 3,
+      }),
+    });
+    writeStoredSessionPlaylist({ prompt: "morning indie run", playlist });
+
+    const { user, getPlaylistState } = renderPlaylistModal({ withComposer: true });
+    await user.click(getReopenButton());
+
+    const dialog = await screen.findByRole("dialog", { name: playlist.title });
+    const headerRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.headerRegionLabel,
+    });
+    const tracklistRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+
+    const banner = within(headerRegion).getByRole("status");
+    expect(
+      within(banner).getByText(dictionaries.en.modal.header.partialBannerTitle),
+    ).toBeTruthy();
+    expect(
+      within(banner).getByText(
+        translate("en", "modal.header.partialInsufficientTracks", { count: 3 }),
+      ),
+    ).toBeTruthy();
+
+    // Banner is non-blocking: tracklist remains navigable and modal still closes cleanly.
+    expect(tracklistRegion.getAttribute("tabindex")).toBe("0");
+    for (const track of playlist.tracks) {
+      expect(within(tracklistRegion).getByText(track.title)).toBeTruthy();
+    }
+
+    await user.click(within(dialog).getByRole("button", { name: dictionaries.en.modal.closeLabel }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(getPlaylistState().isModalOpen).toBe(false);
+  });
+
+  it("CA-3: degrades cover collage cleanly inside PlaylistModal when coverCollageUrls is empty or images fail", async () => {
+    const emptyCoverPlaylist = createPlaylistFixture({
+      title: "No Covers Session",
+      coverCollageUrls: [],
+    });
+    writeStoredSessionPlaylist({ prompt: "no covers", playlist: emptyCoverPlaylist });
+
+    const { getPlaylistState, unmount } = renderPlaylistModal();
+    act(() => {
+      getPlaylistState().openModal();
+    });
+
+    const emptyDialog = await screen.findByRole("dialog", { name: emptyCoverPlaylist.title });
+    const emptyHeader = within(emptyDialog).getByRole("region", {
+      name: dictionaries.en.modal.headerRegionLabel,
+    });
+    const emptyCollage = within(emptyHeader).getByRole("img", {
+      name: translate("en", "modal.header.collageAriaLabel", { title: emptyCoverPlaylist.title }),
+    });
+    expect(getRenderedCoverSources(emptyCollage)).toEqual([]);
+
+    unmount();
+
+    const brokenUrls = [
+      "https://cdn.example.com/ok-1.jpg",
+      "https://cdn.example.com/broken-2.jpg",
+      "https://cdn.example.com/ok-3.jpg",
+      "https://cdn.example.com/ok-4.jpg",
+    ];
+    const brokenCoverPlaylist = createPlaylistFixture({
+      title: "Broken Cover Session",
+      coverCollageUrls: brokenUrls,
+    });
+    writeStoredSessionPlaylist({ prompt: "broken covers", playlist: brokenCoverPlaylist });
+
+    const second = renderPlaylistModal();
+    act(() => {
+      second.getPlaylistState().openModal();
+    });
+
+    const brokenDialog = await screen.findByRole("dialog", { name: brokenCoverPlaylist.title });
+    const brokenHeader = within(brokenDialog).getByRole("region", {
+      name: dictionaries.en.modal.headerRegionLabel,
+    });
+    const brokenCollage = within(brokenHeader).getByRole("img", {
+      name: translate("en", "modal.header.collageAriaLabel", {
+        title: brokenCoverPlaylist.title,
+      }),
+    });
+    const initialImages = Array.from(brokenCollage.querySelectorAll("img"));
+    expect(initialImages).toHaveLength(4);
+
+    fireEvent.error(initialImages[1]!);
+    expect(getRenderedCoverSources(brokenCollage)).toEqual([
+      brokenUrls[0],
+      brokenUrls[2],
+      brokenUrls[3],
+    ]);
+
+    for (const img of Array.from(brokenCollage.querySelectorAll("img"))) {
+      fireEvent.error(img);
+    }
+    expect(getRenderedCoverSources(brokenCollage)).toEqual([]);
+    expect(
+      within(brokenHeader).getByRole("img", {
+        name: translate("en", "modal.header.collageAriaLabel", {
+          title: brokenCoverPlaylist.title,
+        }),
+      }),
+    ).toBeTruthy();
+  });
+
   it.each([
     [0, "0 tracks", "0 canciones"],
     [1, "1 track", "1 canción"],
     [2, "2 tracks", "2 canciones"],
-  ] as const)("CA-4: localizes the count for %i tracks", async (count, en, es) => {
+  ] as const)("CA-4: localizes the unique count in header for %i tracks", async (count, en, es) => {
     const playlist = createPlaylistFixture({
       tracks: createPlaylistFixture().tracks.slice(0, count),
     });
@@ -736,10 +975,124 @@ describe("PlaylistModal", () => {
       modalProps: { renderFooter: () => <LocaleSwitcher /> },
     });
     act(() => getPlaylistState().openModal());
-    const dialog = within(await screen.findByRole("dialog"));
-    expect(dialog.getByText(en)).toBeTruthy();
-    await user.click(dialog.getByRole("button", { name: "Switch to ES" }));
-    expect(dialog.getByText(es)).toBeTruthy();
+    const dialog = await screen.findByRole("dialog");
+    const headerRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.headerRegionLabel,
+    });
+    const tracklistRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+
+    expect(within(dialog).queryAllByText(en)).toHaveLength(1);
+    expect(within(headerRegion).getByText(en)).toBeTruthy();
+    expect(within(tracklistRegion).queryByText(en)).toBeNull();
+
+    await user.click(within(dialog).getByRole("button", { name: "Switch to ES" }));
+
+    const esHeaderRegion = within(dialog).getByRole("region", {
+      name: dictionaries.es.modal.headerRegionLabel,
+    });
+    const esTracklistRegion = within(dialog).getByRole("region", {
+      name: dictionaries.es.modal.tracklistRegionLabel,
+    });
+    expect(within(dialog).queryAllByText(es)).toHaveLength(1);
+    expect(within(esHeaderRegion).getByText(es)).toBeTruthy();
+    expect(within(esTracklistRegion).queryByText(es)).toBeNull();
+  });
+
+  it("CA-4: updates PlaylistHeader metrics, constraint chips, collage aria-label, and partial banner live on en <-> es toggle", async () => {
+    const playlist = createPlaylistFixture({
+      title: "Midnight Focus",
+      totalDurationSec: 545,
+      constraintsApplied: {
+        targetDurationSec: 1800,
+        targetTrackCount: 6,
+        allowExplicit: false,
+        popularityBalance: "discovery",
+        moodTags: ["ambient"],
+      },
+      fulfillment: createPartialFulfillment({
+        reason: "insufficient_duration",
+        missingDurationSec: 300,
+        durationDeltaSec: -300,
+      }),
+    });
+    writeStoredSessionPlaylist({ prompt: "late night focus", playlist });
+
+    const { user, getPlaylistState } = renderPlaylistModal({
+      modalProps: {
+        renderFooter: () => <LocaleSwitcher />,
+      },
+    });
+
+    act(() => {
+      getPlaylistState().openModal();
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: playlist.title });
+
+    // EN assertions.
+    expect(within(dialog).queryAllByText("2 tracks")).toHaveLength(1);
+    expect(within(dialog).getByText("9:05")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("img", {
+        name: translate("en", "modal.header.collageAriaLabel", { title: playlist.title }),
+      }),
+    ).toBeTruthy();
+    expect(within(dialog).getByText("Target: 30 min")).toBeTruthy();
+    expect(within(dialog).getByText("Target: 6 tracks")).toBeTruthy();
+    expect(within(dialog).getByText("Clean only")).toBeTruthy();
+    expect(within(dialog).getByText("Hidden gems")).toBeTruthy();
+    const enBanner = within(dialog).getByRole("status");
+    expect(
+      within(enBanner).getByText(dictionaries.en.modal.header.partialBannerTitle),
+    ).toBeTruthy();
+    expect(
+      within(enBanner).getByText(
+        translate("en", "modal.header.partialInsufficientDuration", { duration: "5 min" }),
+      ),
+    ).toBeTruthy();
+
+    // Switch to ES.
+    await user.click(within(dialog).getByRole("button", { name: "Switch to ES" }));
+
+    expect(within(dialog).queryAllByText("2 canciones")).toHaveLength(1);
+    expect(within(dialog).getByText("9:05")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("img", {
+        name: translate("es", "modal.header.collageAriaLabel", { title: playlist.title }),
+      }),
+    ).toBeTruthy();
+    expect(within(dialog).getByText("Meta: 30 min")).toBeTruthy();
+    expect(within(dialog).getByText("Meta: 6 canciones")).toBeTruthy();
+    expect(within(dialog).getByText("Solo limpias")).toBeTruthy();
+    expect(within(dialog).getByText("Descubrimientos")).toBeTruthy();
+    const esBanner = within(dialog).getByRole("status");
+    expect(
+      within(esBanner).getByText(dictionaries.es.modal.header.partialBannerTitle),
+    ).toBeTruthy();
+    expect(
+      within(esBanner).getByText(
+        translate("es", "modal.header.partialInsufficientDuration", { duration: "5 min" }),
+      ),
+    ).toBeTruthy();
+
+    // Switch back to EN.
+    await user.click(within(dialog).getByRole("button", { name: "Switch to EN" }));
+
+    expect(within(dialog).queryAllByText("2 tracks")).toHaveLength(1);
+    expect(
+      within(dialog).getByRole("img", {
+        name: translate("en", "modal.header.collageAriaLabel", { title: playlist.title }),
+      }),
+    ).toBeTruthy();
+    expect(within(dialog).getByText("Target: 30 min")).toBeTruthy();
+    expect(within(dialog).getByText("Clean only")).toBeTruthy();
+    expect(
+      within(within(dialog).getByRole("status")).getByText(
+        dictionaries.en.modal.header.partialBannerTitle,
+      ),
+    ).toBeTruthy();
   });
 
   it("CA-4: updates closeLabel and localized modal labels live when toggling en <-> es while open", async () => {
