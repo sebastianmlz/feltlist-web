@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add bilingual tracklist/attribution copy and pure tracklist helpers**
+- [x] **T1 — Add bilingual tracklist/attribution copy and pure tracklist helpers**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/playlist/playlist-tracklist-utils.ts`, `src/components/playlist/playlist-tracklist-utils.test.ts`
   - `complejidad:` baja

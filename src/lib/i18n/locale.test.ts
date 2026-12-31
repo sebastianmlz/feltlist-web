@@ -133,6 +133,35 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "modal.header.partialDurationOutsideTolerance",
   "modal.header.partialDurationOutsideToleranceGeneric",
   "modal.header.partialGeneric",
+  "modal.tracklist.playPreviewLabel",
+  "modal.tracklist.pausePreviewLabel",
+  "modal.tracklist.playingStatus",
+  "modal.tracklist.noPreviewBadge",
+  "modal.tracklist.noPreviewAriaLabel",
+  "modal.tracklist.explicitLabel",
+  "modal.tracklist.openExternalLabel",
+  "modal.tracklist.openExternalAriaLabel",
+  "modal.tracklist.durationLabel",
+  "modal.tracklist.attributionRegionLabel",
+  "modal.tracklist.poweredByDeezer",
+  "modal.tracklist.deezerLinkAriaLabel",
+  "modal.tracklist.itunesLinkAriaLabel",
+];
+
+const MODAL_TRACKLIST_KEYS: TranslationKey[] = [
+  "modal.tracklist.playPreviewLabel",
+  "modal.tracklist.pausePreviewLabel",
+  "modal.tracklist.playingStatus",
+  "modal.tracklist.noPreviewBadge",
+  "modal.tracklist.noPreviewAriaLabel",
+  "modal.tracklist.explicitLabel",
+  "modal.tracklist.openExternalLabel",
+  "modal.tracklist.openExternalAriaLabel",
+  "modal.tracklist.durationLabel",
+  "modal.tracklist.attributionRegionLabel",
+  "modal.tracklist.poweredByDeezer",
+  "modal.tracklist.deezerLinkAriaLabel",
+  "modal.tracklist.itunesLinkAriaLabel",
 ];
 
 const MODAL_HEADER_KEYS: TranslationKey[] = [
@@ -870,15 +899,11 @@ describe("dictionaries and translate", () => {
     );
     expect(translate("en", "modal.header.targetTracksChipSingular")).toBe("Target: 1 track");
     expect(translate("es", "modal.header.targetTracksChipSingular")).toBe("Meta: 1 canción");
-    expect(translate("en", "modal.header.targetTracksChip", { count: 8 })).toBe(
-      "Target: 8 tracks",
-    );
+    expect(translate("en", "modal.header.targetTracksChip", { count: 8 })).toBe("Target: 8 tracks");
     expect(translate("es", "modal.header.targetTracksChip", { count: 8 })).toBe(
       "Meta: 8 canciones",
     );
-    expect(translate("en", "modal.header.targetTracksChip", { count: 0 })).toBe(
-      "Target: 0 tracks",
-    );
+    expect(translate("en", "modal.header.targetTracksChip", { count: 0 })).toBe("Target: 0 tracks");
     expect(translate("es", "modal.header.targetTracksChip", { count: 0 })).toBe(
       "Meta: 0 canciones",
     );
@@ -916,14 +941,10 @@ describe("dictionaries and translate", () => {
       "Encontramos menos canciones de lo pedido para mantener solo resultados verificados.",
     );
 
-    expect(
-      translate("en", "modal.header.partialInsufficientDuration", { duration: "5 min" }),
-    ).toBe(
+    expect(translate("en", "modal.header.partialInsufficientDuration", { duration: "5 min" })).toBe(
       "This playlist is about 5 min shorter than requested based on available verified tracks.",
     );
-    expect(
-      translate("es", "modal.header.partialInsufficientDuration", { duration: "5 min" }),
-    ).toBe(
+    expect(translate("es", "modal.header.partialInsufficientDuration", { duration: "5 min" })).toBe(
       "Esta playlist dura aproximadamente 5 min menos de lo pedido según las canciones verificadas disponibles.",
     );
     expect(translate("en", "modal.header.partialInsufficientDurationGeneric")).toBe(
@@ -969,5 +990,143 @@ describe("dictionaries and translate", () => {
     expect(translate("es", "modal.header.partialGeneric")).toBe(
       "Algunas de tus restricciones solo pudieron cumplirse parcialmente con las canciones verificadas disponibles.",
     );
+  });
+
+  it("CA-1: defines non-empty, jargon-free modal.tracklist keys with en/es parity", () => {
+    for (const key of MODAL_TRACKLIST_KEYS) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+
+    expect(translate("en", "modal.tracklist.playingStatus")).toBe("Playing");
+    expect(translate("es", "modal.tracklist.playingStatus")).toBe("Reproduciendo");
+    expect(translate("en", "modal.tracklist.noPreviewBadge")).toBe("No preview");
+    expect(translate("es", "modal.tracklist.noPreviewBadge")).toBe("Sin avance");
+    expect(translate("en", "modal.tracklist.explicitLabel")).toBe("Explicit");
+    expect(translate("es", "modal.tracklist.explicitLabel")).toBe("Explícita");
+    expect(translate("en", "modal.tracklist.openExternalLabel")).toBe("Open in Deezer");
+    expect(translate("es", "modal.tracklist.openExternalLabel")).toBe("Abrir en Deezer");
+    expect(translate("en", "modal.tracklist.durationLabel")).toBe("Duration");
+    expect(translate("es", "modal.tracklist.durationLabel")).toBe("Duración");
+    expect(translate("en", "modal.tracklist.attributionRegionLabel")).toBe(
+      "Music catalog attribution",
+    );
+    expect(translate("es", "modal.tracklist.attributionRegionLabel")).toBe(
+      "Atribución del catálogo musical",
+    );
+    expect(translate("en", "modal.tracklist.poweredByDeezer")).toBe("Catalog & metadata by");
+    expect(translate("es", "modal.tracklist.poweredByDeezer")).toBe("Catálogo y metadatos de");
+    expect(translate("en", "modal.tracklist.deezerLinkAriaLabel")).toBe(
+      "Visit Deezer (opens in a new tab)",
+    );
+    expect(translate("es", "modal.tracklist.deezerLinkAriaLabel")).toBe(
+      "Visitar Deezer (se abre en una nueva pestaña)",
+    );
+    expect(translate("en", "modal.tracklist.itunesLinkAriaLabel")).toBe(
+      "Visit iTunes (opens in a new tab)",
+    );
+    expect(translate("es", "modal.tracklist.itunesLinkAriaLabel")).toBe(
+      "Visitar iTunes (se abre en una nueva pestaña)",
+    );
+  });
+
+  it("CA-2: interpolates modal.tracklist play, pause, no-preview, and external link ARIA labels in en and es", () => {
+    expect(
+      translate("en", "modal.tracklist.playPreviewLabel", {
+        title: "Midnight Drive",
+        artist: "Neon Pulse",
+      }),
+    ).toBe("Play 30-second preview of Midnight Drive by Neon Pulse");
+    expect(
+      translate("es", "modal.tracklist.playPreviewLabel", {
+        title: "Ruta de Medianoche",
+        artist: "Pulso Neón",
+      }),
+    ).toBe("Reproducir avance de 30 segundos de Ruta de Medianoche por Pulso Neón");
+
+    expect(
+      translate("en", "modal.tracklist.pausePreviewLabel", {
+        title: "Midnight Drive",
+        artist: "Neon Pulse",
+      }),
+    ).toBe("Pause preview of Midnight Drive by Neon Pulse");
+    expect(
+      translate("es", "modal.tracklist.pausePreviewLabel", {
+        title: "Ruta de Medianoche",
+        artist: "Pulso Neón",
+      }),
+    ).toBe("Pausar avance de Ruta de Medianoche por Pulso Neón");
+
+    expect(
+      translate("en", "modal.tracklist.noPreviewAriaLabel", {
+        title: "Midnight Drive",
+      }),
+    ).toBe("No 30-second preview available for Midnight Drive");
+    expect(
+      translate("es", "modal.tracklist.noPreviewAriaLabel", {
+        title: "Ruta de Medianoche",
+      }),
+    ).toBe("No hay avance de 30 segundos disponible para Ruta de Medianoche");
+
+    expect(
+      translate("en", "modal.tracklist.openExternalAriaLabel", {
+        title: "Midnight Drive",
+        artist: "Neon Pulse",
+      }),
+    ).toBe("Open Midnight Drive by Neon Pulse on Deezer (opens in a new tab)");
+    expect(
+      translate("es", "modal.tracklist.openExternalAriaLabel", {
+        title: "Ruta de Medianoche",
+        artist: "Pulso Neón",
+      }),
+    ).toBe("Abrir Ruta de Medianoche de Pulso Neón en Deezer (se abre en una nueva pestaña)");
+  });
+
+  it("CA-3: defines modal.tracklist attribution labels without leaking technical jargon in en and es", () => {
+    const attributionKeys: TranslationKey[] = [
+      "modal.tracklist.attributionRegionLabel",
+      "modal.tracklist.poweredByDeezer",
+      "modal.tracklist.deezerLinkAriaLabel",
+      "modal.tracklist.itunesLinkAriaLabel",
+    ];
+
+    for (const key of attributionKeys) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+
+    expect(translate("en", "modal.tracklist.deezerLinkAriaLabel")).toMatch(/new tab/i);
+    expect(translate("es", "modal.tracklist.deezerLinkAriaLabel")).toMatch(/nueva pestaña/i);
+    expect(translate("en", "modal.tracklist.itunesLinkAriaLabel")).toMatch(/new tab/i);
+    expect(translate("es", "modal.tracklist.itunesLinkAriaLabel")).toMatch(/nueva pestaña/i);
+  });
+
+  it("CA-4: keeps all modal.tracklist labels distinct between en and es and free of unreplaced placeholders when interpolated", () => {
+    for (const key of MODAL_TRACKLIST_KEYS) {
+      const enValue = translate("en", key, { title: "Solaris", artist: "Vega" });
+      const esValue = translate("es", key, { title: "Solaris", artist: "Vega" });
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(/\{\w+\}/);
+      expect(esValue).not.toMatch(/\{\w+\}/);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
   });
 });
