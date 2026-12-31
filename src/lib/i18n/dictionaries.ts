@@ -87,6 +87,16 @@ const en = {
         "Cozy acoustic soul and soft jazz for a rainy afternoon in a café, clean tracks only",
     },
   },
+  modal: {
+    closeLabel: "Close playlist",
+    dialogFallbackTitle: "Generated playlist",
+    headerRegionLabel: "Playlist summary",
+    tracklistRegionLabel: "Playlist tracks",
+    playerRegionLabel: "Preview player",
+    tracksCountSingular: "1 track",
+    tracksCount: "{count} tracks",
+    emptyTracklist: "No tracks available in this playlist.",
+  },
   deck: {
     nextCoverAction: "Next album cover: {title} ({position} of {total})",
     previousCoverAction: "Previous album cover",
@@ -226,6 +236,16 @@ const es: Dictionary = {
       rainyCafePrompt:
         "Soul acústico y jazz suave para una tarde lluviosa en un café, solo canciones limpias",
     },
+  },
+  modal: {
+    closeLabel: "Cerrar playlist",
+    dialogFallbackTitle: "Playlist generada",
+    headerRegionLabel: "Resumen de la playlist",
+    tracklistRegionLabel: "Canciones de la playlist",
+    playerRegionLabel: "Reproductor de avances",
+    tracksCountSingular: "1 canción",
+    tracksCount: "{count} canciones",
+    emptyTracklist: "No hay canciones disponibles en esta playlist.",
   },
   deck: {
     nextCoverAction: "Siguiente portada: {title} ({position} de {total})",

@@ -39,7 +39,9 @@ export interface PlaylistContextValue {
   generate: (rawPrompt: string) => Promise<GeneratePlaylistResponse | null>;
   cancel: () => void;
   clearError: () => void;
-  openModal: () => void;
+  openModal: (trigger?: HTMLElement) => void;
+  registerReopenTrigger: (button: HTMLButtonElement | null) => void;
+  getModalFocusTarget: () => HTMLElement | null;
   closeModal: () => void;
 }
 
@@ -83,6 +85,15 @@ export function PlaylistProvider({
   const [store] = useState(createPlaylistSessionStore);
   const saved = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   const [state, setState] = useState(idleState);
+  const modalTrigger = useRef<HTMLElement | null>(null);
+  const reopenTrigger = useRef<HTMLButtonElement | null>(null);
+  const registerReopenTrigger = useCallback((button: HTMLButtonElement | null) => {
+    reopenTrigger.current = button;
+  }, []);
+  const getModalFocusTarget = useCallback(() => {
+    const trigger = modalTrigger.current;
+    return trigger?.isConnected ? trigger : reopenTrigger.current;
+  }, []);
   const activeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -98,6 +109,9 @@ export function PlaylistProvider({
       const { status, trimmed } = validatePrompt(rawPrompt);
       if (status !== "valid") return null;
 
+      const active = document.activeElement;
+      modalTrigger.current =
+        active instanceof HTMLElement && active !== document.body ? active : null;
       const controller = new AbortController();
       activeRequest.current = controller;
       const { signal } = controller;
@@ -140,10 +154,14 @@ export function PlaylistProvider({
     );
   }, []);
 
-  const openModal = useCallback(() => {
-    if (!store.getSnapshot() || activeRequest.current) return;
-    setState((previous) => ({ ...previous, isModalOpen: true }));
-  }, [store]);
+  const openModal = useCallback(
+    (trigger?: HTMLElement) => {
+      if (!store.getSnapshot() || activeRequest.current) return;
+      modalTrigger.current = trigger ?? null;
+      setState((previous) => ({ ...previous, isModalOpen: true }));
+    },
+    [store],
+  );
 
   const closeModal = useCallback(() => {
     setState((previous) => ({ ...previous, isModalOpen: false }));
@@ -159,9 +177,21 @@ export function PlaylistProvider({
       cancel,
       clearError,
       openModal,
+      registerReopenTrigger,
+      getModalFocusTarget,
       closeModal,
     }),
-    [state, saved, generate, cancel, clearError, openModal, closeModal],
+    [
+      state,
+      saved,
+      generate,
+      cancel,
+      clearError,
+      openModal,
+      registerReopenTrigger,
+      getModalFocusTarget,
+      closeModal,
+    ],
   );
 
   return <PlaylistContext value={value}>{children}</PlaylistContext>;

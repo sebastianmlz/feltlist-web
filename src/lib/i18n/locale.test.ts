@@ -103,6 +103,25 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "composer.examples.sunsetDrivePrompt",
   "composer.examples.rainyCafeLabel",
   "composer.examples.rainyCafePrompt",
+  "modal.closeLabel",
+  "modal.dialogFallbackTitle",
+  "modal.headerRegionLabel",
+  "modal.tracklistRegionLabel",
+  "modal.playerRegionLabel",
+  "modal.tracksCountSingular",
+  "modal.tracksCount",
+  "modal.emptyTracklist",
+];
+
+const MODAL_KEYS: TranslationKey[] = [
+  "modal.closeLabel",
+  "modal.dialogFallbackTitle",
+  "modal.headerRegionLabel",
+  "modal.tracklistRegionLabel",
+  "modal.playerRegionLabel",
+  "modal.tracksCountSingular",
+  "modal.tracksCount",
+  "modal.emptyTracklist",
 ];
 
 const STORY_KEYS: TranslationKey[] = [
@@ -709,5 +728,56 @@ describe("dictionaries and translate", () => {
       expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
       expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
     }
+  });
+
+  it("CA-1: defines non-empty, jargon-free modal keys with en/es parity", () => {
+    for (const key of MODAL_KEYS) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+
+    expect(translate("en", "modal.closeLabel")).toBe("Close playlist");
+    expect(translate("es", "modal.closeLabel")).toBe("Cerrar playlist");
+    expect(translate("en", "modal.dialogFallbackTitle")).toBe("Generated playlist");
+    expect(translate("es", "modal.dialogFallbackTitle")).toBe("Playlist generada");
+    expect(translate("en", "modal.headerRegionLabel")).toBe("Playlist summary");
+    expect(translate("es", "modal.headerRegionLabel")).toBe("Resumen de la playlist");
+    expect(translate("en", "modal.tracklistRegionLabel")).toBe("Playlist tracks");
+    expect(translate("es", "modal.tracklistRegionLabel")).toBe("Canciones de la playlist");
+    expect(translate("en", "modal.playerRegionLabel")).toBe("Preview player");
+    expect(translate("es", "modal.playerRegionLabel")).toBe("Reproductor de avances");
+    expect(translate("en", "modal.emptyTracklist")).toBe("No tracks available in this playlist.");
+    expect(translate("es", "modal.emptyTracklist")).toBe(
+      "No hay canciones disponibles en esta playlist.",
+    );
+  });
+
+  it("CA-4: interpolates modal.tracksCount including zero in en and es without technical jargon", () => {
+    const enCount = translate("en", "modal.tracksCount", { count: 12 });
+    const esCount = translate("es", "modal.tracksCount", { count: 12 });
+    const enZero = translate("en", "modal.tracksCount", { count: 0 });
+    const esZero = translate("es", "modal.tracksCount", { count: 0 });
+
+    expect(translate("en", "modal.tracksCountSingular")).toBe("1 track");
+    expect(translate("es", "modal.tracksCountSingular")).toBe("1 canción");
+    expect(enCount).toBe("12 tracks");
+    expect(esCount).toBe("12 canciones");
+    expect(enZero).toBe("0 tracks");
+    expect(esZero).toBe("0 canciones");
+
+    expect(enCount).not.toBe(esCount);
+    expect(enZero).not.toBe(esZero);
+    expect(enCount).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    expect(esCount).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    expect(enZero).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    expect(esZero).not.toMatch(TECHNICAL_JARGON_PATTERN);
   });
 });

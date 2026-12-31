@@ -7,6 +7,7 @@ export {
   type GlassButtonVariant,
 } from "./glass-button";
 export { GlassCard, type GlassCardProps } from "./glass-card";
+export { GlassModal, type GlassModalProps } from "./glass-modal";
 export {
   GlassSurface,
   type GlassSurfaceElement,
