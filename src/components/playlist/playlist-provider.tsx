@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -19,6 +20,11 @@ import {
   type GeneratePlaylistResponse,
 } from "@/lib/api";
 
+import {
+  readStoredSessionPlaylist,
+  writeStoredSessionPlaylist,
+  type StoredSessionPlaylist,
+} from "./playlist-session-storage";
 import { validatePrompt } from "./prompt-validation";
 
 export type PlaylistGenerationStatus = "idle" | "loading" | "success" | "error";
@@ -28,9 +34,13 @@ export interface PlaylistContextValue {
   playlist: GeneratePlaylistResponse | null;
   lastPrompt: string | null;
   error: FeltlistApiError | null;
+  isModalOpen: boolean;
+  hasSavedPlaylist: boolean;
   generate: (rawPrompt: string) => Promise<GeneratePlaylistResponse | null>;
   cancel: () => void;
   clearError: () => void;
+  openModal: () => void;
+  closeModal: () => void;
 }
 
 export interface PlaylistProviderProps {
@@ -38,7 +48,31 @@ export interface PlaylistProviderProps {
   client?: FeltlistApiClient;
 }
 
-type PlaylistState = Pick<PlaylistContextValue, "status" | "playlist" | "lastPrompt" | "error">;
+type PlaylistState = Pick<PlaylistContextValue, "status" | "error" | "isModalOpen">;
+type SessionPlaylist = Pick<StoredSessionPlaylist, "prompt" | "playlist">;
+
+const idleState: PlaylistState = { status: "idle", error: null, isModalOpen: false };
+
+function createPlaylistSessionStore() {
+  let current: SessionPlaylist | null = readStoredSessionPlaylist();
+  const listeners = new Set<() => void>();
+
+  return {
+    subscribe(notify: () => void) {
+      listeners.add(notify);
+      return () => {
+        listeners.delete(notify);
+      };
+    },
+    getSnapshot: () => current,
+    getServerSnapshot: () => null,
+    save(entry: SessionPlaylist) {
+      current = entry;
+      writeStoredSessionPlaylist(entry);
+      listeners.forEach((notify) => notify());
+    },
+  };
+}
 
 const PlaylistContext = createContext<PlaylistContextValue | null>(null);
 
@@ -46,12 +80,9 @@ export function PlaylistProvider({
   children,
   client = apiClient,
 }: PlaylistProviderProps): React.JSX.Element {
-  const [state, setState] = useState<PlaylistState>({
-    status: "idle",
-    playlist: null,
-    lastPrompt: null,
-    error: null,
-  });
+  const [store] = useState(createPlaylistSessionStore);
+  const saved = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  const [state, setState] = useState(idleState);
   const activeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -70,36 +101,37 @@ export function PlaylistProvider({
       const controller = new AbortController();
       activeRequest.current = controller;
       const { signal } = controller;
-      setState((previous) => ({ ...previous, status: "loading", error: null }));
+      setState({ status: "loading", error: null, isModalOpen: false });
 
       try {
         const playlist = await client.generatePlaylist({ prompt: trimmed }, { signal });
         if (signal.aborted) return null;
 
-        setState({ status: "success", playlist, lastPrompt: trimmed, error: null });
+        store.save({ prompt: trimmed, playlist });
+        setState({ status: "success", error: null, isModalOpen: true });
         return playlist;
       } catch (cause) {
         if (signal.aborted) return null;
 
         const error = mapFetchError(cause);
         if (error.code === "ABORTED") {
-          setState((previous) => ({ ...previous, status: "idle", error: null }));
+          setState(idleState);
         } else {
-          setState((previous) => ({ ...previous, status: "error", error }));
+          setState({ status: "error", error, isModalOpen: false });
         }
         return null;
       } finally {
         if (activeRequest.current === controller) activeRequest.current = null;
       }
     },
-    [client],
+    [client, store],
   );
 
   const cancel = useCallback(() => {
     if (!activeRequest.current) return;
     activeRequest.current.abort();
     activeRequest.current = null;
-    setState((previous) => ({ ...previous, status: "idle", error: null }));
+    setState(idleState);
   }, []);
 
   const clearError = useCallback(() => {
@@ -108,9 +140,28 @@ export function PlaylistProvider({
     );
   }, []);
 
-  const value = useMemo(
-    () => ({ ...state, generate, cancel, clearError }),
-    [state, generate, cancel, clearError],
+  const openModal = useCallback(() => {
+    if (!store.getSnapshot() || activeRequest.current) return;
+    setState((previous) => ({ ...previous, isModalOpen: true }));
+  }, [store]);
+
+  const closeModal = useCallback(() => {
+    setState((previous) => ({ ...previous, isModalOpen: false }));
+  }, []);
+
+  const value = useMemo<PlaylistContextValue>(
+    () => ({
+      ...state,
+      playlist: saved?.playlist ?? null,
+      lastPrompt: saved?.prompt ?? null,
+      hasSavedPlaylist: saved !== null,
+      generate,
+      cancel,
+      clearError,
+      openModal,
+      closeModal,
+    }),
+    [state, saved, generate, cancel, clearError, openModal, closeModal],
   );
 
   return <PlaylistContext value={value}>{children}</PlaylistContext>;

@@ -36,6 +36,8 @@ const en = {
     tooLongError: "Prompt is {overflow} characters over the {max}-character limit.",
     examplesLabel: "Try an example prompt",
     readySummary: "Playlist ready: {title} ({count} tracks)",
+    reopenLabel: "Open last playlist",
+    reopenSummary: "{title} ({count} tracks)",
     submitFallbackError: "Could not generate your playlist right now. Please try again.",
     errors: {
       validationError:
@@ -172,6 +174,8 @@ const es: Dictionary = {
     tooLongError: "El prompt supera el límite de {max} caracteres por {overflow}.",
     examplesLabel: "Prueba un prompt de ejemplo",
     readySummary: "Playlist lista: {title} ({count} canciones)",
+    reopenLabel: "Abrir última playlist",
+    reopenSummary: "{title} ({count} canciones)",
     submitFallbackError: "No pudimos generar tu playlist en este momento. Inténtalo de nuevo.",
     errors: {
       validationError:
