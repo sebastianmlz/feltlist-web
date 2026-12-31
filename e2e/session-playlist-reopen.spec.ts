@@ -279,7 +279,9 @@ test.describe("012-session-playlist-reopen", () => {
     await composer.textarea.fill("30 minutes of upbeat indie rock for a morning run");
     await composer.submitButton.click();
 
-    await expect(composer.status).toContainText("Playlist ready: Morning Stride (12 tracks)");
+    const firstDialog = page.getByRole("dialog", { name: FIRST_PLAYLIST.title });
+    await expect(firstDialog).toBeVisible();
+    await expect(firstDialog).toHaveAttribute("aria-modal", "true");
     expect(postCount).toBe(1);
     await expect(composer.reopenButton).toHaveCount(0);
 
@@ -302,6 +304,7 @@ test.describe("012-session-playlist-reopen", () => {
 
     // Clicking reopens the modal (hiding the button) with zero extra POST calls.
     await reloadedComposer.reopenButton.click();
+    await expect(page.getByRole("dialog", { name: FIRST_PLAYLIST.title })).toBeVisible();
     await expect(reloadedComposer.reopenButton).toHaveCount(0);
     expect(postCount).toBe(1);
 
@@ -313,6 +316,7 @@ test.describe("012-session-playlist-reopen", () => {
     await expect(keyboardComposer.reopenButton).toBeVisible();
     await keyboardComposer.reopenButton.focus();
     await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog", { name: FIRST_PLAYLIST.title })).toBeVisible();
     await expect(keyboardComposer.reopenButton).toHaveCount(0);
     expect(postCount).toBe(1);
 
@@ -367,7 +371,7 @@ test.describe("012-session-playlist-reopen", () => {
     // First successful generation.
     await composer.textarea.fill("30 minutes of upbeat indie rock for a morning run");
     await composer.submitButton.click();
-    await expect(composer.status).toContainText("Playlist ready: Morning Stride (12 tracks)");
+    await expect(page.getByRole("dialog", { name: FIRST_PLAYLIST.title })).toBeVisible();
     expect(postCount).toBe(1);
 
     await page.reload();
@@ -384,7 +388,7 @@ test.describe("012-session-playlist-reopen", () => {
     await expect(afterFirstReload.reopenButton).toBeDisabled();
 
     releaseSecondResponse();
-    await expect(afterFirstReload.status).toContainText("Playlist ready: Sunset Drive (8 tracks)");
+    await expect(page.getByRole("dialog", { name: SECOND_PLAYLIST.title })).toBeVisible();
     await expect(afterFirstReload.reopenButton).toHaveCount(0);
 
     // Reload verifies the second playlist cleanly replaced the first (including partial metadata).
@@ -418,6 +422,7 @@ test.describe("012-session-playlist-reopen", () => {
     await expect(afterSecondReload.reopenButton).toContainText("Sunset Drive (8 tracks)");
 
     await afterSecondReload.reopenButton.click();
+    await expect(page.getByRole("dialog", { name: SECOND_PLAYLIST.title })).toBeVisible();
     await expect(afterSecondReload.reopenButton).toHaveCount(0);
     expect(postCount).toBe(3);
 
@@ -474,7 +479,7 @@ test.describe("012-session-playlist-reopen", () => {
 
     await composer.textarea.fill("30 minutes of upbeat indie rock for a morning run");
     await composer.submitButton.click();
-    await expect(composer.status).toContainText("Playlist ready: Morning Stride (12 tracks)");
+    await expect(page.getByRole("dialog", { name: FIRST_PLAYLIST.title })).toBeVisible();
 
     await page.reload();
     const enComposer = getComposerLocators(page, "en");
@@ -523,7 +528,7 @@ test.describe("012-session-playlist-reopen", () => {
 
       await composer.textarea.fill("30 minutes of upbeat indie rock for a morning run");
       await composer.submitButton.click();
-      await expect(composer.status).toContainText("Playlist ready: Morning Stride (12 tracks)");
+      await expect(page.getByRole("dialog", { name: FIRST_PLAYLIST.title })).toBeVisible();
 
       await page.reload();
       const reloadedComposer = getComposerLocators(page, "en");

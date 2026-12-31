@@ -23,7 +23,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `PlaylistModal` consumiendo `usePlaylist()` y `useI18n()`, con props de slots (`renderHeader`, `renderTracklist`, `renderFooter`) y `onBeforeClose` listos para `#14`–`#17`, contenido shell limpio por defecto (incluyendo estado vacío cuando `tracks` está vacío), atributo `data-playlist-reopen-trigger="true"` en `PromptComposer` para restaurar el foco al botón *"Open last playlist"* re-montado al cerrar, y pruebas de componente cubriendo el ciclo generar/cerrar/reabrir, slots y cambio `en`/`es`.
 
-- [ ] **T4 — Mount `PlaylistModal` on `HomePage` and add offline E2E modal suite**
+- [x] **T4 — Mount `PlaylistModal` on `HomePage` and add offline E2E modal suite**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/app/page.tsx`, `e2e/glass-modal.spec.ts`, `e2e/prompt-composer.spec.ts`, `e2e/session-playlist-reopen.spec.ts`
   - `complejidad:` media

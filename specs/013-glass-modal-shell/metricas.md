@@ -7,7 +7,7 @@
 | T1 | Astra medium | 0 | ninguno | aprobado en 1er intento; sin observaciones |
 | T2 | Astra medium | 0 | ninguno | aprobado en 1er intento; 1 observación no bloqueante |
 | T3 | Astra medium | 0 | ninguno | aprobado en 1er intento; 1 observación no bloqueante |
-| T4 | Astra medium | 0 | ninguno | |
+| T4 | Astra medium | 0 | ninguno | aprobado en 1er intento; 2 observaciones no bloqueantes |
 
 ## Auditorías
 
@@ -22,3 +22,5 @@
 | --- | --- | :-: |
 | T2 | `src/components/ui/glass-modal.tsx`: `initial` usa valores animados aunque `transition.duration` sea `0` en `reduced-motion` -> propuesta: pasar `initial={false}` cuando `prefersReducedMotion` es `true` para omitir el frame inicial de transformación. | pendiente |
 | T3 | `src/components/playlist/playlist-modal.tsx`: el índice numérico de cada canción no lleva `shrink-0` -> propuesta: agregar `shrink-0` al `span` del índice para evitar compresión en viewports muy estrechos. | pendiente |
+| T4 | `e2e/glass-modal.spec.ts`: tras cerrar con Escape en 200 OK valida `activeElement` distinto de `body` -> propuesta: validar que el foco vuelva dentro de `composer.region`. | pendiente |
+| T4 | `e2e/glass-modal.spec.ts`: el clic en backdrop usa coordenadas fijas `(8, 8)` -> propuesta: derivar el punto respecto al `boundingBox` del diálogo. | pendiente |

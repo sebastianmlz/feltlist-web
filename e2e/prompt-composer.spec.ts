@@ -339,7 +339,7 @@ test.describe("009-prompt-composer", () => {
     expectNoDiagnostics(diagnostics);
   });
 
-  test("CA-3: submits valid trimmed prompt to mocked POST /playlists/generate and announces playlist ready via role=status", async ({
+  test("CA-3: submits valid trimmed prompt to mocked POST /playlists/generate and opens the playlist modal", async ({
     page,
   }) => {
     const diagnostics = trackDiagnostics(page);
@@ -376,7 +376,9 @@ test.describe("009-prompt-composer", () => {
 
     releaseResponse();
 
-    await expect(composer.status).toHaveText("Playlist ready: Late Night Lofi Study (1 tracks)");
+    const dialog = page.getByRole("dialog", { name: COMPLETE_PLAYLIST_RESPONSE.title });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(sentPayloads).toEqual([{ prompt: "Warm instrumental lofi for late-night study" }]);
 
     expectNoDiagnostics(diagnostics);
@@ -453,7 +455,9 @@ test.describe("009-prompt-composer", () => {
     expect(sentPayloads).toHaveLength(0);
 
     await page.keyboard.press("Enter");
-    await expect(composer.status).toHaveText("Playlist ready: Late Night Lofi Study (1 tracks)");
+    const dialog = page.getByRole("dialog", { name: COMPLETE_PLAYLIST_RESPONSE.title });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(sentPayloads).toEqual([{ prompt: "Upbeat indie\nmorning run" }]);
 
     expectNoDiagnostics(diagnostics);
