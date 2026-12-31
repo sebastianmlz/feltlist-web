@@ -73,6 +73,12 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "composer.examplesLabel",
   "composer.readySummary",
   "composer.submitFallbackError",
+  "composer.cancelLabel",
+  "composer.cancelledStatus",
+  "composer.loadingSteps.readingMood",
+  "composer.loadingSteps.matchingTracks",
+  "composer.loadingSteps.fittingDuration",
+  "composer.loadingSteps.checkingPreviews",
   "composer.examples.morningRunLabel",
   "composer.examples.morningRunPrompt",
   "composer.examples.lateNightFocusLabel",
@@ -507,6 +513,63 @@ describe("dictionaries and translate", () => {
       expect(translate("en", key)).not.toBe(key);
       expect(translate("es", key)).not.toBe(key);
       expect(translate("en", key)).not.toBe(translate("es", key));
+    }
+  });
+
+  it("CA-2: defines jargon-free loading step messages and CA-3 cancel copy in en and es", () => {
+    const loadingStepKeys: TranslationKey[] = [
+      "composer.loadingSteps.readingMood",
+      "composer.loadingSteps.matchingTracks",
+      "composer.loadingSteps.fittingDuration",
+      "composer.loadingSteps.checkingPreviews",
+    ];
+
+    expect(translate("en", "composer.cancelLabel")).toBe("Cancel");
+    expect(translate("es", "composer.cancelLabel")).toBe("Cancelar");
+    expect(translate("en", "composer.cancelledStatus")).toBe(
+      "Generation cancelled. You can edit your prompt or try again.",
+    );
+    expect(translate("es", "composer.cancelledStatus")).toBe(
+      "Generación cancelada. Puedes editar tu prompt o intentarlo de nuevo.",
+    );
+
+    expect(translate("en", "composer.loadingSteps.readingMood")).toBe("Reading your mood…");
+    expect(translate("en", "composer.loadingSteps.matchingTracks")).toBe("Matching real tracks…");
+    expect(translate("en", "composer.loadingSteps.fittingDuration")).toBe(
+      "Fitting duration & balance…",
+    );
+    expect(translate("en", "composer.loadingSteps.checkingPreviews")).toBe(
+      "Checking 30-second previews…",
+    );
+
+    expect(translate("es", "composer.loadingSteps.readingMood")).toBe(
+      "Leyendo tu estado de ánimo…",
+    );
+    expect(translate("es", "composer.loadingSteps.matchingTracks")).toBe(
+      "Buscando canciones reales…",
+    );
+    expect(translate("es", "composer.loadingSteps.fittingDuration")).toBe(
+      "Ajustando duración y balance…",
+    );
+    expect(translate("es", "composer.loadingSteps.checkingPreviews")).toBe(
+      "Verificando avances de 30 segundos…",
+    );
+
+    for (const key of [
+      "composer.cancelLabel",
+      "composer.cancelledStatus",
+      ...loadingStepKeys,
+    ] as TranslationKey[]) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
     }
   });
 });
