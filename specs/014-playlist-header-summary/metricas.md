@@ -13,14 +13,14 @@
 
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
-| Spec | Sonnet 5.5 Low | 0 | 0 | |
-| Rama | Sonnet 5.5 Low | 0 | 0 | |
+| Spec | N/A | 0 | 0 | Omitida en Gate 1 (auditoría única al final) |
+| Rama | Sonnet 5.5 Low | 4 | 0 | 4 hallazgos no bloqueantes (2 media, 2 baja) descartados en Gate 2 |
 
 ## Observaciones del evaluador
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
 | T3 | `e2e/glass-modal.spec.ts` (líneas 495 y 515) usa `dialog.getByText` sin `exact: true` y colisiona con el chip Target/Meta → ajustar en T4 junto con las portadas offline | sí (T4) |
-| T3 | `src/components/ui/glass.ts` no re-exporta `type GlassModalHeaderSlots` → opcionalmente re-exportarlo si se consume desde el barrel | no |
-| T4 | `e2e/*.spec.ts`: `createOfflineCoverDataUri` está duplicada en 4 archivos → propuesta: extraer helper compartido en `e2e/` en una refactorización futura | pendiente |
-| T4 | `e2e/playlist-header-summary.spec.ts`: CA-3 valida fallo 404 en una portada → propuesta: se puede complementar en el futuro con `route.abort` para error de red puro | pendiente |
+| T3 | `src/components/ui/glass.ts` no re-exporta `type GlassModalHeaderSlots` → opcionalmente re-exportarlo si se consume desde el barrel | no (Gate 2) |
+| T4 | `e2e/*.spec.ts`: `createOfflineCoverDataUri` está duplicada en 4 archivos → propuesta: extraer helper compartido en `e2e/` en una refactorización futura | no (Gate 2) |
+| T4 | `e2e/playlist-header-summary.spec.ts`: CA-3 valida fallo 404 en una portada → propuesta: se puede complementar en el futuro con `route.abort` para error de red puro | no (Gate 2) |
