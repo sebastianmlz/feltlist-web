@@ -5,7 +5,7 @@
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | :-: | --- |
 | T1 | Astra medium | 0 | ninguno | aprobado en primer intento (37 tests T1, 457 unit, 53 e2e) |
-| T2 | Astra medium | 0 | ninguno | |
+| T2 | Astra medium | 0 | ninguno | aprobado en primer intento (62 tests T2, 471 unit, 53 e2e; incluyó aislamiento sessionStorage en prompt-composer.test.tsx) |
 | T3 | Astra medium | 0 | ninguno | |
 
 ## Auditorías
@@ -19,3 +19,4 @@
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
+| T2 | `openModal` y `closeModal` podrían hacer short-circuit cuando `isModalOpen` no cambia, y `openModal` durante `loading` podría tener un assert unitario directo. | no |

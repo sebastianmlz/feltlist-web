@@ -260,6 +260,7 @@ function resetDocumentAndStorage(): void {
   document.documentElement.lang = DEFAULT_LOCALE;
   try {
     window.localStorage.clear();
+    window.sessionStorage.clear();
   } catch {
     // Ignore when storage access is unavailable in a test.
   }

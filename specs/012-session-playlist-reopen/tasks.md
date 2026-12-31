@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: exporta la guarda `isPlaylistResponse` ya existente en `src/lib/api/client.ts` (re-exportada por `@/lib/api`) e implementa el módulo SSR-safe `playlist-session-storage.ts` (`PLAYLIST_SESSION_STORAGE_KEY`, `PLAYLIST_SESSION_SCHEMA_VERSION`, `isStoredSessionPlaylist`, `readStoredSessionPlaylist`, `writeStoredSessionPlaylist`, `clearStoredSessionPlaylist`) con validación estricta de esquema, tolerancia a JSON corrupto y degradación silenciosa ante `SecurityError`/`QuotaExceededError`, cubierto por pruebas unitarias puras.
 
-- [ ] **T2 — Add session persistence and modal reopen state to PlaylistProvider with i18n copy**
+- [x] **T2 — Add session persistence and modal reopen state to PlaylistProvider with i18n copy**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/playlist/playlist-provider.tsx`, `src/components/playlist/playlist-provider.test.tsx`
   - `complejidad:` media

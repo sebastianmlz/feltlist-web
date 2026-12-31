@@ -72,6 +72,8 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "composer.tooLongError",
   "composer.examplesLabel",
   "composer.readySummary",
+  "composer.reopenLabel",
+  "composer.reopenSummary",
   "composer.submitFallbackError",
   "composer.cancelLabel",
   "composer.cancelledStatus",
@@ -659,6 +661,50 @@ describe("dictionaries and translate", () => {
 
       expect(enValue).not.toBe(key);
       expect(esValue).not.toBe(key);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+  });
+
+  it("CA-2: defines and interpolates composer reopen keys in en and es without technical jargon", () => {
+    expect(translate("en", "composer.reopenLabel")).toBe("Open last playlist");
+    expect(translate("es", "composer.reopenLabel")).toBe("Abrir última playlist");
+
+    expect(
+      translate("en", "composer.reopenSummary", {
+        title: "Midnight Run",
+        count: 10,
+      }),
+    ).toBe("Midnight Run (10 tracks)");
+    expect(
+      translate("es", "composer.reopenSummary", {
+        title: "Ruta Nocturna",
+        count: 10,
+      }),
+    ).toBe("Ruta Nocturna (10 canciones)");
+
+    expect(
+      translate("en", "composer.reopenSummary", {
+        title: "Empty Mix",
+        count: 0,
+      }),
+    ).toBe("Empty Mix (0 tracks)");
+    expect(
+      translate("es", "composer.reopenSummary", {
+        title: "Mezcla Vacía",
+        count: 0,
+      }),
+    ).toBe("Mezcla Vacía (0 canciones)");
+
+    for (const key of ["composer.reopenLabel", "composer.reopenSummary"] as const) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
       expect(enValue).not.toBe(esValue);
       expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
       expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
