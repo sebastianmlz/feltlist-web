@@ -44,14 +44,9 @@ export function ProviderAttribution({
         </a>
       </p>
       {itunes && (
-        <a
-          href={itunes.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={labels.itunesLinkAriaLabel}
-          className={linkClassName}
-        >
-          <span lang="en">{itunes.notice}</span>
+        <a href={itunes.url} target="_blank" rel="noopener noreferrer" className={linkClassName}>
+          <span lang="en">{itunes.notice}</span>{" "}
+          <span className="sr-only">— {labels.itunesLinkAriaLabel}</span>
         </a>
       )}
     </footer>

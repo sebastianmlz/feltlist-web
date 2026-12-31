@@ -1519,7 +1519,7 @@ describe("PlaylistModal", () => {
     expect(within(deezerAttribution).queryByText(/provided courtesy of iTunes/i)).toBeNull();
     expect(
       within(deezerAttribution).queryByRole("link", {
-        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.en.modal.tracklist.itunesLinkAriaLabel}`,
       }),
     ).toBeNull();
     expect(
@@ -1565,7 +1565,7 @@ describe("PlaylistModal", () => {
     expect(within(enAttribution).getByText("provided courtesy of iTunes")).toBeTruthy();
     expectSafeExternalLink(
       within(enAttribution).getByRole("link", {
-        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.en.modal.tracklist.itunesLinkAriaLabel}`,
       }),
       "https://www.apple.com/itunes/",
     );
@@ -1584,7 +1584,7 @@ describe("PlaylistModal", () => {
     expect(within(esAttribution).getByText("provided courtesy of iTunes")).toBeTruthy();
     expectSafeExternalLink(
       within(esAttribution).getByRole("link", {
-        name: dictionaries.es.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.es.modal.tracklist.itunesLinkAriaLabel}`,
       }),
       "https://www.apple.com/itunes/",
     );

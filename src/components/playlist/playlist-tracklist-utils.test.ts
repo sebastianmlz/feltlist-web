@@ -34,6 +34,11 @@ describe("formatTrackDuration", () => {
 });
 
 describe("sanitizeExternalUrl", () => {
+  it("CA-1: accepts uppercase data image URIs without changing their contents", () => {
+    const uri = "DATA:IMAGE/svg+xml,%3Csvg%2F%3E";
+    expect(normalizeTrackCoverUrl(uri)).toBe(uri);
+  });
+
   it("CA-1: trims and accepts valid http and https URLs", () => {
     expect(sanitizeExternalUrl("https://www.deezer.com/track/123")).toBe(
       "https://www.deezer.com/track/123",

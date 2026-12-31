@@ -40,7 +40,7 @@ export function sanitizeExternalUrl(
 
 export function normalizeTrackCoverUrl(coverUrl: string | null | undefined): string | null {
   const trimmed = coverUrl?.trim();
-  return trimmed?.startsWith("data:image/") ? trimmed : sanitizeExternalUrl(trimmed);
+  return trimmed && /^data:image\//i.test(trimmed) ? trimmed : sanitizeExternalUrl(trimmed);
 }
 
 export function normalizeTrackReason(reason: string | undefined): string | null {

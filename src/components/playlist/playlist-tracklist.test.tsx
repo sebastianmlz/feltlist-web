@@ -493,7 +493,7 @@ describe("ProviderAttribution", () => {
     expect(within(region).queryByText(new RegExp(DEFAULT_ITUNES_NOTICE, "i"))).toBeNull();
     expect(
       within(region).queryByRole("link", {
-        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.en.modal.tracklist.itunesLinkAriaLabel}`,
       }),
     ).toBeNull();
   });
@@ -530,7 +530,7 @@ describe("ProviderAttribution", () => {
     expect(within(enRegion).getByText(DEFAULT_ITUNES_NOTICE)).toBeTruthy();
     expectSafeExternalLink(
       within(enRegion).getByRole("link", {
-        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.en.modal.tracklist.itunesLinkAriaLabel}`,
       }),
       attribution.itunes!.url,
     );
@@ -551,7 +551,7 @@ describe("ProviderAttribution", () => {
     expect(within(esRegion).getByText(DEFAULT_ITUNES_NOTICE)).toBeTruthy();
     expectSafeExternalLink(
       within(esRegion).getByRole("link", {
-        name: dictionaries.es.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.es.modal.tracklist.itunesLinkAriaLabel}`,
       }),
       attribution.itunes!.url,
     );
@@ -580,7 +580,7 @@ describe("ProviderAttribution", () => {
     expect(within(region).getByText(DEFAULT_ITUNES_NOTICE)).toBeTruthy();
     expectSafeExternalLink(
       within(region).getByRole("link", {
-        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+        name: `provided courtesy of iTunes — ${dictionaries.en.modal.tracklist.itunesLinkAriaLabel}`,
       }),
       DEFAULT_ITUNES_URL,
     );

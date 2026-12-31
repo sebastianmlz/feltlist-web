@@ -13,14 +13,14 @@
 
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
-| Spec | Codex Astra | 0 | 0 | |
-| Rama | Codex Astra | 0 | 0 | |
+| Spec | No ejecutada (ahorro cuota) | 0 | 0 | 1 auditoría al final según flujo-sdd |
+| Rama | Claude Sonnet 5.5 (low) | 4 | 1 | Tomado A1 (WCAG 2.5.3 iTunes link); descartados A2, A3, A4 por decisión de Gate 2 |
 
 ## Observaciones del evaluador
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
-| T1 | `src/components/playlist/playlist-tracklist-utils.ts`: `normalizeTrackCoverUrl` valida `data:image/` con `startsWith` sensible a mayúsculas -> propuesta: usar comparación case-insensitive para alinear con el parsing de esquemas de URL. | pendiente |
-| T2 | `src/components/playlist/track-row.tsx`: `<img>` en `TrackCover` sin `width`/`height` explícitos -> propuesta: agregar `width={56}` y `height={56}`. | pendiente |
-| T2 | `src/components/playlist/track-row.tsx`: badge `E` sin `shrink-0` -> propuesta: agregar `shrink-0` al `<span>` explícito. | pendiente |
-| T4 | `e2e/playlist-tracklist-attribution.spec.ts`: línea 364 usa `row2.locator("p")` para verificar ausencia de `reason` -> propuesta: evitar depender del tag `<p>` si `TrackRow` incorpora otro párrafo en futuras features. | pendiente |
+| T1 | `src/components/playlist/playlist-tracklist-utils.ts`: `normalizeTrackCoverUrl` valida `data:image/` con `startsWith` sensible a mayúsculas -> propuesta: usar comparación case-insensitive para alinear con el parsing de esquemas de URL. | sí |
+| T2 | `src/components/playlist/track-row.tsx`: `<img>` en `TrackCover` sin `width`/`height` explícitos -> propuesta: agregar `width={56}` y `height={56}`. | no |
+| T2 | `src/components/playlist/track-row.tsx`: badge `E` sin `shrink-0` -> propuesta: agregar `shrink-0` al `<span>` explícito. | no |
+| T4 | `e2e/playlist-tracklist-attribution.spec.ts`: línea 364 usa `row2.locator("p")` para verificar ausencia de `reason` -> propuesta: evitar depender del tag `<p>` si `TrackRow` incorpora otro párrafo en futuras features. | no |

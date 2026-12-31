@@ -626,7 +626,10 @@ test.describe("015-playlist-tracklist-attribution", () => {
 
     await expect(deezerOnlyFooter.getByText(ITUNES_LITERAL_NOTICE)).toHaveCount(0);
     await expect(
-      deezerOnlyFooter.getByRole("link", { name: EN_COPY.itunesLinkAriaLabel }),
+      deezerOnlyFooter.getByRole("link", {
+        name: `${ITUNES_LITERAL_NOTICE} — ${EN_COPY.itunesLinkAriaLabel}`,
+        exact: true,
+      }),
     ).toHaveCount(0);
 
     await page.keyboard.press("Escape");
@@ -647,9 +650,12 @@ test.describe("015-playlist-tracklist-attribution", () => {
       "Deezer",
     );
 
-    const enItunesLink = enDualFooter.getByRole("link", { name: EN_COPY.itunesLinkAriaLabel });
+    const enItunesLink = enDualFooter.getByRole("link", {
+      name: `${ITUNES_LITERAL_NOTICE} — ${EN_COPY.itunesLinkAriaLabel}`,
+      exact: true,
+    });
     await expect(enItunesLink).toBeVisible();
-    await expect(enItunesLink).toHaveText(ITUNES_LITERAL_NOTICE);
+    await expect(enItunesLink.getByText(ITUNES_LITERAL_NOTICE, { exact: true })).toBeVisible();
     await expect(enItunesLink).toHaveAttribute("href", "https://www.apple.com/itunes/");
     await expect(enItunesLink).toHaveAttribute("target", "_blank");
     await expect(enItunesLink).toHaveAttribute("rel", "noopener noreferrer");
@@ -673,9 +679,12 @@ test.describe("015-playlist-tracklist-attribution", () => {
       "Deezer",
     );
 
-    const esItunesLink = esDualFooter.getByRole("link", { name: ES_COPY.itunesLinkAriaLabel });
+    const esItunesLink = esDualFooter.getByRole("link", {
+      name: `${ITUNES_LITERAL_NOTICE} — ${ES_COPY.itunesLinkAriaLabel}`,
+      exact: true,
+    });
     await expect(esItunesLink).toBeVisible();
-    await expect(esItunesLink).toHaveText(ITUNES_LITERAL_NOTICE);
+    await expect(esItunesLink.getByText(ITUNES_LITERAL_NOTICE, { exact: true })).toBeVisible();
     await expect(esItunesLink).toHaveAttribute("href", "https://www.apple.com/itunes/");
 
     expectNoDiagnostics(diagnostics);
