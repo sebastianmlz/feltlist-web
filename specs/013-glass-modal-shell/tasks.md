@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: agrega el namespace `modal` (`closeLabel`, `dialogFallbackTitle`, `headerRegionLabel`, `tracklistRegionLabel`, `playerRegionLabel`, `tracksCount`, `emptyTracklist`) en inglés y español sin jerga técnica, y registra las nuevas claves en `EXPECTED_KEYS` y pruebas de interpolación/paridad dentro de `locale.test.ts`.
 
-- [ ] **T2 — Build reusable animated `GlassModal` primitive over Base UI Dialog**
+- [x] **T2 — Build reusable animated `GlassModal` primitive over Base UI Dialog**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/ui/glass-modal.tsx`, `src/components/ui/glass.ts`, `src/components/ui/glass-modal.test.tsx`
   - `complejidad:` media

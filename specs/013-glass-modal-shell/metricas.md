@@ -5,7 +5,7 @@
 | Tarea | Implementador | Rechazos | Escalamiento | Notas |
 | --- | --- | :-: | --- | --- |
 | T1 | Astra medium | 0 | ninguno | aprobado en 1er intento; sin observaciones |
-| T2 | Astra medium | 0 | ninguno | |
+| T2 | Astra medium | 0 | ninguno | aprobado en 1er intento; 1 observación no bloqueante |
 | T3 | Astra medium | 0 | ninguno | |
 | T4 | Astra medium | 0 | ninguno | |
 
@@ -20,3 +20,4 @@
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
+| T2 | `src/components/ui/glass-modal.tsx`: `initial` usa valores animados aunque `transition.duration` sea `0` en `reduced-motion` -> propuesta: pasar `initial={false}` cuando `prefersReducedMotion` es `true` para omitir el frame inicial de transformación. | pendiente |
