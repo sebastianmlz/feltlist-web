@@ -12,8 +12,8 @@
 
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
-| Spec | Sonnet 5.5 low | 0 | 0 | |
-| Rama | Sonnet 5.5 low | 0 | 0 | |
+| Spec | Sonnet 5.5 low | 0 | 0 | omitida por defecto (1 auditoría por feature) |
+| Rama | Sonnet 5.5 low | 4 | 0 | Gate 2 aprobado sin cambios adicionales por ahorro de cuota |
 
 ## Observaciones del evaluador
 
