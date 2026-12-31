@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: añade el sub-namespace `modal.tracklist.*` en inglés y español sin jerga técnica (controles play/pause, estado sin avance, etiqueta explícita, enlace externo, duración y atribución), actualiza `EXPECTED_KEYS` y pruebas en `locale.test.ts`, e implementa con pruebas unitarias `playlist-tracklist-utils.ts` (`formatTrackDuration`, `sanitizeExternalUrl`, `normalizeTrackCoverUrl`, `normalizeTrackReason`, `hasTrackPreview`, `resolveAttribution`).
 
-- [ ] **T2 — Build `TrackRow`, `ProviderAttribution`, and `PlaylistTracklist` components**
+- [x] **T2 — Build `TrackRow`, `ProviderAttribution`, and `PlaylistTracklist` components**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/playlist/track-row.tsx`, `src/components/playlist/provider-attribution.tsx`, `src/components/playlist/playlist-tracklist.tsx`, `src/components/playlist/playlist-tracklist.test.tsx`
   - `complejidad:` media
