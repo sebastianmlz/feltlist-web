@@ -9,6 +9,8 @@ import { useGlassCapabilities } from "@/lib/glass";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+import { ApiErrorBanner } from "./api-error-banner";
+import { useRetryCountdown } from "./api-error-feedback";
 import { useLoadingProgress } from "./loading-progress";
 import { usePlaylist } from "./playlist-provider";
 import {
@@ -35,9 +37,11 @@ const INSTANT_TRANSITION = {
 export function PromptComposer({ className }: PromptComposerProps = {}): React.JSX.Element {
   const { messages, t } = useI18n();
   const { composer } = messages;
-  const { status, playlist, generate, cancel, clearError } = usePlaylist();
+  const { status, playlist, error, generate, cancel, clearError } = usePlaylist();
+  const retryCountdown = useRetryCountdown(error);
   const { prefersReducedMotion } = useGlassCapabilities();
   const loading = status === "loading";
+  const submitBlocked = loading || retryCountdown.isActive;
   const { stepKey } = useLoadingProgress(loading);
   const inputId = useId();
   const guidanceId = useId();
@@ -64,7 +68,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
     setPrompt(value);
     if (showTooShort && validatePrompt(value).status !== "too_short") setShowTooShort(false);
     if (cancelledNotice) setCancelledNotice(false);
-    if (status === "error") clearError();
+    if (error && !retryCountdown.isActive) clearError();
   }
 
   function selectExample(value: string) {
@@ -107,9 +111,10 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (loading) return;
+              if (submitBlocked) return;
               if (cancelledNotice) setCancelledNotice(false);
               if (validation.status !== "valid") {
+                if (error) clearError();
                 setShowTooShort(validation.status === "too_short");
                 input.current?.focus();
                 return;
@@ -141,7 +146,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
                 )
                   return;
                 event.preventDefault();
-                if (!loading && !event.repeat) event.currentTarget.form?.requestSubmit();
+                if (!submitBlocked && !event.repeat) event.currentTarget.form?.requestSubmit();
               }}
               className="block min-h-24 w-full resize-y bg-transparent text-base leading-6 caret-felt-blue outline-hidden placeholder:text-muted-foreground read-only:cursor-progress read-only:opacity-85 sm:min-h-12"
             />
@@ -186,6 +191,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
                 <GlassActionButton
                   type="submit"
                   size="md"
+                  disabled={retryCountdown.isActive}
                   loading={loading}
                   loadingLabel={composer.submittingLabel}
                   icon={<ArrowUpRight aria-hidden="true" className="size-4" />}
@@ -197,11 +203,13 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
           </form>
         </GlassCard>
       </WrappedLoadingAura>
-      {status === "error" && (
-        <p role="alert" className="mt-2 text-sm text-red-800 dark:text-red-300">
-          {composer.submitFallbackError}
-        </p>
-      )}
+      <ApiErrorBanner
+        className="mt-2"
+        error={error}
+        remainingSeconds={retryCountdown.remainingSeconds}
+        countdownReady={retryCountdown.isReady}
+        onRetry={() => input.current?.form?.requestSubmit()}
+      />
       <p
         role="status"
         aria-live="polite"

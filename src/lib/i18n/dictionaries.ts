@@ -37,6 +37,32 @@ const en = {
     examplesLabel: "Try an example prompt",
     readySummary: "Playlist ready: {title} ({count} tracks)",
     submitFallbackError: "Could not generate your playlist right now. Please try again.",
+    errors: {
+      validationError:
+        "Your prompt needs a small tweak before we can match tracks. Check the length and wording, then try again.",
+      insufficientTracks:
+        "We could not find enough matching tracks for that prompt. Try broadening the mood, genre, or constraints.",
+      rateLimited:
+        "Too many playlist requests right now. Please wait a moment before trying again.",
+      llmQuotaExceeded:
+        "Our playlist generator has reached its temporary usage limit. Please check back a bit later.",
+      llmUnavailable:
+        "The playlist generator is temporarily unavailable. Your prompt is safe — please try again in a moment.",
+      catalogUnavailable:
+        "The music catalog is temporarily unavailable. Please try again in a moment.",
+      requestTimeout:
+        "That took longer than expected to build. Please try again — shortening or simplifying your prompt can help.",
+      notFound: "We could not reach the playlist service right now. Please try again shortly.",
+      internalError:
+        "Something went wrong on our side while building your playlist. Please try again in a moment.",
+      networkError:
+        "Could not connect to the service. Check your internet connection and try again.",
+      invalidResponse:
+        "We received an unexpected reply while building your playlist. Please try again.",
+      retryAction: "Try again",
+      retryCountdown: "Try again in {seconds}s",
+      retryReady: "You can try again now.",
+    },
     cancelLabel: "Cancel",
     cancelledStatus: "Generation cancelled. You can edit your prompt or try again.",
     loadingSteps: {
@@ -147,6 +173,33 @@ const es: Dictionary = {
     examplesLabel: "Prueba un prompt de ejemplo",
     readySummary: "Playlist lista: {title} ({count} canciones)",
     submitFallbackError: "No pudimos generar tu playlist en este momento. Inténtalo de nuevo.",
+    errors: {
+      validationError:
+        "Tu prompt necesita un pequeño ajuste antes de buscar canciones. Revisa la longitud o el texto e inténtalo de nuevo.",
+      insufficientTracks:
+        "No encontramos suficientes canciones para ese prompt. Prueba ampliar el estilo, el estado de ánimo o las restricciones.",
+      rateLimited:
+        "Hay demasiadas solicitudes en este momento. Espera un momento antes de intentarlo de nuevo.",
+      llmQuotaExceeded:
+        "El generador de playlists alcanzó su límite temporal de uso. Vuelve a intentarlo más tarde.",
+      llmUnavailable:
+        "El generador de playlists no está disponible temporalmente. Tu prompt sigue intacto; inténtalo en un momento.",
+      catalogUnavailable:
+        "El catálogo musical no está disponible temporalmente. Inténtalo de nuevo en un momento.",
+      requestTimeout:
+        "La generación tardó más de lo esperado. Inténtalo de nuevo o prueba con una descripción un poco más breve.",
+      notFound:
+        "No pudimos encontrar el servicio de playlists en este momento. Inténtalo nuevamente en breve.",
+      internalError:
+        "Ocurrió un problema inesperado al armar tu playlist. Inténtalo de nuevo en un momento.",
+      networkError:
+        "No pudimos conectarnos con el servicio. Revisa tu conexión a internet e inténtalo de nuevo.",
+      invalidResponse:
+        "Recibimos una respuesta inesperada al armar tu playlist. Inténtalo de nuevo.",
+      retryAction: "Intentar de nuevo",
+      retryCountdown: "Intenta de nuevo en {seconds}s",
+      retryReady: "Ya puedes intentarlo de nuevo.",
+    },
     cancelLabel: "Cancelar",
     cancelledStatus: "Generación cancelada. Puedes editar tu prompt o intentarlo de nuevo.",
     loadingSteps: {

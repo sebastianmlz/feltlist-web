@@ -12,7 +12,8 @@ const EN_COPY = {
   hint: "Write at least 3 characters — include mood, activity, or duration.",
   tooShortError: "Please enter at least 3 characters so we can match real tracks.",
   tooLongErrorFive: "Prompt is 5 characters over the 1000-character limit.",
-  submitFallbackError: "Could not generate your playlist right now. Please try again.",
+  llmUnavailableError:
+    "The playlist generator is temporarily unavailable. Your prompt is safe — please try again in a moment.",
   languageGroup: "Language",
   themeLabel: "Dark mode",
   examples: {
@@ -409,7 +410,8 @@ test.describe("009-prompt-composer", () => {
     await composer.submitButton.click();
 
     await expect(composer.alert).toBeVisible();
-    await expect(composer.alert).toHaveText(EN_COPY.submitFallbackError);
+    await expect(composer.alert).toHaveAttribute("data-error-code", "LLM_UNAVAILABLE");
+    await expect(composer.alert).toContainText(EN_COPY.llmUnavailableError);
     await expect(composer.textarea).toHaveValue(userPrompt);
     expect(postCount).toBe(1);
 

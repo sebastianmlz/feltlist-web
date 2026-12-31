@@ -75,6 +75,20 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "composer.submitFallbackError",
   "composer.cancelLabel",
   "composer.cancelledStatus",
+  "composer.errors.validationError",
+  "composer.errors.insufficientTracks",
+  "composer.errors.rateLimited",
+  "composer.errors.llmQuotaExceeded",
+  "composer.errors.llmUnavailable",
+  "composer.errors.catalogUnavailable",
+  "composer.errors.requestTimeout",
+  "composer.errors.notFound",
+  "composer.errors.internalError",
+  "composer.errors.networkError",
+  "composer.errors.invalidResponse",
+  "composer.errors.retryAction",
+  "composer.errors.retryCountdown",
+  "composer.errors.retryReady",
   "composer.loadingSteps.readingMood",
   "composer.loadingSteps.matchingTracks",
   "composer.loadingSteps.fittingDuration",
@@ -567,6 +581,84 @@ describe("dictionaries and translate", () => {
       expect(esValue).not.toBe(key);
       expect(enValue.trim().length).toBeGreaterThan(0);
       expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+  });
+
+  it("CA-1: defines distinct, jargon-free composer.errors messages in en and es", () => {
+    const errorMessageKeys: TranslationKey[] = [
+      "composer.errors.validationError",
+      "composer.errors.insufficientTracks",
+      "composer.errors.rateLimited",
+      "composer.errors.llmQuotaExceeded",
+      "composer.errors.llmUnavailable",
+      "composer.errors.catalogUnavailable",
+      "composer.errors.requestTimeout",
+      "composer.errors.notFound",
+      "composer.errors.internalError",
+      "composer.errors.networkError",
+      "composer.errors.invalidResponse",
+    ];
+
+    const enMessages = errorMessageKeys.map((key) => translate("en", key));
+    const esMessages = errorMessageKeys.map((key) => translate("es", key));
+
+    for (const [index, key] of errorMessageKeys.entries()) {
+      const enValue = enMessages[index]!;
+      const esValue = esMessages[index]!;
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
+      expect(enValue.trim().length).toBeGreaterThan(0);
+      expect(esValue.trim().length).toBeGreaterThan(0);
+      expect(enValue).not.toBe(esValue);
+      expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+      expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    }
+
+    const fallbackEn = translate("en", "composer.submitFallbackError");
+    const fallbackEs = translate("es", "composer.submitFallbackError");
+
+    expect(new Set([...enMessages, fallbackEn]).size).toBe(errorMessageKeys.length + 1);
+    expect(new Set([...esMessages, fallbackEs]).size).toBe(errorMessageKeys.length + 1);
+    expect(fallbackEn).not.toMatch(TECHNICAL_JARGON_PATTERN);
+    expect(fallbackEs).not.toMatch(TECHNICAL_JARGON_PATTERN);
+  });
+
+  it("CA-2: interpolates composer.errors.retryCountdown and localizes retry controls in en and es", () => {
+    const controlKeys: TranslationKey[] = [
+      "composer.errors.retryAction",
+      "composer.errors.retryCountdown",
+      "composer.errors.retryReady",
+    ];
+
+    expect(translate("en", "composer.errors.retryAction")).toBe("Try again");
+    expect(translate("es", "composer.errors.retryAction")).toBe("Intentar de nuevo");
+
+    expect(translate("en", "composer.errors.retryCountdown", { seconds: 12 })).toBe(
+      "Try again in 12s",
+    );
+    expect(translate("es", "composer.errors.retryCountdown", { seconds: 12 })).toBe(
+      "Intenta de nuevo en 12s",
+    );
+    expect(translate("en", "composer.errors.retryCountdown", { seconds: 0 })).toBe(
+      "Try again in 0s",
+    );
+    expect(translate("es", "composer.errors.retryCountdown", { seconds: 0 })).toBe(
+      "Intenta de nuevo en 0s",
+    );
+
+    expect(translate("en", "composer.errors.retryReady")).toBe("You can try again now.");
+    expect(translate("es", "composer.errors.retryReady")).toBe("Ya puedes intentarlo de nuevo.");
+
+    for (const key of controlKeys) {
+      const enValue = translate("en", key);
+      const esValue = translate("es", key);
+
+      expect(enValue).not.toBe(key);
+      expect(esValue).not.toBe(key);
       expect(enValue).not.toBe(esValue);
       expect(enValue).not.toMatch(TECHNICAL_JARGON_PATTERN);
       expect(esValue).not.toMatch(TECHNICAL_JARGON_PATTERN);

@@ -1,9 +1,14 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { FeltlistApiError, type FeltlistApiClient, type GeneratePlaylistResponse } from "@/lib/api";
+import {
+  FeltlistApiError,
+  type ApiErrorCode,
+  type FeltlistApiClient,
+  type GeneratePlaylistResponse,
+} from "@/lib/api";
 import { resetGlassCapabilitiesCache } from "@/lib/glass/capabilities";
 import {
   DEFAULT_LOCALE,
@@ -14,6 +19,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 
+import { RETRY_COUNTDOWN_TICK_MS } from "./api-error-feedback";
 import { LOADING_PROGRESS_STEPS, LOADING_STEP_INTERVAL_MS } from "./loading-progress";
 import { PlaylistProvider, usePlaylist, type PlaylistContextValue } from "./playlist-provider";
 import { PromptComposer, type PromptComposerProps } from "./prompt-composer";
@@ -354,7 +360,7 @@ describe("PromptComposer", () => {
     await waitFor(() => {
       expect(getPlaylistState()?.status).toBe("error");
       expect(screen.getByRole("alert").textContent).toContain(
-        dictionaries.en.composer.submitFallbackError,
+        dictionaries.en.composer.errors.llmUnavailable,
       );
     });
 
@@ -730,7 +736,7 @@ describe("PromptComposer", () => {
     await waitFor(() => {
       expect(getPlaylistState()?.status).toBe("error");
       expect(screen.getByRole("alert").textContent).toContain(
-        dictionaries.en.composer.submitFallbackError,
+        dictionaries.en.composer.errors.llmUnavailable,
       );
     });
 
@@ -1076,7 +1082,7 @@ describe("PromptComposer — 010-wrapped-loading-motion", () => {
     expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
     expect(queryCancelButton("en")).toBeNull();
     expect(screen.getByRole("alert").textContent).toContain(
-      dictionaries.en.composer.submitFallbackError,
+      dictionaries.en.composer.errors.llmUnavailable,
     );
     expect(textarea.value).toBe(userPrompt);
 
@@ -1118,5 +1124,433 @@ describe("PromptComposer — 010-wrapped-loading-motion", () => {
     expect(aura.getAttribute("data-wrapped-loading")).toBe("idle");
     expect(document.activeElement).toBe(textarea);
     expect(screen.getByRole("status").textContent).toBe(dictionaries.en.composer.cancelledStatus);
+  });
+});
+
+function isButtonDisabled(button: HTMLButtonElement): boolean {
+  return button.disabled || button.getAttribute("aria-disabled") === "true";
+}
+
+describe("PromptComposer — 011-api-error-feedback", () => {
+  it.each<{
+    code: Exclude<ApiErrorCode, "ABORTED">;
+    status: number | null;
+    expectedEn: string;
+    expectedEs: string;
+    canRetry: boolean;
+  }>([
+    {
+      code: "VALIDATION_ERROR",
+      status: 400,
+      expectedEn: dictionaries.en.composer.errors.validationError,
+      expectedEs: dictionaries.es.composer.errors.validationError,
+      canRetry: false,
+    },
+    {
+      code: "INSUFFICIENT_TRACKS",
+      status: 422,
+      expectedEn: dictionaries.en.composer.errors.insufficientTracks,
+      expectedEs: dictionaries.es.composer.errors.insufficientTracks,
+      canRetry: false,
+    },
+    {
+      code: "LLM_QUOTA_EXCEEDED",
+      status: 429,
+      expectedEn: dictionaries.en.composer.errors.llmQuotaExceeded,
+      expectedEs: dictionaries.es.composer.errors.llmQuotaExceeded,
+      canRetry: false,
+    },
+    {
+      code: "CATALOG_UNAVAILABLE",
+      status: 503,
+      expectedEn: dictionaries.en.composer.errors.catalogUnavailable,
+      expectedEs: dictionaries.es.composer.errors.catalogUnavailable,
+      canRetry: true,
+    },
+    {
+      code: "REQUEST_TIMEOUT",
+      status: 504,
+      expectedEn: dictionaries.en.composer.errors.requestTimeout,
+      expectedEs: dictionaries.es.composer.errors.requestTimeout,
+      canRetry: true,
+    },
+    {
+      code: "NETWORK_ERROR",
+      status: null,
+      expectedEn: dictionaries.en.composer.errors.networkError,
+      expectedEs: dictionaries.es.composer.errors.networkError,
+      canRetry: true,
+    },
+  ])(
+    "CA-1 / CA-3: renders distinct localized banner for $code, translates live on EN <-> ES, preserves prompt, and clears on edit",
+    async ({ code, status, expectedEn, expectedEs, canRetry }) => {
+      const apiError = new FeltlistApiError({
+        code,
+        message: `Technical failure: ${code}`,
+        status,
+      });
+      const { user, generatePlaylist, getPlaylistState } = renderComposer({
+        withLocaleControls: true,
+      });
+      generatePlaylist.mockRejectedValueOnce(apiError);
+
+      const promptText = "Upbeat indie synth for a twilight walk";
+      const textarea = getTextarea("en");
+      await user.click(textarea);
+      await user.paste(promptText);
+      await user.click(getSubmitButton("en"));
+
+      await waitFor(() => {
+        expect(getPlaylistState()?.status).toBe("error");
+        expect(screen.getByRole("alert")).toBeDefined();
+      });
+
+      const enAlert = screen.getByRole("alert");
+      expect(enAlert.getAttribute("data-error-code")).toBe(code);
+      expect(enAlert.textContent).toContain(expectedEn);
+      expect(enAlert.querySelector("[data-retry-countdown]")).toBeNull();
+      expect(textarea.value).toBe(promptText);
+      expect(isButtonDisabled(getSubmitButton("en"))).toBe(false);
+
+      const enRetry = within(enAlert).queryByRole("button", {
+        name: dictionaries.en.composer.errors.retryAction,
+      });
+      if (canRetry) {
+        expect(enRetry).not.toBeNull();
+        expect(isButtonDisabled(enRetry as HTMLButtonElement)).toBe(false);
+      } else {
+        expect(enRetry).toBeNull();
+      }
+
+      // Live locale switch translates the alert and preserves the prompt.
+      await user.click(screen.getByRole("button", { name: "Switch locale to ES" }));
+      const esAlert = screen.getByRole("alert");
+      expect(esAlert.getAttribute("data-error-code")).toBe(code);
+      expect(esAlert.textContent).toContain(expectedEs);
+      expect(getTextarea("es").value).toBe(promptText);
+
+      if (canRetry) {
+        expect(
+          within(esAlert).getByRole("button", {
+            name: dictionaries.es.composer.errors.retryAction,
+          }),
+        ).toBeDefined();
+      } else {
+        expect(within(esAlert).queryByRole("button")).toBeNull();
+      }
+
+      // Editing clears the banner cleanly for errors without active cooldown.
+      await user.type(getTextarea("es"), " suave");
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(getPlaylistState()?.error).toBeNull();
+      expect(getTextarea("es").value).toBe(`${promptText} suave`);
+    },
+  );
+
+  it("CA-3: clicking inline Try again on a retryable error clears the banner and retries the preserved prompt", async () => {
+    const playlist = createPlaylistFixture({ title: "Recovered Mix", trackCount: 6 });
+    const { user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist
+      .mockRejectedValueOnce(
+        new FeltlistApiError({
+          code: "CATALOG_UNAVAILABLE",
+          message: "Catalog temporarily down",
+          status: 503,
+        }),
+      )
+      .mockResolvedValueOnce(playlist);
+
+    const promptText = "Warm acoustic folk for a Sunday morning";
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste(promptText);
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe(
+        "CATALOG_UNAVAILABLE",
+      );
+    });
+
+    const retryButton = within(screen.getByRole("alert")).getByRole("button", {
+      name: dictionaries.en.composer.errors.retryAction,
+    });
+    await user.click(retryButton);
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.status).toBe("success");
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    expect(generatePlaylist).toHaveBeenCalledTimes(2);
+    expect(generatePlaylist.mock.calls[1]?.[0]).toEqual({ prompt: promptText });
+    expect(screen.getByRole("status").textContent).toContain(
+      translate("en", "composer.readySummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+  });
+
+  it("CA-2 / CA-3: enforces 429 RATE_LIMITED Retry-After countdown, blocks Generate/Try again/Enter while allowing prompt edits and live locale switches, then re-enables at 0", async () => {
+    vi.useFakeTimers();
+    const playlist = createPlaylistFixture({ title: "After Cooldown", trackCount: 10 });
+    const { generatePlaylist, getPlaylistState } = renderComposer({
+      withLocaleControls: true,
+    });
+    generatePlaylist
+      .mockRejectedValueOnce(
+        new FeltlistApiError({
+          code: "RATE_LIMITED",
+          message: "Rate limit exceeded",
+          status: 429,
+          retryAfterSeconds: 3,
+        }),
+      )
+      .mockResolvedValueOnce(playlist);
+
+    const textarea = getTextarea("en");
+    const initialPrompt = "Electronic pulse for a night bike ride";
+    fireEvent.change(textarea, { target: { value: initialPrompt } });
+    fireEvent.click(getSubmitButton("en"));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+    expect(getPlaylistState()?.status).toBe("error");
+
+    const alert = screen.getByRole("alert");
+    expect(alert.getAttribute("data-error-code")).toBe("RATE_LIMITED");
+    expect(alert.textContent).toContain(dictionaries.en.composer.errors.rateLimited);
+
+    const countdown3 = alert.querySelector("[data-retry-countdown]");
+    expect(countdown3?.getAttribute("data-retry-countdown")).toBe("3");
+    expect(countdown3?.getAttribute("aria-live")).toBe("off");
+    expect(countdown3?.textContent).toContain(
+      translate("en", "composer.errors.retryCountdown", { seconds: 3 }),
+    );
+
+    // Submit button, Try again button, and keyboard submit shortcuts are locked.
+    const lockedSubmit = getSubmitButton("en");
+    const lockedRetry = within(alert).getByRole("button", {
+      name: dictionaries.en.composer.errors.retryAction,
+    }) as HTMLButtonElement;
+    expect(isButtonDisabled(lockedSubmit)).toBe(true);
+    expect(isButtonDisabled(lockedRetry)).toBe(true);
+
+    fireEvent.click(lockedSubmit);
+    fireEvent.click(lockedRetry);
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    fireEvent.keyDown(textarea, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(textarea, { key: "Enter", metaKey: true });
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+
+    // Prompt remains editable during cooldown without cancelling or clearing the countdown.
+    expect(textarea.readOnly).toBe(false);
+    expect(textarea.disabled).toBe(false);
+    const editedPrompt = `${initialPrompt}, no explicit lyrics`;
+    fireEvent.change(textarea, { target: { value: editedPrompt } });
+    expect(textarea.value).toBe(editedPrompt);
+    expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("RATE_LIMITED");
+    expect(
+      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
+        "data-retry-countdown",
+      ),
+    ).toBe("3");
+
+    // Advance 1 second: 3 -> 2.
+    act(() => {
+      vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS);
+    });
+    expect(
+      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
+        "data-retry-countdown",
+      ),
+    ).toBe("2");
+
+    // Switch EN -> ES mid-countdown without resetting the counter or losing edits.
+    fireEvent.click(screen.getByRole("button", { name: "Switch locale to ES" }));
+    const esAlert = screen.getByRole("alert");
+    expect(esAlert.textContent).toContain(dictionaries.es.composer.errors.rateLimited);
+    const esCountdown2 = esAlert.querySelector("[data-retry-countdown]");
+    expect(esCountdown2?.getAttribute("data-retry-countdown")).toBe("2");
+    expect(esCountdown2?.textContent).toContain(
+      translate("es", "composer.errors.retryCountdown", { seconds: 2 }),
+    );
+    expect(getTextarea("es").value).toBe(editedPrompt);
+    expect(isButtonDisabled(getSubmitButton("es"))).toBe(true);
+
+    // Selecting an example chip during active cooldown updates prompt without clearing cooldown.
+    const secondChip = getExampleAt(1);
+    fireEvent.click(getChipButton("es", secondChip));
+    const chipPrompt = translate("es", secondChip.promptKey);
+    expect(getTextarea("es").value).toBe(chipPrompt);
+    expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("RATE_LIMITED");
+    expect(
+      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
+        "data-retry-countdown",
+      ),
+    ).toBe("2");
+
+    // Advance 2 -> 1 -> 0.
+    act(() => {
+      vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS);
+    });
+    expect(
+      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
+        "data-retry-countdown",
+      ),
+    ).toBe("1");
+
+    act(() => {
+      vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS);
+    });
+
+    const readyAlert = screen.getByRole("alert");
+    expect(readyAlert.querySelector("[data-retry-countdown]")).toBeNull();
+    expect(readyAlert.textContent).toContain(dictionaries.es.composer.errors.retryReady);
+
+    const unlockedSubmit = getSubmitButton("es");
+    const unlockedRetry = within(readyAlert).getByRole("button", {
+      name: dictionaries.es.composer.errors.retryAction,
+    }) as HTMLButtonElement;
+    expect(isButtonDisabled(unlockedSubmit)).toBe(false);
+    expect(isButtonDisabled(unlockedRetry)).toBe(false);
+
+    // Retry immediately after reaching 0 succeeds and clears the banner.
+    fireEvent.click(unlockedRetry);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(generatePlaylist).toHaveBeenCalledTimes(2);
+    expect(generatePlaylist.mock.calls[1]?.[0]).toEqual({ prompt: chipPrompt });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(
+      translate("es", "composer.readySummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+  });
+
+  it("CA-3: clears a completed 429 RATE_LIMITED banner when editing after countdown reaches 0", async () => {
+    vi.useFakeTimers();
+    const { generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist.mockRejectedValueOnce(
+      new FeltlistApiError({
+        code: "RATE_LIMITED",
+        message: "Too many requests",
+        status: 429,
+        retryAfterSeconds: 1,
+      }),
+    );
+
+    const textarea = getTextarea("en");
+    fireEvent.change(textarea, { target: { value: "Soft jazz for rainy evening" } });
+    fireEvent.click(getSubmitButton("en"));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
+        "data-retry-countdown",
+      ),
+    ).toBe("1");
+
+    act(() => {
+      vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS);
+    });
+
+    expect(screen.getByRole("alert").querySelector("[data-retry-countdown]")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain(
+      dictionaries.en.composer.errors.retryReady,
+    );
+
+    fireEvent.change(textarea, { target: { value: "Soft jazz for rainy evening, instrumental" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(getPlaylistState()?.error).toBeNull();
+  });
+
+  it.each<number | null>([null, 0])(
+    "CA-2: does not start a countdown or lock submit when 429 RATE_LIMITED arrives with retryAfterSeconds=%s",
+    async (retryAfterSeconds) => {
+      const playlist = createPlaylistFixture({ title: "Immediate Retry", trackCount: 5 });
+      const { user, generatePlaylist } = renderComposer();
+      generatePlaylist
+        .mockRejectedValueOnce(
+          new FeltlistApiError({
+            code: "RATE_LIMITED",
+            message: "Too many requests",
+            status: 429,
+            retryAfterSeconds,
+          }),
+        )
+        .mockResolvedValueOnce(playlist);
+
+      const textarea = getTextarea("en");
+      await user.click(textarea);
+      await user.paste("Funky basslines for cooking");
+      await user.click(getSubmitButton("en"));
+
+      await waitFor(() => {
+        expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("RATE_LIMITED");
+      });
+
+      const alert = screen.getByRole("alert");
+      expect(alert.querySelector("[data-retry-countdown]")).toBeNull();
+      expect(isButtonDisabled(getSubmitButton("en"))).toBe(false);
+
+      const retryButton = within(alert).getByRole("button", {
+        name: dictionaries.en.composer.errors.retryAction,
+      }) as HTMLButtonElement;
+      expect(isButtonDisabled(retryButton)).toBe(false);
+
+      await user.click(retryButton);
+      await waitFor(() => {
+        expect(screen.queryByRole("alert")).toBeNull();
+      });
+      expect(generatePlaylist).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("CA-4: keeps error banner, countdown, and retry functional under prefers-reduced-motion: reduce", async () => {
+    vi.useFakeTimers();
+    installReducedMotionMock(true);
+    const { generatePlaylist } = renderComposer();
+    generatePlaylist.mockRejectedValueOnce(
+      new FeltlistApiError({
+        code: "RATE_LIMITED",
+        message: "Rate limited",
+        status: 429,
+        retryAfterSeconds: 2,
+      }),
+    );
+
+    const textarea = getTextarea("en");
+    fireEvent.change(textarea, { target: { value: "Calm piano for reading at dusk" } });
+    fireEvent.click(getSubmitButton("en"));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const alert = screen.getByRole("alert");
+    expect(alert.getAttribute("data-error-code")).toBe("RATE_LIMITED");
+    expect(
+      alert.querySelector("[data-retry-countdown]")?.getAttribute("data-retry-countdown"),
+    ).toBe("2");
+    expect(isButtonDisabled(getSubmitButton("en"))).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS * 2);
+    });
+
+    expect(screen.getByRole("alert").querySelector("[data-retry-countdown]")).toBeNull();
+    expect(isButtonDisabled(getSubmitButton("en"))).toBe(false);
   });
 });
