@@ -23,7 +23,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: extiende `GlassModal` para aceptar `header` como función `({ Title, Description }) => ReactNode` sin alterar el comportamiento previo para `ReactNode` estático, conecta `<PlaylistHeader />` como cabecera por defecto en `PlaylistModal` (eliminando el `<p>` temporal de conteo en el cuerpo del tracklist y conservando el override `renderHeader`), y amplía `playlist-modal.test.tsx` validando la integración completa sin duplicación en el DOM ni regresiones de foco/slots.
 
-- [ ] **T4 — Add offline E2E suite for playlist header summary and keep existing E2E cover fixtures offline**
+- [x] **T4 — Add offline E2E suite for playlist header summary and keep existing E2E cover fixtures offline**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `e2e/playlist-header-summary.spec.ts`, `e2e/glass-modal.spec.ts`, `e2e/prompt-composer.spec.ts`, `e2e/session-playlist-reopen.spec.ts`
   - `complejidad:` media

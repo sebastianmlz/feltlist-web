@@ -49,10 +49,17 @@ const CORS_HEADERS = {
   "Access-Control-Expose-Headers": "X-Request-Id, Retry-After",
 } as const;
 
+function createOfflineCoverDataUri(label: string, fill: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250"><rect width="250" height="250" fill="${fill}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="24">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const OFFLINE_STUDY_COVER = createOfflineCoverDataUri("Study", "#1e40af");
+
 const COMPLETE_PLAYLIST_RESPONSE = {
   title: "Late Night Lofi Study",
   moodSummary: "Warm instrumental beats for deep focus.",
-  coverCollageUrls: ["https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg"],
+  coverCollageUrls: [OFFLINE_STUDY_COVER],
   totalDurationSec: 210,
   trackCount: 1,
   fulfillment: {
@@ -94,7 +101,7 @@ const COMPLETE_PLAYLIST_RESPONSE = {
       durationSec: 210,
       explicit: false,
       popularityRank: 410000,
-      coverUrl: "https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg",
+      coverUrl: OFFLINE_STUDY_COVER,
       previewUrl: "https://cdns-preview.dzcdn.net/stream/101.mp3",
       previewSource: "deezer",
       externalUrl: "https://www.deezer.com/track/101",
