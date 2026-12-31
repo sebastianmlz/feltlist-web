@@ -83,7 +83,7 @@ function isPlaylistAttribution(value: unknown): value is PlaylistAttribution {
   );
 }
 
-function isPlaylistResponse(body: unknown): body is GeneratePlaylistResponse {
+export function isPlaylistResponse(body: unknown): body is GeneratePlaylistResponse {
   return (
     isRecord(body) &&
     typeof body.title === "string" &&

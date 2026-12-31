@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add session playlist storage helper and export OpenAPI response guard**
+- [x] **T1 — Add session playlist storage helper and export OpenAPI response guard**
   - `cubre:` CA-1, CA-4
   - `archivos:` `src/lib/api/client.ts`, `src/components/playlist/playlist-session-storage.ts`, `src/components/playlist/playlist-session-storage.test.ts`
   - `complejidad:` baja
