@@ -64,7 +64,7 @@ function GlassModalContent({
         className="fixed inset-0 z-50 bg-black/35 backdrop-blur-sm dark:bg-black/60"
         render={
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={transition}
@@ -83,7 +83,7 @@ function GlassModalContent({
           className="pointer-events-auto w-full min-w-0 max-w-4xl outline-none"
           render={
             <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.99 }}
               transition={transition}

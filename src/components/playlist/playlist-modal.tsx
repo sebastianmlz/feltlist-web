@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { GlassModal } from "@/components/ui/glass";
 import type { GeneratePlaylistResponse } from "@/lib/api";
@@ -17,51 +17,6 @@ export interface PlaylistModalProps {
   className?: string;
 }
 
-const REOPEN_TRIGGER = '[data-playlist-reopen-trigger="true"]';
-
-function useFinalFocus(open: boolean, hasPlaylist: boolean) {
-  const trigger = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    if (!hasPlaylist) return;
-    if (open) {
-      const active = document.activeElement;
-      if (!trigger.current && active instanceof HTMLElement && active !== document.body) {
-        trigger.current = active;
-      }
-      return;
-    }
-
-    // The composer removes the reopen button in the same commit that opens the dialog.
-    const reopen = document.querySelector<HTMLElement>(REOPEN_TRIGGER);
-    function captureReopen() {
-      trigger.current = reopen;
-    }
-
-    reopen?.addEventListener("click", captureReopen);
-    return () => reopen?.removeEventListener("click", captureReopen);
-  }, [open, hasPlaylist]);
-
-  return () => {
-    const original = trigger.current;
-    trigger.current = null;
-    const target = original?.isConnected
-      ? original
-      : original?.matches(REOPEN_TRIGGER)
-        ? document.querySelector<HTMLElement>(REOPEN_TRIGGER)
-        : null;
-    if (!target) return true;
-
-    // Base UI suppresses focus after outside presses when preventScroll is unsupported.
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body && target.isConnected) {
-        target.focus({ preventScroll: true });
-      }
-    });
-    return target;
-  };
-}
-
 export function PlaylistModal({
   renderHeader,
   renderTracklist,
@@ -70,10 +25,9 @@ export function PlaylistModal({
   forceFallback,
   className,
 }: PlaylistModalProps = {}): React.JSX.Element | null {
-  const { playlist, isModalOpen, closeModal } = usePlaylist();
+  const { playlist, isModalOpen, closeModal, getModalFocusTarget } = usePlaylist();
   const { messages, t } = useI18n();
   const { modal } = messages;
-  const finalFocus = useFinalFocus(isModalOpen, playlist !== null);
 
   if (!playlist) return null;
 
@@ -93,7 +47,15 @@ export function PlaylistModal({
       footerRegionLabel={modal.playerRegionLabel}
       header={renderHeader?.(playlist)}
       footer={renderFooter?.(playlist)}
-      finalFocus={finalFocus}
+      finalFocus={() => {
+        // Base UI can suppress focus on outside press. Wait for React to commit the remounted button.
+        queueMicrotask(() => {
+          if (document.activeElement === document.body) {
+            getModalFocusTarget()?.focus({ preventScroll: true });
+          }
+        });
+        return getModalFocusTarget() ?? true;
+      }}
       forceFallback={forceFallback}
       className={className}
     >
@@ -102,7 +64,9 @@ export function PlaylistModal({
       ) : (
         <>
           <p className="mb-2 font-mono text-xs font-medium text-foreground/80 tabular-nums">
-            {t("modal.tracksCount", { count: playlist.trackCount })}
+            {playlist.tracks.length === 1
+              ? modal.tracksCountSingular
+              : t("modal.tracksCount", { count: playlist.tracks.length })}
           </p>
           {playlist.tracks.length === 0 ? (
             <p className="py-6 text-sm">{modal.emptyTracklist}</p>
@@ -115,7 +79,7 @@ export function PlaylistModal({
                 >
                   <span
                     aria-hidden="true"
-                    className="font-mono text-xs text-foreground/75 tabular-nums"
+                    className="shrink-0 font-mono text-xs text-foreground/75 tabular-nums"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>

@@ -108,6 +108,7 @@ const EXPECTED_KEYS: TranslationKey[] = [
   "modal.headerRegionLabel",
   "modal.tracklistRegionLabel",
   "modal.playerRegionLabel",
+  "modal.tracksCountSingular",
   "modal.tracksCount",
   "modal.emptyTracklist",
 ];
@@ -118,6 +119,7 @@ const MODAL_KEYS: TranslationKey[] = [
   "modal.headerRegionLabel",
   "modal.tracklistRegionLabel",
   "modal.playerRegionLabel",
+  "modal.tracksCountSingular",
   "modal.tracksCount",
   "modal.emptyTracklist",
 ];
@@ -752,9 +754,7 @@ describe("dictionaries and translate", () => {
     expect(translate("es", "modal.tracklistRegionLabel")).toBe("Canciones de la playlist");
     expect(translate("en", "modal.playerRegionLabel")).toBe("Preview player");
     expect(translate("es", "modal.playerRegionLabel")).toBe("Reproductor de avances");
-    expect(translate("en", "modal.emptyTracklist")).toBe(
-      "No tracks available in this playlist.",
-    );
+    expect(translate("en", "modal.emptyTracklist")).toBe("No tracks available in this playlist.");
     expect(translate("es", "modal.emptyTracklist")).toBe(
       "No hay canciones disponibles en esta playlist.",
     );
@@ -766,6 +766,8 @@ describe("dictionaries and translate", () => {
     const enZero = translate("en", "modal.tracksCount", { count: 0 });
     const esZero = translate("es", "modal.tracksCount", { count: 0 });
 
+    expect(translate("en", "modal.tracksCountSingular")).toBe("1 track");
+    expect(translate("es", "modal.tracksCountSingular")).toBe("1 canción");
     expect(enCount).toBe("12 tracks");
     expect(esCount).toBe("12 canciones");
     expect(enZero).toBe("0 tracks");

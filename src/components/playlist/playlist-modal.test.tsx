@@ -512,6 +512,8 @@ describe("PlaylistModal", () => {
       cancel: vi.fn(),
       clearError: vi.fn(),
       openModal: vi.fn(),
+      registerReopenTrigger: vi.fn(),
+      getModalFocusTarget: vi.fn(),
       closeModal: vi.fn(),
     };
 
@@ -635,7 +637,6 @@ describe("PlaylistModal", () => {
     const { user, generatePlaylist } = renderPlaylistModal({ withComposer: true });
 
     const initialReopenButton = getReopenButton();
-    expect(initialReopenButton.getAttribute("data-playlist-reopen-trigger")).toBe("true");
 
     // 1. Open from reopen button -> close with close button.
     await user.click(initialReopenButton);
@@ -720,6 +721,25 @@ describe("PlaylistModal", () => {
       expect(document.activeElement).toBe(submitButton);
     });
     expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it.each([
+    [0, "0 tracks", "0 canciones"],
+    [1, "1 track", "1 canción"],
+    [2, "2 tracks", "2 canciones"],
+  ] as const)("CA-4: localizes the count for %i tracks", async (count, en, es) => {
+    const playlist = createPlaylistFixture({
+      tracks: createPlaylistFixture().tracks.slice(0, count),
+    });
+    writeStoredSessionPlaylist({ prompt: "morning indie run", playlist });
+    const { user, getPlaylistState } = renderPlaylistModal({
+      modalProps: { renderFooter: () => <LocaleSwitcher /> },
+    });
+    act(() => getPlaylistState().openModal());
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText(en)).toBeTruthy();
+    await user.click(dialog.getByRole("button", { name: "Switch to ES" }));
+    expect(dialog.getByText(es)).toBeTruthy();
   });
 
   it("CA-4: updates closeLabel and localized modal labels live when toggling en <-> es while open", async () => {

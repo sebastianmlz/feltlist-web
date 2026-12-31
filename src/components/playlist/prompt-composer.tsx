@@ -43,6 +43,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
     hasSavedPlaylist,
     isModalOpen,
     openModal,
+    registerReopenTrigger,
     error,
     generate,
     cancel,
@@ -258,8 +259,8 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
         <button
           type="button"
           disabled={loading}
-          data-playlist-reopen-trigger="true"
-          onClick={openModal}
+          ref={registerReopenTrigger}
+          onClick={(event) => openModal(event.currentTarget)}
           className="mt-3 flex min-h-11 max-w-full cursor-pointer touch-manipulation items-center gap-2.5 rounded-2xl border border-(--glass-border)! bg-card px-3 py-2 text-left text-card-foreground enabled:hover:border-felt-blue! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:text-muted-foreground motion-safe:transition-colors motion-safe:duration-150"
         >
           <ListMusic aria-hidden="true" className="size-4 shrink-0 text-felt-blue" />

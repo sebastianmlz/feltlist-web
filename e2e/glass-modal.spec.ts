@@ -267,9 +267,10 @@ test.describe("013-glass-modal-shell", () => {
     await expect(dialog).toBeVisible();
     expect(postCount).toBe(1);
 
-    await page.mouse.click(8, 8);
+    const box = await getRequiredBox(dialog, "reopened dialog");
+    await page.mouse.click(box.x / 2, box.y + box.height / 2);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(composer.reopenButton).toBeVisible();
+    await expect(composer.reopenButton).toBeFocused();
     expect(postCount).toBe(1);
 
     expectNoDiagnostics(diagnostics);
@@ -286,6 +287,7 @@ test.describe("013-glass-modal-shell", () => {
     });
 
     await page.setViewportSize(DESKTOP_VIEWPORT);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
 
     const composer = getComposerLocators(page, "en");
@@ -316,17 +318,25 @@ test.describe("013-glass-modal-shell", () => {
       );
     }
 
-    // Closing after 200 OK returns focus to the composer trigger (not document.body).
+    // Check the accessible state at close and again after Motion removes the exiting popup.
+    async function expectRestored(trigger: Locator) {
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
+      await expect(page.locator("body")).not.toHaveCSS("overflow-y", "hidden");
+      await expect(trigger).toBeFocused();
+    }
+
+    async function expectClosed(trigger: Locator) {
+      await expectRestored(trigger);
+      await expect
+        .poll(() => composer.region.evaluate((region) => region.contains(document.activeElement)))
+        .toBe(true);
+      await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
+      await expectRestored(trigger);
+    }
+
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const active = document.activeElement;
-          return active !== null && active !== document.body;
-        }),
-      )
-      .toBe(true);
+    await expectClosed(composer.submitButton);
 
     // Reopening from the reopen button and closing restores focus to the re-mounted reopen button.
     await expect(composer.reopenButton).toBeVisible();
@@ -337,9 +347,7 @@ test.describe("013-glass-modal-shell", () => {
     await expect.poll(() => isFocusInsideDialog(page)).toBe(true);
 
     await dialog.getByRole("button", { name: EN_COPY.modalCloseLabel }).click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(composer.reopenButton).toBeVisible();
-    await expect(composer.reopenButton).toBeFocused();
+    await expectClosed(composer.reopenButton);
 
     expectNoDiagnostics(diagnostics);
   });
