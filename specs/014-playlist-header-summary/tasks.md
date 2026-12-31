@@ -11,7 +11,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: añade el sub-namespace `modal.header.*` en inglés y español sin jerga técnica (collage, métricas, chips de `constraintsApplied` y banner de cumplimiento parcial para las 4 razones del contrato + fallback), actualiza `EXPECTED_KEYS` y pruebas en `locale.test.ts`, e implementa con pruebas unitarias `playlist-header-utils.ts` (`formatPlaylistDuration`, `formatTargetDuration`, `normalizeCollageUrls`, `buildConstraintChips`, `getPartialFulfillmentNotice`).
 
-- [ ] **T2 — Build `CoverCollage` and `PlaylistHeader` components with fallbacks and partial banner**
+- [x] **T2 — Build `CoverCollage` and `PlaylistHeader` components with fallbacks and partial banner**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/playlist/cover-collage.tsx`, `src/components/playlist/playlist-header.tsx`, `src/components/playlist/playlist-header.test.tsx`
   - `complejidad:` media
