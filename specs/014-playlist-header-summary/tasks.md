@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add bilingual playlist header copy and pure formatting/summary helpers**
+- [x] **T1 — Add bilingual playlist header copy and pure formatting/summary helpers**
   - `cubre:` CA-1, CA-2, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/playlist/playlist-header-utils.ts`, `src/components/playlist/playlist-header-utils.test.ts`
   - `complejidad:` baja

@@ -88,6 +88,40 @@ const en = {
     },
   },
   modal: {
+    header: {
+      collageAriaLabel: "Album cover collage for {title}",
+      metricsLabel: "Playlist metrics",
+      totalDurationLabel: "Total duration",
+      constraintsListLabel: "Applied constraints",
+      targetDurationChip: "Target: {duration}",
+      targetTracksChipSingular: "Target: 1 track",
+      targetTracksChip: "Target: {count} tracks",
+      cleanOnlyChip: "Clean only",
+      balanceHitsChip: "Popular hits",
+      balanceBalancedChip: "Balanced mix",
+      balanceDiscoveryChip: "Hidden gems",
+      partialBannerTitle: "Partial match",
+      partialInsufficientTracksSingular:
+        "We found 1 fewer track than requested while keeping only verified matches.",
+      partialInsufficientTracks:
+        "We found {count} fewer tracks than requested while keeping only verified matches.",
+      partialInsufficientTracksGeneric:
+        "We found fewer tracks than requested while keeping only verified matches.",
+      partialInsufficientDuration:
+        "This playlist is about {duration} shorter than requested based on available verified tracks.",
+      partialInsufficientDurationGeneric:
+        "This playlist is shorter than requested based on available verified tracks.",
+      partialDurationExceeds:
+        "This playlist is about {duration} longer than requested to fit complete tracks.",
+      partialDurationExceedsGeneric:
+        "This playlist is longer than requested to fit complete tracks.",
+      partialDurationOutsideTolerance:
+        "Total length differs from your target by about {duration} to keep complete verified tracks.",
+      partialDurationOutsideToleranceGeneric:
+        "Total length could not match your exact target while keeping verified tracks.",
+      partialGeneric:
+        "Some of your constraints could only be partially met with available verified tracks.",
+    },
     closeLabel: "Close playlist",
     dialogFallbackTitle: "Generated playlist",
     headerRegionLabel: "Playlist summary",
@@ -238,6 +272,40 @@ const es: Dictionary = {
     },
   },
   modal: {
+    header: {
+      collageAriaLabel: "Collage de portadas de {title}",
+      metricsLabel: "Métricas de la playlist",
+      totalDurationLabel: "Duración total",
+      constraintsListLabel: "Restricciones aplicadas",
+      targetDurationChip: "Meta: {duration}",
+      targetTracksChipSingular: "Meta: 1 canción",
+      targetTracksChip: "Meta: {count} canciones",
+      cleanOnlyChip: "Solo limpias",
+      balanceHitsChip: "Éxitos",
+      balanceBalancedChip: "Mix equilibrado",
+      balanceDiscoveryChip: "Descubrimientos",
+      partialBannerTitle: "Coincidencia parcial",
+      partialInsufficientTracksSingular:
+        "Encontramos 1 canción menos de lo pedido para mantener solo resultados verificados.",
+      partialInsufficientTracks:
+        "Encontramos {count} canciones menos de lo pedido para mantener solo resultados verificados.",
+      partialInsufficientTracksGeneric:
+        "Encontramos menos canciones de lo pedido para mantener solo resultados verificados.",
+      partialInsufficientDuration:
+        "Esta playlist dura aproximadamente {duration} menos de lo pedido según las canciones verificadas disponibles.",
+      partialInsufficientDurationGeneric:
+        "Esta playlist es más corta de lo pedido según las canciones verificadas disponibles.",
+      partialDurationExceeds:
+        "Esta playlist dura aproximadamente {duration} más de lo pedido para incluir canciones completas.",
+      partialDurationExceedsGeneric:
+        "Esta playlist supera la duración pedida para incluir canciones completas.",
+      partialDurationOutsideTolerance:
+        "La duración total varía aproximadamente {duration} respecto a tu meta para mantener canciones completas verificadas.",
+      partialDurationOutsideToleranceGeneric:
+        "La duración total no pudo ajustarse con exactitud a tu meta manteniendo canciones verificadas.",
+      partialGeneric:
+        "Algunas de tus restricciones solo pudieron cumplirse parcialmente con las canciones verificadas disponibles.",
+    },
     closeLabel: "Cerrar playlist",
     dialogFallbackTitle: "Playlist generada",
     headerRegionLabel: "Resumen de la playlist",
