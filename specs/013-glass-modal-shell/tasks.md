@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add bilingual modal copy and i18n dictionary tests**
+- [x] **T1 — Add bilingual modal copy and i18n dictionary tests**
   - `cubre:` CA-1, CA-4
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`
   - `complejidad:` baja
