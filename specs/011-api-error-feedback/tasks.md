@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add localized error copy, error feedback mapping, and retry-after countdown hook**
+- [x] **T1 — Add localized error copy, error feedback mapping, and retry-after countdown hook**
   - `cubre:` CA-1, CA-2
   - `archivos:` `src/lib/i18n/dictionaries.ts`, `src/lib/i18n/locale.test.ts`, `src/components/playlist/api-error-feedback.ts`, `src/components/playlist/api-error-feedback.test.ts`
   - `complejidad:` baja
