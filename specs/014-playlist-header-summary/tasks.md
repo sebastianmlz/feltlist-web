@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `CoverCollage` (`2×2` desde `coverCollageUrls` con degradación limpia para `0`–`3` portadas y manejo `onError` sin imágenes rotas ni `setState` en `useEffect`) y `PlaylistHeader` (collage, título con fallback, `moodSummary`, conteo de canciones + duración total con `tabular-nums`, chips de `constraintsApplied`, banner `role="status"` solo en `fulfillment.status === "partial"`, `TitleComponent`/`DescriptionComponent` configurables, Dark/Light y `en`/`es`), con pruebas completas en `playlist-header.test.tsx`.
 
-- [ ] **T3 — Wire `PlaylistHeader` into `PlaylistModal` via non-duplicating `GlassModal` header slots**
+- [x] **T3 — Wire `PlaylistHeader` into `PlaylistModal` via non-duplicating `GlassModal` header slots**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/ui/glass-modal.tsx`, `src/components/playlist/playlist-modal.tsx`, `src/components/playlist/playlist-modal.test.tsx`
   - `complejidad:` media

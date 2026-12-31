@@ -10,13 +10,18 @@ import { cn } from "@/lib/utils";
 
 import { GlassCard } from "./glass-card";
 
+export interface GlassModalHeaderSlots {
+  Title: typeof Dialog.Title;
+  Description: typeof Dialog.Description;
+}
+
 export interface GlassModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   description?: ReactNode;
   closeLabel: string;
-  header?: ReactNode;
+  header?: ReactNode | ((slots: GlassModalHeaderSlots) => ReactNode);
   footer?: ReactNode;
   children: ReactNode;
   headerRegionLabel?: string;
@@ -104,17 +109,23 @@ function GlassModalContent({
               className="flex shrink-0 items-start gap-3 border-b border-(--glass-border)! p-4 sm:p-6"
             >
               <div className="min-w-0 flex-1 wrap-anywhere">
-                <div className={header != null ? "sr-only" : undefined}>
-                  <Dialog.Title className="line-clamp-2 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-                    {title}
-                  </Dialog.Title>
-                  {description != null && (
-                    <Dialog.Description className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/80 sm:text-base">
-                      {description}
-                    </Dialog.Description>
-                  )}
-                </div>
-                {header}
+                {typeof header === "function" ? (
+                  header({ Title: Dialog.Title, Description: Dialog.Description })
+                ) : (
+                  <>
+                    <div className={header != null ? "sr-only" : undefined}>
+                      <Dialog.Title className="line-clamp-2 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
+                        {title}
+                      </Dialog.Title>
+                      {description != null && (
+                        <Dialog.Description className="mt-2 line-clamp-3 text-sm leading-relaxed text-foreground/80 sm:text-base">
+                          {description}
+                        </Dialog.Description>
+                      )}
+                    </div>
+                    {header}
+                  </>
+                )}
               </div>
               <Dialog.Close
                 aria-label={closeLabel}
