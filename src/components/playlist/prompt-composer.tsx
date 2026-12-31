@@ -65,7 +65,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
   const invalid = tooLong || showTooShort;
 
   const showCancelledStatus = status === "idle" && cancelledNotice;
-  const showReadySummary = status === "success" && playlist !== null;
+  const showReadySummary = status === "success" && playlist !== null && isModalOpen;
   const statusMessage = loading
     ? t(stepKey)
     : showCancelledStatus

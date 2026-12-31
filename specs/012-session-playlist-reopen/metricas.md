@@ -13,7 +13,7 @@
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
 | Spec | Sonnet 5.5 low | 0 | 0 | |
-| Rama | Sonnet 5.5 low | 0 | 0 | |
+| Rama | Sonnet 5.5 low | 4 | 2 | Gate 2: tomados H2 (ocultar `readySummary` si `!isModalOpen`) y H3 (test `429` cooldown + reapertura); omitidos H1 (diseño para #13) y H4 |
 
 ## Observaciones del evaluador
 

@@ -1663,6 +1663,7 @@ describe("PromptComposer — 012-session-playlist-reopen", () => {
       getPlaylistState()?.closeModal();
     });
 
+    expect(screen.getByRole("status").textContent).toBe("");
     const enButton = getReopenButton("en");
     expect(enButton.textContent).toContain(
       translate("en", "composer.reopenSummary", {
@@ -1694,6 +1695,12 @@ describe("PromptComposer — 012-session-playlist-reopen", () => {
     // Activate by click.
     await user.click(backToEnButton);
     expect(getPlaylistState()?.isModalOpen).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe(
+      translate("en", "composer.readySummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
     expect(queryReopenButton("en")).toBeNull();
     expect(generatePlaylist).toHaveBeenCalledTimes(1);
 
@@ -1853,6 +1860,44 @@ describe("PromptComposer — 012-session-playlist-reopen", () => {
         playlist: secondPlaylist,
       },
     );
+  });
+
+  it("CA-3: reopens the saved playlist without another request during a 429 Retry-After cooldown", async () => {
+    const playlist = createPlaylistFixture();
+    const { user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist.mockResolvedValueOnce(playlist).mockRejectedValueOnce(
+      new FeltlistApiError({
+        code: "RATE_LIMITED",
+        message: "Too many requests",
+        status: 429,
+        retryAfterSeconds: 30,
+      }),
+    );
+
+    const prompt = "Indie rock for a morning run";
+    const textarea = getTextarea();
+    await user.type(textarea, prompt);
+    await user.click(getSubmitButton());
+    expect(getPlaylistState()?.isModalOpen).toBe(true);
+    const stored = window.sessionStorage.getItem(PLAYLIST_SESSION_STORAGE_KEY);
+    expect(stored).not.toBeNull();
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+
+    await user.clear(textarea);
+    await user.type(textarea, "Jazz for a quiet evening");
+    await user.click(getSubmitButton());
+    expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("RATE_LIMITED");
+    expect(isButtonDisabled(getSubmitButton())).toBe(true);
+    expect(generatePlaylist).toHaveBeenCalledTimes(2);
+
+    const reopenButton = getReopenButton();
+    expect(isButtonDisabled(reopenButton)).toBe(false);
+    await user.click(reopenButton);
+    expect(getPlaylistState()).toMatchObject({ isModalOpen: true, playlist, lastPrompt: prompt });
+    expect(window.sessionStorage.getItem(PLAYLIST_SESSION_STORAGE_KEY)).toBe(stored);
+    expect(generatePlaylist).toHaveBeenCalledTimes(2);
   });
 
   it("CA-4: ignores corrupt sessionStorage on startup without errors or ghost reopen button, and allows generating and reopening afterward", async () => {
