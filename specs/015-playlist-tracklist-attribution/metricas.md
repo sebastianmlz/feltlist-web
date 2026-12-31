@@ -7,7 +7,7 @@
 | T1 | GPT-6.3 Astra (medium) | 0 | ninguno | Aprobada en 1er intento; 621 unit / 71 E2E en verde |
 | T2 | GPT-6.3 Astra (medium) | 0 | ninguno | Aprobada en 1er intento; 641 unit / 71 E2E en verde |
 | T3 | GPT-6.3 Astra (medium) | 0 | ninguno | Aprobada en 1er intento; 646 unit / 71 E2E en verde (ajuste de `rerender` en test CA-2) |
-| T4 | GPT-6.3 Astra | 0 | ninguno | |
+| T4 | Ninguno (T1-T3 ya en verde; Tester Gemini 4 Neon medium) | 0 | ninguno | Aprobada en 1er intento; 646 unit / 78 E2E (7/7 nuevos) en verde |
 
 ## Auditorías
 
@@ -23,3 +23,4 @@
 | T1 | `src/components/playlist/playlist-tracklist-utils.ts`: `normalizeTrackCoverUrl` valida `data:image/` con `startsWith` sensible a mayúsculas -> propuesta: usar comparación case-insensitive para alinear con el parsing de esquemas de URL. | pendiente |
 | T2 | `src/components/playlist/track-row.tsx`: `<img>` en `TrackCover` sin `width`/`height` explícitos -> propuesta: agregar `width={56}` y `height={56}`. | pendiente |
 | T2 | `src/components/playlist/track-row.tsx`: badge `E` sin `shrink-0` -> propuesta: agregar `shrink-0` al `<span>` explícito. | pendiente |
+| T4 | `e2e/playlist-tracklist-attribution.spec.ts`: línea 364 usa `row2.locator("p")` para verificar ausencia de `reason` -> propuesta: evitar depender del tag `<p>` si `TrackRow` incorpora otro párrafo en futuras features. | pendiente |

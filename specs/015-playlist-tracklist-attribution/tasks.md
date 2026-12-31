@@ -23,7 +23,7 @@
   - `complejidad:` baja
   - Qué cambia y por qué: reemplaza la lista temporal de `PlaylistModal` por `<PlaylistTracklist />` como cuerpo por defecto (conservando `renderTracklist` y manteniendo el slot `footer` libre para `#17`), añade las props opcionales `activeTrackId`, `isPlaying` y `onToggleTrack` a `PlaylistModalProps` para la futura conexión con `#16`/`#17`, y amplía `playlist-modal.test.tsx` verificando tracklist, estados sin avance, atribución Deezer/iTunes y ausencia de regresiones.
 
-- [ ] **T4 — Add offline E2E suite for tracklist, no-preview states and provider attribution**
+- [x] **T4 — Add offline E2E suite for tracklist, no-preview states and provider attribution**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `e2e/playlist-tracklist-attribution.spec.ts`
   - `complejidad:` media
