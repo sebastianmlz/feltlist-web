@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `TrackRow` (portada cuadrada con fallback ante `null`/`onError`, título, artista, álbum, duración `tabular-nums`, badge `E` accesible para `explicit`, `reason` breve, enlace externo `externalUrl` seguro, botón play/pause accesible para canciones con avance y estado claro sin avance cuando `previewUrl: null` o `previewSource: "none"`), `ProviderAttribution` (crédito a Deezer siempre visible y *"provided courtesy of iTunes"* cuando `providers` incluye `"itunes"`) y `PlaylistTracklist` (lista ordenada + estado vacío + atribución + props de reproducción listas para `#16`/`#17`), con cobertura completa en `playlist-tracklist.test.tsx`.
 
-- [ ] **T3 — Wire `PlaylistTracklist` into `PlaylistModal` with playback passthrough props**
+- [x] **T3 — Wire `PlaylistTracklist` into `PlaylistModal` with playback passthrough props**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/playlist/playlist-modal.tsx`, `src/components/playlist/playlist-modal.test.tsx`
   - `complejidad:` baja

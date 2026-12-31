@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FeltlistApiClient, GeneratePlaylistResponse, PlaylistFulfillment } from "@/lib/api";
+import type {
+  FeltlistApiClient,
+  GeneratePlaylistResponse,
+  PlaylistFulfillment,
+  PlaylistTrack,
+} from "@/lib/api";
 import { resetGlassCapabilitiesCache } from "@/lib/glass/capabilities";
 import { DEFAULT_LOCALE, LanguageProvider, dictionaries, translate, useI18n } from "@/lib/i18n";
 
@@ -268,6 +273,25 @@ function getReopenButton(label = dictionaries.en.composer.reopenLabel): HTMLButt
   return screen.getByRole("button", { name: new RegExp(label, "i") }) as HTMLButtonElement;
 }
 
+function expectSafeExternalLink(link: HTMLElement, expectedHref: string): void {
+  expect(link.getAttribute("href")).toBe(expectedHref);
+  expect(link.getAttribute("target")).toBe("_blank");
+  const relTokens = (link.getAttribute("rel") ?? "").split(/\s+/).filter(Boolean);
+  expect(relTokens).toContain("noopener");
+  expect(relTokens).toContain("noreferrer");
+}
+
+function expectHasTabularNums(element: HTMLElement): void {
+  expect(
+    element.classList.contains("tabular-nums") || Boolean(element.closest(".tabular-nums")),
+  ).toBe(true);
+}
+
+function expectExplicitBadge(container: HTMLElement, label: string): void {
+  const badge = within(container).getByRole("img", { name: label });
+  expect(badge.textContent).toBe("E");
+}
+
 function PlaylistObserver({ onUpdate }: { onUpdate: (value: PlaylistContextValue) => void }) {
   const value = usePlaylist();
   useEffect(() => {
@@ -303,18 +327,22 @@ function renderPlaylistModal(options: HarnessOptions = {}) {
     latestState = value;
   };
 
-  const rendered = render(
+  const renderTree = (modalProps?: PlaylistModalProps) => (
     <LanguageProvider defaultLocale={DEFAULT_LOCALE}>
       <PlaylistProvider client={client}>
         <PlaylistObserver onUpdate={handleUpdate} />
         {options.withComposer && <PromptComposer />}
-        <PlaylistModal {...options.modalProps} />
+        <PlaylistModal {...modalProps} />
       </PlaylistProvider>
-    </LanguageProvider>,
+    </LanguageProvider>
   );
+
+  const rendered = render(renderTree(options.modalProps));
 
   return {
     ...rendered,
+    rerenderModal: (modalProps?: PlaylistModalProps) =>
+      rendered.rerender(renderTree(modalProps)),
     user,
     client,
     generatePlaylist,
@@ -1206,5 +1234,501 @@ describe("PlaylistModal", () => {
     const dialog = await screen.findByRole("dialog", { name: playlist.title });
     expect(readGlassMode(dialog)).toBe("fallback");
     expect(dialog.querySelector("canvas[data-glass-canvas='true']")).toBeNull();
+  });
+
+  it("CA-1: renders default PlaylistTracklist rows with cover, album, tabular-nums duration, explicit badge, reason, and safe external link", async () => {
+    const explicitTrack: PlaylistTrack = {
+      isrc: "USRC17607901",
+      deezerTrackId: "4001",
+      title: "Electric Stride",
+      artist: "Signal Runners",
+      album: "City Tempo",
+      durationSec: 215,
+      explicit: true,
+      popularityRank: 510000,
+      coverUrl: "https://cdn.example.com/electric-stride.jpg",
+      previewUrl: "https://cdn.example.com/electric-stride.mp3",
+      previewSource: "deezer",
+      externalUrl: "https://www.deezer.com/track/4001",
+      reason: "Driving rhythm for peak momentum",
+    };
+    const cleanNoCoverTrack: PlaylistTrack = {
+      isrc: "USRC17607902",
+      deezerTrackId: "4002",
+      title: "Quiet Lanterns",
+      artist: "Harbor Drift",
+      album: "Late Tide",
+      durationSec: 184,
+      explicit: false,
+      popularityRank: 280000,
+      coverUrl: null,
+      previewUrl: null,
+      previewSource: "none",
+      externalUrl: "https://www.deezer.com/track/4002",
+    };
+    const playlist = createPlaylistFixture({
+      tracks: [explicitTrack, cleanNoCoverTrack],
+      trackCount: 2,
+      totalDurationSec: explicitTrack.durationSec + cleanNoCoverTrack.durationSec,
+    });
+    writeStoredSessionPlaylist({ prompt: "run then wind down", playlist });
+
+    const { getPlaylistState } = renderPlaylistModal();
+    act(() => {
+      getPlaylistState().openModal();
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: playlist.title });
+    const tracklistRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+
+    expect(
+      within(dialog).queryByRole("region", { name: dictionaries.en.modal.playerRegionLabel }),
+    ).toBeNull();
+
+    const list = within(tracklistRegion).getByRole("list");
+    expect(list.tagName).toBe("OL");
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+
+    const firstRow = rows[0]!;
+    expect(firstRow.querySelector("img")?.getAttribute("src")).toBe(explicitTrack.coverUrl);
+    expect(within(firstRow).getByText(explicitTrack.title)).toBeTruthy();
+    expect(within(firstRow).getByText(explicitTrack.artist)).toBeTruthy();
+    expect(within(firstRow).getByText(explicitTrack.album)).toBeTruthy();
+    expect(within(firstRow).getByText(explicitTrack.reason!)).toBeTruthy();
+    expectHasTabularNums(within(firstRow).getByText("3:35"));
+    expectExplicitBadge(firstRow, dictionaries.en.modal.tracklist.explicitLabel);
+    expectSafeExternalLink(
+      within(firstRow).getByRole("link", {
+        name: translate("en", "modal.tracklist.openExternalAriaLabel", {
+          title: explicitTrack.title,
+          artist: explicitTrack.artist,
+        }),
+      }),
+      explicitTrack.externalUrl,
+    );
+
+    const secondRow = rows[1]!;
+    expect(secondRow.querySelector("img")).toBeNull();
+    expect(within(secondRow).getByText(cleanNoCoverTrack.title)).toBeTruthy();
+    expect(within(secondRow).getByText(cleanNoCoverTrack.artist)).toBeTruthy();
+    expect(within(secondRow).getByText(cleanNoCoverTrack.album)).toBeTruthy();
+    expectHasTabularNums(within(secondRow).getByText("3:04"));
+    expect(
+      within(secondRow).queryByRole("img", { name: dictionaries.en.modal.tracklist.explicitLabel }),
+    ).toBeNull();
+    expect(
+      within(secondRow).getByText(dictionaries.en.modal.tracklist.noPreviewBadge),
+    ).toBeTruthy();
+    expectSafeExternalLink(
+      within(secondRow).getByRole("link", {
+        name: translate("en", "modal.tracklist.openExternalAriaLabel", {
+          title: cleanNoCoverTrack.title,
+          artist: cleanNoCoverTrack.artist,
+        }),
+      }),
+      cleanNoCoverTrack.externalUrl,
+    );
+  });
+
+  it("CA-2: forwards activeTrackId, isPlaying, and onToggleTrack to PlaylistTracklist and keeps no-preview tracks visible", async () => {
+    const firstPlayable: PlaylistTrack = {
+      isrc: "USRC17607911",
+      deezerTrackId: "5001",
+      title: "Sunlit Pace",
+      artist: "The Runners",
+      album: "Early Miles",
+      durationSec: 210,
+      explicit: false,
+      popularityRank: 420000,
+      coverUrl: "https://cdn.example.com/5001.jpg",
+      previewUrl: "https://cdn.example.com/5001.mp3",
+      previewSource: "itunes",
+      externalUrl: "https://www.deezer.com/track/5001",
+      reason: "Bright guitars and steady tempo",
+    };
+    const noPreviewTrack: PlaylistTrack = {
+      isrc: "USRC17607912",
+      deezerTrackId: "5002",
+      title: "Harbor Glow",
+      artist: "Coastline Echo",
+      album: "Night Ferry",
+      durationSec: 195,
+      explicit: false,
+      popularityRank: 310000,
+      coverUrl: "https://cdn.example.com/5002.jpg",
+      previewUrl: null,
+      previewSource: "none",
+      externalUrl: "https://www.deezer.com/track/5002",
+      reason: "Warm synth pulse for cooling down",
+    };
+    const secondPlayable: PlaylistTrack = {
+      isrc: "USRC17607913",
+      deezerTrackId: "5003",
+      title: "Afterglow Sprint",
+      artist: "Neon Line",
+      album: "Late Miles",
+      durationSec: 200,
+      explicit: false,
+      popularityRank: 350000,
+      coverUrl: "https://cdn.example.com/5003.jpg",
+      previewUrl: "https://cdn.example.com/5003.mp3",
+      previewSource: "deezer",
+      externalUrl: "https://www.deezer.com/track/5003",
+    };
+    const playlist = createPlaylistFixture({
+      tracks: [firstPlayable, noPreviewTrack, secondPlayable],
+      trackCount: 3,
+      totalDurationSec: 605,
+    });
+    writeStoredSessionPlaylist({ prompt: "morning stride", playlist });
+
+    const onToggleTrack = vi.fn<(track: PlaylistTrack) => void>();
+    const { user, rerenderModal, getPlaylistState } = renderPlaylistModal({
+      modalProps: {
+        activeTrackId: firstPlayable.deezerTrackId,
+        isPlaying: false,
+        onToggleTrack,
+      },
+    });
+
+    act(() => {
+      getPlaylistState().openModal();
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: playlist.title });
+    const tracklistRegion = within(dialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+    const rows = within(within(tracklistRegion).getByRole("list")).getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+
+    const firstPlayButton = within(rows[0]!).getByRole("button", {
+      name: translate("en", "modal.tracklist.playPreviewLabel", {
+        title: firstPlayable.title,
+        artist: firstPlayable.artist,
+      }),
+    });
+    expect(firstPlayButton.getAttribute("aria-pressed")).toBe("false");
+
+    const thirdPlayButton = within(rows[2]!).getByRole("button", {
+      name: translate("en", "modal.tracklist.playPreviewLabel", {
+        title: secondPlayable.title,
+        artist: secondPlayable.artist,
+      }),
+    });
+    expect(thirdPlayButton.getAttribute("aria-pressed")).toBe("false");
+
+    expect(within(rows[1]!).getByText(noPreviewTrack.title)).toBeTruthy();
+    expect(within(rows[1]!).queryByRole("button")).toBeNull();
+    expect(
+      within(rows[1]!).getByText(dictionaries.en.modal.tracklist.noPreviewBadge),
+    ).toBeTruthy();
+    expect(
+      within(rows[1]!).getByText(
+        translate("en", "modal.tracklist.noPreviewAriaLabel", {
+          title: noPreviewTrack.title,
+        }),
+      ),
+    ).toBeTruthy();
+    expectSafeExternalLink(
+      within(rows[1]!).getByRole("link", {
+        name: translate("en", "modal.tracklist.openExternalAriaLabel", {
+          title: noPreviewTrack.title,
+          artist: noPreviewTrack.artist,
+        }),
+      }),
+      noPreviewTrack.externalUrl,
+    );
+
+    await user.click(firstPlayButton);
+    expect(onToggleTrack).toHaveBeenCalledTimes(1);
+    expect(onToggleTrack).toHaveBeenCalledWith(firstPlayable);
+
+    rerenderModal({
+      activeTrackId: firstPlayable.deezerTrackId,
+      isPlaying: true,
+      onToggleTrack,
+    });
+
+    const updatedDialog = screen.getByRole("dialog", { name: playlist.title });
+    const updatedTracklistRegion = within(updatedDialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+    const updatedRows = within(within(updatedTracklistRegion).getByRole("list")).getAllByRole(
+      "listitem",
+    );
+    const firstPauseButton = within(updatedRows[0]!).getByRole("button", {
+      name: translate("en", "modal.tracklist.pausePreviewLabel", {
+        title: firstPlayable.title,
+        artist: firstPlayable.artist,
+      }),
+    });
+    expect(firstPauseButton.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      within(updatedRows[2]!)
+        .getByRole("button", {
+          name: translate("en", "modal.tracklist.playPreviewLabel", {
+            title: secondPlayable.title,
+            artist: secondPlayable.artist,
+          }),
+        })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+
+    await user.click(firstPauseButton);
+    expect(onToggleTrack).toHaveBeenCalledTimes(2);
+    expect(onToggleTrack).toHaveBeenLastCalledWith(firstPlayable);
+  });
+
+  it("CA-3: renders Deezer attribution always and shows 'provided courtesy of iTunes' only when providers includes itunes", async () => {
+    const deezerOnlyPlaylist = createPlaylistFixture({
+      title: "Deezer Only Session",
+      attribution: {
+        providers: ["deezer"],
+        deezer: { name: "Deezer", url: "https://www.deezer.com" },
+        itunes: {
+          name: "iTunes",
+          notice: "provided courtesy of iTunes",
+          url: "https://www.apple.com/itunes/",
+        },
+      },
+    });
+    writeStoredSessionPlaylist({ prompt: "deezer only", playlist: deezerOnlyPlaylist });
+
+    const first = renderPlaylistModal();
+    act(() => {
+      first.getPlaylistState().openModal();
+    });
+
+    const deezerDialog = await screen.findByRole("dialog", { name: deezerOnlyPlaylist.title });
+    const deezerTracklistRegion = within(deezerDialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+    const deezerAttribution = within(deezerTracklistRegion).getByRole("contentinfo", {
+      name: dictionaries.en.modal.tracklist.attributionRegionLabel,
+    });
+    expectSafeExternalLink(
+      within(deezerAttribution).getByRole("link", {
+        name: dictionaries.en.modal.tracklist.deezerLinkAriaLabel,
+      }),
+      "https://www.deezer.com",
+    );
+    expect(within(deezerAttribution).queryByText(/provided courtesy of iTunes/i)).toBeNull();
+    expect(
+      within(deezerAttribution).queryByRole("link", {
+        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+      }),
+    ).toBeNull();
+    expect(
+      within(deezerDialog).queryByRole("region", { name: dictionaries.en.modal.playerRegionLabel }),
+    ).toBeNull();
+
+    first.unmount();
+
+    const mixedPlaylist = createPlaylistFixture({
+      title: "Mixed Attribution Session",
+      attribution: {
+        providers: ["deezer", "itunes"],
+        deezer: { name: "Deezer", url: "https://www.deezer.com" },
+        itunes: {
+          name: "iTunes",
+          notice: "provided courtesy of iTunes",
+          url: "https://www.apple.com/itunes/",
+        },
+      },
+    });
+    writeStoredSessionPlaylist({ prompt: "mixed providers", playlist: mixedPlaylist });
+
+    const second = renderPlaylistModal({
+      modalProps: { renderFooter: () => <LocaleSwitcher /> },
+    });
+    act(() => {
+      second.getPlaylistState().openModal();
+    });
+
+    const mixedDialog = await screen.findByRole("dialog", { name: mixedPlaylist.title });
+    const mixedTracklistRegion = within(mixedDialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+    const enAttribution = within(mixedTracklistRegion).getByRole("contentinfo", {
+      name: dictionaries.en.modal.tracklist.attributionRegionLabel,
+    });
+    expectSafeExternalLink(
+      within(enAttribution).getByRole("link", {
+        name: dictionaries.en.modal.tracklist.deezerLinkAriaLabel,
+      }),
+      "https://www.deezer.com",
+    );
+    expect(within(enAttribution).getByText("provided courtesy of iTunes")).toBeTruthy();
+    expectSafeExternalLink(
+      within(enAttribution).getByRole("link", {
+        name: dictionaries.en.modal.tracklist.itunesLinkAriaLabel,
+      }),
+      "https://www.apple.com/itunes/",
+    );
+
+    await second.user.click(within(mixedDialog).getByRole("button", { name: "Switch to ES" }));
+
+    const esTracklistRegion = within(mixedDialog).getByRole("region", {
+      name: dictionaries.es.modal.tracklistRegionLabel,
+    });
+    const esAttribution = within(esTracklistRegion).getByRole("contentinfo", {
+      name: dictionaries.es.modal.tracklist.attributionRegionLabel,
+    });
+    expect(
+      within(esAttribution).getByText(dictionaries.es.modal.tracklist.poweredByDeezer),
+    ).toBeTruthy();
+    expect(within(esAttribution).getByText("provided courtesy of iTunes")).toBeTruthy();
+    expectSafeExternalLink(
+      within(esAttribution).getByRole("link", {
+        name: dictionaries.es.modal.tracklist.itunesLinkAriaLabel,
+      }),
+      "https://www.apple.com/itunes/",
+    );
+  });
+
+  it("CA-4: updates default tracklist controls, badges, and attribution live on en <-> es toggle", async () => {
+    const playlist = createPlaylistFixture({
+      tracks: [
+        {
+          ...createPlaylistFixture().tracks[0]!,
+          explicit: true,
+        },
+        createPlaylistFixture().tracks[1]!,
+      ],
+    });
+    writeStoredSessionPlaylist({ prompt: "morning indie run", playlist });
+
+    const { user, getPlaylistState } = renderPlaylistModal({
+      modalProps: { renderFooter: () => <LocaleSwitcher /> },
+    });
+    act(() => {
+      getPlaylistState().openModal();
+    });
+
+    const dialog = await screen.findByRole("dialog", { name: playlist.title });
+    const playableTrack = playlist.tracks[0]!;
+
+    expect(
+      within(dialog).getByRole("button", {
+        name: translate("en", "modal.tracklist.playPreviewLabel", {
+          title: playableTrack.title,
+          artist: playableTrack.artist,
+        }),
+      }),
+    ).toBeTruthy();
+    expect(within(dialog).getByText(dictionaries.en.modal.tracklist.noPreviewBadge)).toBeTruthy();
+    expectExplicitBadge(dialog, dictionaries.en.modal.tracklist.explicitLabel);
+
+    await user.click(within(dialog).getByRole("button", { name: "Switch to ES" }));
+
+    expect(
+      within(dialog).getByRole("button", {
+        name: translate("es", "modal.tracklist.playPreviewLabel", {
+          title: playableTrack.title,
+          artist: playableTrack.artist,
+        }),
+      }),
+    ).toBeTruthy();
+    expect(within(dialog).getByText(dictionaries.es.modal.tracklist.noPreviewBadge)).toBeTruthy();
+    expectExplicitBadge(dialog, dictionaries.es.modal.tracklist.explicitLabel);
+    expect(
+      within(dialog).getByRole("link", {
+        name: translate("es", "modal.tracklist.openExternalAriaLabel", {
+          title: playableTrack.title,
+          artist: playableTrack.artist,
+        }),
+      }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("contentinfo", {
+        name: dictionaries.es.modal.tracklist.attributionRegionLabel,
+      }),
+    ).toBeTruthy();
+    expect(within(dialog).getByText("provided courtesy of iTunes")).toBeTruthy();
+  });
+
+  it("CA-5: preserves renderTracklist override, keeps attribution on empty tracks, and restores focus on close", async () => {
+    const emptyPlaylist = createPlaylistFixture({
+      title: "Empty Tracklist Attribution",
+      tracks: [],
+      trackCount: 0,
+      totalDurationSec: 0,
+      attribution: {
+        providers: ["deezer"],
+        deezer: { name: "Deezer", url: "https://www.deezer.com" },
+      },
+    });
+    writeStoredSessionPlaylist({ prompt: "empty", playlist: emptyPlaylist });
+
+    const emptyRun = renderPlaylistModal();
+    act(() => {
+      emptyRun.getPlaylistState().openModal();
+    });
+    const emptyDialog = await screen.findByRole("dialog", { name: emptyPlaylist.title });
+    const emptyTracklistRegion = within(emptyDialog).getByRole("region", {
+      name: dictionaries.en.modal.tracklistRegionLabel,
+    });
+    expect(
+      within(emptyTracklistRegion).getByText(dictionaries.en.modal.emptyTracklist),
+    ).toBeTruthy();
+    expect(
+      within(emptyTracklistRegion).getByRole("contentinfo", {
+        name: dictionaries.en.modal.tracklist.attributionRegionLabel,
+      }),
+    ).toBeTruthy();
+    expect(
+      within(emptyDialog).queryByRole("region", { name: dictionaries.en.modal.playerRegionLabel }),
+    ).toBeNull();
+    emptyRun.unmount();
+
+    const playlist = createPlaylistFixture();
+    writeStoredSessionPlaylist({ prompt: "override check", playlist });
+    const renderTracklist = vi.fn(() => <div>Custom overridden tracklist</div>);
+    const onToggleTrack = vi.fn<(track: PlaylistTrack) => void>();
+    const onBeforeClose = vi.fn();
+
+    const overrideRun = renderPlaylistModal({
+      withComposer: true,
+      modalProps: {
+        renderTracklist,
+        activeTrackId: playlist.tracks[0]?.deezerTrackId,
+        isPlaying: true,
+        onToggleTrack,
+        onBeforeClose,
+      },
+    });
+
+    const reopenButton = getReopenButton();
+    await overrideRun.user.click(reopenButton);
+    const dialog = await screen.findByRole("dialog", { name: playlist.title });
+
+    expect(renderTracklist).toHaveBeenCalledWith(playlist);
+    expect(within(dialog).getByText("Custom overridden tracklist")).toBeTruthy();
+    expect(within(dialog).queryByRole("contentinfo")).toBeNull();
+    expect(
+      within(dialog).queryByRole("button", {
+        name: translate("en", "modal.tracklist.pausePreviewLabel", {
+          title: playlist.tracks[0]!.title,
+          artist: playlist.tracks[0]!.artist,
+        }),
+      }),
+    ).toBeNull();
+    expect(onToggleTrack).not.toHaveBeenCalled();
+
+    await overrideRun.user.click(
+      within(dialog).getByRole("button", { name: dictionaries.en.modal.closeLabel }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(onBeforeClose).toHaveBeenCalledTimes(1);
+    const restoredReopenButton = getReopenButton();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(restoredReopenButton);
+    });
   });
 });

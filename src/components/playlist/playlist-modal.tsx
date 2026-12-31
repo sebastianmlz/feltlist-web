@@ -3,16 +3,20 @@
 import type { ReactNode } from "react";
 
 import { GlassModal } from "@/components/ui/glass";
-import type { GeneratePlaylistResponse } from "@/lib/api";
+import type { GeneratePlaylistResponse, PlaylistTrack } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 import { PlaylistHeader } from "./playlist-header";
 import { usePlaylist } from "./playlist-provider";
+import { PlaylistTracklist } from "./playlist-tracklist";
 
 export interface PlaylistModalProps {
   renderHeader?: (playlist: GeneratePlaylistResponse) => ReactNode;
   renderTracklist?: (playlist: GeneratePlaylistResponse) => ReactNode;
   renderFooter?: (playlist: GeneratePlaylistResponse) => ReactNode;
+  activeTrackId?: string | null;
+  isPlaying?: boolean;
+  onToggleTrack?: (track: PlaylistTrack) => void;
   onBeforeClose?: () => void;
   forceFallback?: boolean;
   className?: string;
@@ -22,6 +26,9 @@ export function PlaylistModal({
   renderHeader,
   renderTracklist,
   renderFooter,
+  activeTrackId,
+  isPlaying,
+  onToggleTrack,
   onBeforeClose,
   forceFallback,
   className,
@@ -72,28 +79,14 @@ export function PlaylistModal({
     >
       {renderTracklist ? (
         renderTracklist(playlist)
-      ) : playlist.tracks.length === 0 ? (
-        <p className="py-6 text-sm">{modal.emptyTracklist}</p>
       ) : (
-        <ol>
-          {playlist.tracks.map((track, index) => (
-            <li
-              key={track.deezerTrackId}
-              className="flex items-center gap-3 border-b py-3 last:border-0 sm:gap-5"
-            >
-              <span
-                aria-hidden="true"
-                className="shrink-0 font-mono text-xs text-foreground/75 tabular-nums"
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="min-w-0">
-                <p className="font-medium">{track.title}</p>
-                <p className="text-sm text-foreground/80">{track.artist}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <PlaylistTracklist
+          tracks={playlist.tracks}
+          attribution={playlist.attribution}
+          activeTrackId={activeTrackId}
+          isPlaying={isPlaying}
+          onToggleTrack={onToggleTrack}
+        />
       )}
     </GlassModal>
   );

@@ -6,7 +6,7 @@
 | --- | --- | :-: | :-: | --- |
 | T1 | GPT-6.3 Astra (medium) | 0 | ninguno | Aprobada en 1er intento; 621 unit / 71 E2E en verde |
 | T2 | GPT-6.3 Astra (medium) | 0 | ninguno | Aprobada en 1er intento; 641 unit / 71 E2E en verde |
-| T3 | GPT-6.3 Astra | 0 | ninguno | |
+| T3 | GPT-6.3 Astra (medium) | 0 | ninguno | Aprobada en 1er intento; 646 unit / 71 E2E en verde (ajuste de `rerender` en test CA-2) |
 | T4 | GPT-6.3 Astra | 0 | ninguno | |
 
 ## Auditorías
