@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: implementa `GlassModal` usando `@base-ui/react/dialog` (`modal={true}`, `role="dialog"`, `aria-modal="true"` explícito, `aria-labelledby`/`aria-describedby`, focus trap, scroll lock, cierre por botón / `Esc` / backdrop), superficie Liquid Glass con fallback CSS `backdrop-filter`, animación `motion/react` respetando `prefers-reduced-motion: reduce`, y los tres slots (cabecera fija, cuerpo desplazable interno y pie fijo opcional), re-exportándolo desde `src/components/ui/glass.ts` con cobertura unitaria completa.
 
-- [ ] **T3 — Connect `PlaylistModal` to `PlaylistProvider` with slot API and reopen focus restoration**
+- [x] **T3 — Connect `PlaylistModal` to `PlaylistProvider` with slot API and reopen focus restoration**
   - `cubre:` CA-1, CA-2, CA-3, CA-4
   - `archivos:` `src/components/playlist/playlist-modal.tsx`, `src/components/playlist/prompt-composer.tsx`, `src/components/playlist/playlist-modal.test.tsx`
   - `complejidad:` media
