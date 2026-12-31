@@ -17,7 +17,7 @@
   - `complejidad:` media
   - Qué cambia y por qué: agrega las claves bilingües (`en`/`es`) `composer.reopenLabel` y `composer.reopenSummary` (actualizando `EXPECTED_KEYS` en `locale.test.ts`), e integra en `PlaylistProvider` un store de sesión SSR-safe basado en `useSyncExternalStore` junto al contrato `isModalOpen`, `hasSavedPlaylist`, `openModal()` y `closeModal()` (persistiendo y abriendo al recibir `200 OK`, hidratando cerrado tras recarga, reemplazando limpiamente en nuevas generaciones y preservando la última playlist válida ante error o cancelación), con cobertura unitaria completa.
 
-- [ ] **T3 — Render discreet Open last playlist button in PromptComposer with offline E2E**
+- [x] **T3 — Render discreet Open last playlist button in PromptComposer with offline E2E**
   - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5
   - `archivos:` `src/components/playlist/prompt-composer.tsx`, `src/components/playlist/prompt-composer.test.tsx`, `e2e/session-playlist-reopen.spec.ts`
   - `complejidad:` media

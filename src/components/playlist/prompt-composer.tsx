@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, ListMusic, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useId, useRef, useState } from "react";
 
@@ -37,7 +37,17 @@ const INSTANT_TRANSITION = {
 export function PromptComposer({ className }: PromptComposerProps = {}): React.JSX.Element {
   const { messages, t } = useI18n();
   const { composer } = messages;
-  const { status, playlist, error, generate, cancel, clearError } = usePlaylist();
+  const {
+    status,
+    playlist,
+    hasSavedPlaylist,
+    isModalOpen,
+    openModal,
+    error,
+    generate,
+    cancel,
+    clearError,
+  } = usePlaylist();
   const retryCountdown = useRetryCountdown(error);
   const { prefersReducedMotion } = useGlassCapabilities();
   const loading = status === "loading";
@@ -244,6 +254,22 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
           </>
         )}
       </p>
+      {hasSavedPlaylist && !isModalOpen && playlist !== null && (
+        <button
+          type="button"
+          disabled={loading}
+          onClick={openModal}
+          className="mt-3 flex min-h-11 max-w-full cursor-pointer touch-manipulation items-center gap-2.5 rounded-2xl border border-(--glass-border)! bg-card px-3 py-2 text-left text-card-foreground enabled:hover:border-felt-blue! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:text-muted-foreground motion-safe:transition-colors motion-safe:duration-150"
+        >
+          <ListMusic aria-hidden="true" className="size-4 shrink-0 text-felt-blue" />
+          <span className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-2">
+            <span className="shrink-0 text-sm font-medium">{composer.reopenLabel}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {t("composer.reopenSummary", { title: playlist.title, count: playlist.trackCount })}
+            </span>
+          </span>
+        </button>
+      )}
       <fieldset className="mt-3 min-w-0">
         <legend className="sr-only">{composer.examplesLabel}</legend>
         <div className="flex flex-wrap gap-2">

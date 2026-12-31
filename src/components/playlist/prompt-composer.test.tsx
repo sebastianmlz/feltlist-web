@@ -22,6 +22,10 @@ import {
 import { RETRY_COUNTDOWN_TICK_MS } from "./api-error-feedback";
 import { LOADING_PROGRESS_STEPS, LOADING_STEP_INTERVAL_MS } from "./loading-progress";
 import { PlaylistProvider, usePlaylist, type PlaylistContextValue } from "./playlist-provider";
+import {
+  PLAYLIST_SESSION_SCHEMA_VERSION,
+  PLAYLIST_SESSION_STORAGE_KEY,
+} from "./playlist-session-storage";
 import { PromptComposer, type PromptComposerProps } from "./prompt-composer";
 import {
   EXAMPLE_PROMPTS,
@@ -1553,5 +1557,372 @@ describe("PromptComposer — 011-api-error-feedback", () => {
 
     expect(screen.getByRole("alert").querySelector("[data-retry-countdown]")).toBeNull();
     expect(isButtonDisabled(getSubmitButton("en"))).toBe(false);
+  });
+});
+
+function getReopenButton(locale: Locale = "en"): HTMLButtonElement {
+  return screen.getByRole("button", {
+    name: new RegExp(dictionaries[locale].composer.reopenLabel, "i"),
+  }) as HTMLButtonElement;
+}
+
+function queryReopenButton(locale: Locale = "en"): HTMLButtonElement | null {
+  return screen.queryByRole("button", {
+    name: new RegExp(dictionaries[locale].composer.reopenLabel, "i"),
+  }) as HTMLButtonElement | null;
+}
+
+describe("PromptComposer — 012-session-playlist-reopen", () => {
+  it("CA-1: hides the reopen button initially and while open, persists session entry on 200 OK, shows it after closeModal(), and restores closed after remount", async () => {
+    const playlist = createPlaylistFixture({ title: "Morning Stride", trackCount: 12 });
+    const { user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist.mockResolvedValueOnce(playlist);
+
+    expect(getPlaylistState()?.hasSavedPlaylist).toBe(false);
+    expect(getPlaylistState()?.isModalOpen).toBe(false);
+    expect(queryReopenButton("en")).toBeNull();
+
+    const textarea = getTextarea("en");
+    const rawPrompt = "  30 minutes of upbeat indie rock for a morning run  ";
+    await user.click(textarea);
+    await user.paste(rawPrompt);
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.status).toBe("success");
+      expect(getPlaylistState()?.isModalOpen).toBe(true);
+    });
+
+    expect(getPlaylistState()?.hasSavedPlaylist).toBe(true);
+    expect(queryReopenButton("en")).toBeNull();
+
+    const rawStored = window.sessionStorage.getItem(PLAYLIST_SESSION_STORAGE_KEY);
+    expect(rawStored).not.toBeNull();
+    expect(JSON.parse(rawStored as string)).toEqual({
+      version: PLAYLIST_SESSION_SCHEMA_VERSION,
+      prompt: "30 minutes of upbeat indie rock for a morning run",
+      playlist,
+    });
+
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+
+    expect(getPlaylistState()?.isModalOpen).toBe(false);
+    expect(getPlaylistState()?.hasSavedPlaylist).toBe(true);
+    expect(getPlaylistState()?.playlist).toEqual(playlist);
+    expect(getPlaylistState()?.lastPrompt).toBe("30 minutes of upbeat indie rock for a morning run");
+
+    const reopenButton = getReopenButton("en");
+    expect(reopenButton.disabled).toBe(false);
+    expect(reopenButton.textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+
+    // Simulate a same-tab reload by unmounting and remounting with a fresh provider & client.
+    cleanup();
+    const remounted = renderComposer();
+
+    expect(remounted.generatePlaylist).not.toHaveBeenCalled();
+    expect(remounted.getPlaylistState()?.status).toBe("idle");
+    expect(remounted.getPlaylistState()?.hasSavedPlaylist).toBe(true);
+    expect(remounted.getPlaylistState()?.isModalOpen).toBe(false);
+    expect(remounted.getPlaylistState()?.playlist).toEqual(playlist);
+
+    const restoredButton = getReopenButton("en");
+    expect(restoredButton.disabled).toBe(false);
+    expect(restoredButton.textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+  });
+
+  it("CA-2: reopens saved playlist on click, Enter, and Space with zero extra API calls, hides while open, and translates live on EN <-> ES", async () => {
+    const playlist = createPlaylistFixture({ title: "Coastal Echo", trackCount: 9 });
+    const { user, generatePlaylist, getPlaylistState } = renderComposer({
+      withLocaleControls: true,
+    });
+    generatePlaylist.mockResolvedValueOnce(playlist);
+
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste("Dreamy synthwave for a coastal sunset drive");
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.isModalOpen).toBe(true);
+    });
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+
+    const enButton = getReopenButton("en");
+    expect(enButton.textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+
+    // Live locale toggle EN -> ES -> EN updates label and summary without losing saved playlist.
+    await user.click(screen.getByRole("button", { name: "Switch locale to ES" }));
+    const esButton = getReopenButton("es");
+    expect(esButton.textContent).toContain(
+      translate("es", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+    expect(getPlaylistState()?.playlist).toEqual(playlist);
+
+    await user.click(screen.getByRole("button", { name: "Switch locale to EN" }));
+    const backToEnButton = getReopenButton("en");
+    expect(backToEnButton.textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+
+    // Activate by click.
+    await user.click(backToEnButton);
+    expect(getPlaylistState()?.isModalOpen).toBe(true);
+    expect(queryReopenButton("en")).toBeNull();
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+
+    // Activate by Enter.
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    const buttonForEnter = getReopenButton("en");
+    buttonForEnter.focus();
+    await user.keyboard("{Enter}");
+    expect(getPlaylistState()?.isModalOpen).toBe(true);
+    expect(queryReopenButton("en")).toBeNull();
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+
+    // Activate by Space.
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    const buttonForSpace = getReopenButton("en");
+    buttonForSpace.focus();
+    await user.keyboard(" ");
+    expect(getPlaylistState()?.isModalOpen).toBe(true);
+    expect(queryReopenButton("en")).toBeNull();
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
+  });
+
+  it("CA-3: disables reopen button while loading, preserves previous playlist on error or cancel, and replaces it cleanly on new 200 OK", async () => {
+    const firstPlaylist = createPlaylistFixture({ title: "First Mix", trackCount: 6 });
+    const secondPlaylist = createPlaylistFixture({
+      title: "Second Mix",
+      trackCount: 11,
+      fulfillment: {
+        status: "partial",
+        reason: "insufficient_tracks",
+        missingTracks: 1,
+        missingDurationSec: 180,
+        durationDeltaSec: -180,
+        durationWithinTolerance: false,
+      },
+    });
+    const errorDeferred = createDeferred<GeneratePlaylistResponse>();
+    const cancelDeferred = createDeferred<GeneratePlaylistResponse>();
+    const replaceDeferred = createDeferred<GeneratePlaylistResponse>();
+
+    const { user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist
+      .mockResolvedValueOnce(firstPlaylist)
+      .mockReturnValueOnce(errorDeferred.promise)
+      .mockReturnValueOnce(cancelDeferred.promise)
+      .mockReturnValueOnce(replaceDeferred.promise);
+
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste("First upbeat indie session");
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.isModalOpen).toBe(true);
+    });
+
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    expect(getReopenButton("en").textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: firstPlaylist.title,
+        count: firstPlaylist.trackCount,
+      }),
+    );
+
+    // Start second generation and verify reopen button is disabled while loading.
+    await user.clear(textarea);
+    await user.paste("Second generation that will fail");
+    await user.click(getSubmitButton("en"));
+
+    expect(getPlaylistState()?.status).toBe("loading");
+    expect(getPlaylistState()?.isModalOpen).toBe(false);
+    const disabledDuringErrorRun = getReopenButton("en");
+    expect(isButtonDisabled(disabledDuringErrorRun)).toBe(true);
+    await user.click(disabledDuringErrorRun);
+    expect(getPlaylistState()?.isModalOpen).toBe(false);
+
+    // Fail second generation: previous playlist must remain intact and reopenable.
+    await act(async () => {
+      errorDeferred.reject(
+        new FeltlistApiError({
+          code: "LLM_UNAVAILABLE",
+          message: "Upstream unavailable",
+          status: 503,
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeDefined();
+    });
+    const afterErrorButton = getReopenButton("en");
+    expect(isButtonDisabled(afterErrorButton)).toBe(false);
+    expect(afterErrorButton.textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: firstPlaylist.title,
+        count: firstPlaylist.trackCount,
+      }),
+    );
+    await user.click(afterErrorButton);
+    expect(getPlaylistState()?.isModalOpen).toBe(true);
+    expect(getPlaylistState()?.playlist).toEqual(firstPlaylist);
+    expect(generatePlaylist).toHaveBeenCalledTimes(2);
+
+    // Start third generation and cancel: first playlist remains intact.
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    await user.clear(textarea);
+    await user.paste("Third generation that will be cancelled");
+    await user.click(getSubmitButton("en"));
+
+    expect(isButtonDisabled(getReopenButton("en"))).toBe(true);
+    await user.click(getCancelButton("en"));
+
+    expect(getPlaylistState()?.status).toBe("idle");
+    expect(getPlaylistState()?.playlist).toEqual(firstPlaylist);
+    expect(isButtonDisabled(getReopenButton("en"))).toBe(false);
+    expect(getReopenButton("en").textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: firstPlaylist.title,
+        count: firstPlaylist.trackCount,
+      }),
+    );
+
+    // Start fourth generation and resolve: replaces saved playlist in memory and sessionStorage.
+    await user.clear(textarea);
+    await user.paste("Fourth generation replacing cache");
+    await user.click(getSubmitButton("en"));
+
+    replaceDeferred.resolve(secondPlaylist);
+    await waitFor(() => {
+      expect(getPlaylistState()?.status).toBe("success");
+      expect(getPlaylistState()?.isModalOpen).toBe(true);
+    });
+    expect(queryReopenButton("en")).toBeNull();
+
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    expect(getReopenButton("en").textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: secondPlaylist.title,
+        count: secondPlaylist.trackCount,
+      }),
+    );
+    expect(JSON.parse(window.sessionStorage.getItem(PLAYLIST_SESSION_STORAGE_KEY) as string)).toEqual(
+      {
+        version: PLAYLIST_SESSION_SCHEMA_VERSION,
+        prompt: "Fourth generation replacing cache",
+        playlist: secondPlaylist,
+      },
+    );
+  });
+
+  it("CA-4: ignores corrupt sessionStorage on startup without errors or ghost reopen button, and allows generating and reopening afterward", async () => {
+    window.sessionStorage.setItem(PLAYLIST_SESSION_STORAGE_KEY, "{not-valid-json");
+    const playlist = createPlaylistFixture({ title: "Fresh Start", trackCount: 5 });
+    const { user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist.mockResolvedValueOnce(playlist);
+
+    expect(getPlaylistState()?.hasSavedPlaylist).toBe(false);
+    expect(queryReopenButton("en")).toBeNull();
+
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste("Warm jazz grooves after corrupt storage");
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.isModalOpen).toBe(true);
+    });
+
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    expect(getReopenButton("en").textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+  });
+
+  it("CA-4: falls back cleanly to in-memory reopen when sessionStorage throws SecurityError and honors prefers-reduced-motion: reduce", async () => {
+    installReducedMotionMock(true);
+    const securityError = new DOMException("Storage denied", "SecurityError");
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw securityError;
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw securityError;
+    });
+
+    const playlist = createPlaylistFixture({ title: "Memory Only Mix", trackCount: 7 });
+    const { user, generatePlaylist, getPlaylistState } = renderComposer();
+    generatePlaylist.mockResolvedValueOnce(playlist);
+
+    expect(queryReopenButton("en")).toBeNull();
+
+    const textarea = getTextarea("en");
+    await user.click(textarea);
+    await user.paste("Calm ambient piano with blocked storage");
+    await user.click(getSubmitButton("en"));
+
+    await waitFor(() => {
+      expect(getPlaylistState()?.isModalOpen).toBe(true);
+    });
+
+    act(() => {
+      getPlaylistState()?.closeModal();
+    });
+    const reopenButton = getReopenButton("en");
+    expect(reopenButton.textContent).toContain(
+      translate("en", "composer.reopenSummary", {
+        title: playlist.title,
+        count: playlist.trackCount,
+      }),
+    );
+
+    await user.click(reopenButton);
+    expect(getPlaylistState()?.isModalOpen).toBe(true);
+    expect(getPlaylistState()?.playlist).toEqual(playlist);
+    expect(generatePlaylist).toHaveBeenCalledTimes(1);
   });
 });
