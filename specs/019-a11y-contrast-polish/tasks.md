@@ -12,7 +12,7 @@
   - `complejidad:` media
   - Probar el recorrido bidireccional, cambios de idioma y tema, ejemplos, cancelación, recuperación ante error, controles del mazo y enlaces del pie. Corregir pérdidas o ambigüedades de foco reproducidas y verificar los casos existentes de IME y validación.
 
-- [ ] **T2 — Verificar el ciclo de foco y operar el reproductor en el diálogo**
+- [x] **T2 — Verificar el ciclo de foco y operar el reproductor en el diálogo**
   - `cubre:` CA-3, CA-4
   - `archivos:` `e2e/mvp-offline-flows.spec.ts`, `src/components/ui/glass-modal.tsx`, `src/components/playlist/playlist-modal.tsx`, `src/components/playlist/mini-player.tsx`
   - `complejidad:` alta

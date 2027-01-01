@@ -41,6 +41,20 @@ export function GlassModal({ open, onOpenChange, ...content }: GlassModalProps) 
   );
 }
 
+// Attach when the portal mounts. A dynamic footer can shrink the body without a focus event.
+function keepFocusVisible(body: HTMLDivElement | null) {
+  if (!body || typeof ResizeObserver === "undefined") return;
+
+  const observer = new ResizeObserver(() => {
+    const focused = document.activeElement;
+    if (focused && focused !== body && body.contains(focused)) {
+      focused.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  });
+  observer.observe(body);
+  return () => observer.disconnect();
+}
+
 function GlassModalContent({
   title,
   description,
@@ -135,10 +149,11 @@ function GlassModalContent({
               </Dialog.Close>
             </div>
             <div
+              ref={keepFocusVisible}
               role={bodyRegionLabel ? "region" : undefined}
               aria-label={bodyRegionLabel}
               tabIndex={0}
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground sm:p-6"
+              className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain p-4 wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground sm:p-6"
             >
               {children}
             </div>
