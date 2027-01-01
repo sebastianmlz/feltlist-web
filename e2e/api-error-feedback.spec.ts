@@ -1,7 +1,13 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 
-const HYDRATION_WARNING_PATTERN = /hydrat|did not match|mismatch/i;
-const GENERATE_ENDPOINT_PATTERN = "**/playlists/generate";
+import {
+  GENERATE_ENDPOINT_PATTERN,
+  createOfflineCoverDataUri,
+  expectNoOfflineDiagnostics,
+  fulfillCorsPreflight,
+  fulfillJson,
+  installOfflineGuard,
+} from "./support/offline";
 
 const EN_COPY = {
   composerRegion: "Prompt composer",
@@ -31,8 +37,7 @@ const EN_COPY = {
     notFound: "We could not reach the playlist service right now. Please try again shortly.",
     internalError:
       "Something went wrong on our side while building your playlist. Please try again in a moment.",
-    networkError:
-      "Could not connect to the service. Check your internet connection and try again.",
+    networkError: "Could not connect to the service. Check your internet connection and try again.",
     retryAction: "Try again",
     retryReady: "You can try again now.",
   },
@@ -55,17 +60,12 @@ const ES_COPY = {
   },
 } as const;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, X-Request-Id",
-  "Access-Control-Expose-Headers": "X-Request-Id, Retry-After",
-} as const;
+const SUNSET_COVER_URI = createOfflineCoverDataUri("Sunset", "#7c3aed");
 
 const COMPLETE_PLAYLIST_RESPONSE = {
   title: "Recovered Sunset Mix",
   moodSummary: "Warm indie pop and synthwave for a coastal drive.",
-  coverCollageUrls: ["https://e-cdns-images.dzcdn.net/images/cover/202/250x250.jpg"],
+  coverCollageUrls: [SUNSET_COVER_URI],
   totalDurationSec: 210,
   trackCount: 1,
   fulfillment: {
@@ -107,8 +107,8 @@ const COMPLETE_PLAYLIST_RESPONSE = {
       durationSec: 210,
       explicit: false,
       popularityRank: 390000,
-      coverUrl: "https://e-cdns-images.dzcdn.net/images/cover/202/250x250.jpg",
-      previewUrl: "https://cdns-preview.dzcdn.net/stream/202.mp3",
+      coverUrl: SUNSET_COVER_URI,
+      previewUrl: "https://preview.feltlist.test/202.mp3",
       previewSource: "deezer",
       externalUrl: "https://www.deezer.com/track/202",
       reason: "Warm synth melody for sunset driving.",
@@ -121,50 +121,6 @@ const MOBILE_VIEWPORTS = [
   { name: "mobile", width: 375, height: 812 },
   { name: "narrow mobile", width: 320, height: 568 },
 ] as const;
-
-interface Diagnostics {
-  consoleErrors: string[];
-  hydrationWarnings: string[];
-  pageErrors: string[];
-}
-
-function trackDiagnostics(page: Page): Diagnostics {
-  const diagnostics: Diagnostics = {
-    consoleErrors: [],
-    hydrationWarnings: [],
-    pageErrors: [],
-  };
-
-  page.on("pageerror", (error) => {
-    diagnostics.pageErrors.push(error.message);
-  });
-
-  page.on("console", (message) => {
-    const text = message.text();
-    const type = message.type();
-
-    if (type === "error") {
-      diagnostics.consoleErrors.push(text);
-    }
-
-    if ((type === "warning" || type === "error") && HYDRATION_WARNING_PATTERN.test(text)) {
-      diagnostics.hydrationWarnings.push(text);
-    }
-  });
-
-  return diagnostics;
-}
-
-function expectNoDiagnostics(
-  diagnostics: Diagnostics,
-  options: { allowNetworkConsoleErrors?: boolean } = {},
-): void {
-  expect(diagnostics.pageErrors, "Unexpected uncaught page errors").toEqual([]);
-  expect(diagnostics.hydrationWarnings, "Unexpected hydration warnings").toEqual([]);
-  if (!options.allowNetworkConsoleErrors) {
-    expect(diagnostics.consoleErrors, "Unexpected console errors").toEqual([]);
-  }
-}
 
 function getComposerLocators(page: Page, locale: "en" | "es" = "en") {
   const copy = locale === "en" ? EN_COPY : ES_COPY;
@@ -187,14 +143,6 @@ function getLanguageControls(page: Page, groupLabel: string) {
   };
 }
 
-async function fulfillCorsPreflight(route: Route): Promise<boolean> {
-  if (route.request().method() === "OPTIONS") {
-    await route.fulfill({ status: 204, headers: CORS_HEADERS });
-    return true;
-  }
-  return false;
-}
-
 async function fulfillErrorEnvelope(
   route: Route,
   options: {
@@ -204,25 +152,24 @@ async function fulfillErrorEnvelope(
     retryAfter?: number;
   },
 ): Promise<void> {
-  const headers: Record<string, string> = {
-    ...CORS_HEADERS,
-    "Content-Type": "application/json",
+  const extraHeaders: Record<string, string> = {
     "X-Request-Id": "e2e-req-011-error-feedback",
   };
   if (options.retryAfter !== undefined) {
-    headers["Retry-After"] = String(options.retryAfter);
+    extraHeaders["Retry-After"] = String(options.retryAfter);
   }
-  await route.fulfill({
-    status: options.status,
-    headers,
-    body: JSON.stringify({
+  await fulfillJson(
+    route,
+    options.status,
+    {
       error: {
         code: options.code,
         message: options.message ?? `Simulated ${options.code}`,
         requestId: "e2e-req-011-error-feedback",
       },
-    }),
-  });
+    },
+    extraHeaders,
+  );
 }
 
 async function expectNoHorizontalOverflow(page: Page, label: string): Promise<void> {
@@ -248,7 +195,7 @@ test.describe("011-api-error-feedback", () => {
   test("CA-1: renders distinct accessible error messages for backend error codes and network failure, and translates live on EN <-> ES", async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
 
     const scenarios: Array<{
       kind: "http" | "network";
@@ -397,13 +344,13 @@ test.describe("011-api-error-feedback", () => {
     await expect(composer.alert).toContainText(EN_COPY.errors.llmUnavailable);
     await expect(composer.textarea).toHaveValue(basePrompt);
 
-    expectNoDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
+    expectNoOfflineDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
   });
 
   test("CA-2 / CA-3: enforces 429 RATE_LIMITED Retry-After countdown, blocks submit/Enter while allowing prompt edits and EN -> ES switch, then recovers on retry", async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
     const sentPayloads: unknown[] = [];
     let postCount = 0;
 
@@ -422,14 +369,8 @@ test.describe("011-api-error-feedback", () => {
         return;
       }
 
-      await route.fulfill({
-        status: 200,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": "application/json",
-          "X-Request-Id": "e2e-req-011-retry-ok",
-        },
-        body: JSON.stringify(COMPLETE_PLAYLIST_RESPONSE),
+      await fulfillJson(route, 200, COMPLETE_PLAYLIST_RESPONSE, {
+        "X-Request-Id": "e2e-req-011-retry-ok",
       });
     });
 
@@ -495,17 +436,19 @@ test.describe("011-api-error-feedback", () => {
     await esRetryButton.click();
 
     await expect(esComposer.alert).toHaveCount(0);
-    await expect(esComposer.status).toContainText("Playlist lista: Recovered Sunset Mix (1 canciones)");
+    await expect(esComposer.status).toContainText(
+      "Playlist lista: Recovered Sunset Mix (1 canciones)",
+    );
     expect(postCount).toBe(2);
     expect(sentPayloads).toEqual([{ prompt: originalPrompt }, { prompt: editedPrompt }]);
 
-    expectNoDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
+    expectNoOfflineDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
   });
 
   test("CA-3: preserves prompt and clears non-cooldown error banner immediately on edit, example chip, or Try again", async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
     let callNumber = 0;
 
     await page.route(GENERATE_ENDPOINT_PATTERN, async (route) => {
@@ -536,14 +479,8 @@ test.describe("011-api-error-feedback", () => {
         return;
       }
 
-      await route.fulfill({
-        status: 200,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": "application/json",
-          "X-Request-Id": "e2e-req-011-ca3-ok",
-        },
-        body: JSON.stringify(COMPLETE_PLAYLIST_RESPONSE),
+      await fulfillJson(route, 200, COMPLETE_PLAYLIST_RESPONSE, {
+        "X-Request-Id": "e2e-req-011-ca3-ok",
       });
     });
 
@@ -579,13 +516,13 @@ test.describe("011-api-error-feedback", () => {
     await expect(composer.status).toContainText("Playlist ready: Recovered Sunset Mix (1 tracks)");
     expect(callNumber).toBe(4);
 
-    expectNoDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
+    expectNoOfflineDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
   });
 
   test('CA-4: keeps desktop (1280x800) idle above the fold and renders error banner cleanly in Dark/Light mode with reducedMotion: "reduce"', async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
 
     await page.route(GENERATE_ENDPOINT_PATTERN, async (route) => {
       if (await fulfillCorsPreflight(route)) return;
@@ -625,14 +562,14 @@ test.describe("011-api-error-feedback", () => {
     await expect(composer.alert).toBeVisible();
     await expectNoHorizontalOverflow(page, "desktop light error banner");
 
-    expectNoDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
+    expectNoOfflineDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
   });
 
   for (const viewport of MOBILE_VIEWPORTS) {
     test(`CA-4: renders error banner and retry control without horizontal overflow on ${viewport.name} (${viewport.width}x${viewport.height}) in Dark and Light mode`, async ({
       page,
     }) => {
-      const diagnostics = trackDiagnostics(page);
+      const diagnostics = await installOfflineGuard(page);
 
       await page.route(GENERATE_ENDPOINT_PATTERN, async (route) => {
         if (await fulfillCorsPreflight(route)) return;
@@ -670,7 +607,7 @@ test.describe("011-api-error-feedback", () => {
       expect(lightAlertBox.x + lightAlertBox.width).toBeLessThanOrEqual(viewport.width + 0.5);
       await expectNoHorizontalOverflow(page, `${viewport.name} light error banner`);
 
-      expectNoDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
+      expectNoOfflineDiagnostics(diagnostics, { allowNetworkConsoleErrors: true });
     });
   }
 });

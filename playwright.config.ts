@@ -1,9 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { API_URL } from "./e2e/support/api";
-
-const PORT = 3100;
-const BASE_URL = `http://localhost:${PORT}`;
+import { API_URL, BASE_URL, PORT } from "./e2e/support/api";
 
 export default defineConfig({
   testDir: "./e2e",

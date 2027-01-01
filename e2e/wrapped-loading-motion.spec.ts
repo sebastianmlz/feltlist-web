@@ -1,7 +1,13 @@
-import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const HYDRATION_WARNING_PATTERN = /hydrat|did not match|mismatch/i;
-const GENERATE_ENDPOINT_PATTERN = "**/playlists/generate";
+import {
+  GENERATE_ENDPOINT_PATTERN,
+  createOfflineCoverDataUri,
+  expectNoOfflineDiagnostics,
+  fulfillCorsPreflight,
+  fulfillJson,
+  installOfflineGuard,
+} from "./support/offline";
 
 const EN_COPY = {
   composerRegion: "Prompt composer",
@@ -39,18 +45,13 @@ const ES_COPY = {
   },
 } as const;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, X-Request-Id",
-  "Access-Control-Expose-Headers": "X-Request-Id, Retry-After",
-} as const;
+const STUDY_COVER_URI = createOfflineCoverDataUri("Study", "#1e40af");
 
 function createPlaylistResponse(overrides: { title?: string; trackCount?: number } = {}) {
   return {
     title: overrides.title ?? "Late Night Lofi Study",
     moodSummary: "Warm instrumental beats for deep focus.",
-    coverCollageUrls: ["https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg"],
+    coverCollageUrls: [STUDY_COVER_URI],
     totalDurationSec: 210,
     trackCount: overrides.trackCount ?? 1,
     fulfillment: {
@@ -92,8 +93,8 @@ function createPlaylistResponse(overrides: { title?: string; trackCount?: number
         durationSec: 210,
         explicit: false,
         popularityRank: 410000,
-        coverUrl: "https://e-cdns-images.dzcdn.net/images/cover/101/250x250.jpg",
-        previewUrl: "https://cdns-preview.dzcdn.net/stream/101.mp3",
+        coverUrl: STUDY_COVER_URI,
+        previewUrl: "https://preview.feltlist.test/101.mp3",
         previewSource: "deezer",
         externalUrl: "https://www.deezer.com/track/101",
         reason: "Relaxed instrumental beat for studying.",
@@ -107,50 +108,6 @@ const MOBILE_VIEWPORTS = [
   { name: "mobile", width: 375, height: 812 },
   { name: "narrow mobile", width: 320, height: 568 },
 ] as const;
-
-interface Diagnostics {
-  consoleErrors: string[];
-  hydrationWarnings: string[];
-  pageErrors: string[];
-}
-
-function trackDiagnostics(page: Page): Diagnostics {
-  const diagnostics: Diagnostics = {
-    consoleErrors: [],
-    hydrationWarnings: [],
-    pageErrors: [],
-  };
-
-  page.on("pageerror", (error) => {
-    diagnostics.pageErrors.push(error.message);
-  });
-
-  page.on("console", (message) => {
-    const text = message.text();
-    const type = message.type();
-
-    if (type === "error") {
-      diagnostics.consoleErrors.push(text);
-    }
-
-    if ((type === "warning" || type === "error") && HYDRATION_WARNING_PATTERN.test(text)) {
-      diagnostics.hydrationWarnings.push(text);
-    }
-  });
-
-  return diagnostics;
-}
-
-function expectNoDiagnostics(
-  diagnostics: Diagnostics,
-  options: { allowNetworkConsoleErrors?: boolean } = {},
-): void {
-  expect(diagnostics.pageErrors, "Unexpected uncaught page errors").toEqual([]);
-  expect(diagnostics.hydrationWarnings, "Unexpected hydration warnings").toEqual([]);
-  if (!options.allowNetworkConsoleErrors) {
-    expect(diagnostics.consoleErrors, "Unexpected console errors").toEqual([]);
-  }
-}
 
 function getComposerLocators(page: Page, locale: "en" | "es" = "en") {
   const copy = locale === "en" ? EN_COPY : ES_COPY;
@@ -176,14 +133,6 @@ function getLanguageControls(page: Page, groupLabel: string) {
   };
 }
 
-async function fulfillCorsPreflight(route: Route): Promise<boolean> {
-  if (route.request().method() === "OPTIONS") {
-    await route.fulfill({ status: 204, headers: CORS_HEADERS });
-    return true;
-  }
-  return false;
-}
-
 async function expectNoHorizontalOverflow(page: Page, label: string): Promise<void> {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -207,7 +156,7 @@ test.describe("010-wrapped-loading-motion", () => {
   test("CA-1 / CA-2: activates WrappedLoadingAura, morphs GlassActionButton blocking duplicates, rotates bilingual progress live on EN <-> ES, and announces readySummary on completion", async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
     let postCount = 0;
     let releaseResponse: () => void = () => {};
     const responseGate = new Promise<void>((resolve) => {
@@ -218,17 +167,12 @@ test.describe("010-wrapped-loading-motion", () => {
       if (await fulfillCorsPreflight(route)) return;
       postCount += 1;
       await responseGate;
-      await route.fulfill({
-        status: 200,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": "application/json",
-          "X-Request-Id": "010-wrapped-req-1",
-        },
-        body: JSON.stringify(
-          createPlaylistResponse({ title: "Late Night Lofi Study", trackCount: 6 }),
-        ),
-      });
+      await fulfillJson(
+        route,
+        200,
+        createPlaylistResponse({ title: "Late Night Lofi Study", trackCount: 6 }),
+        { "X-Request-Id": "010-wrapped-req-1" },
+      );
     });
 
     await page.goto("/");
@@ -291,13 +235,13 @@ test.describe("010-wrapped-loading-motion", () => {
     await expect(esComposer.cancelButton).toHaveCount(0);
     expect(postCount).toBe(1);
 
-    expectNoDiagnostics(diagnostics);
+    expectNoOfflineDiagnostics(diagnostics);
   });
 
   test("CA-3: Cancel button aborts in-flight request, returns focus to textarea preserving prompt, ignores late response, and allows immediate resubmission", async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
     let postCount = 0;
     const abortedRequests: string[] = [];
     let releaseFirstRequest: () => void = () => {};
@@ -318,30 +262,24 @@ test.describe("010-wrapped-loading-motion", () => {
       if (postCount === 1) {
         await firstRequestGate;
         try {
-          await route.fulfill({
-            status: 200,
-            headers: {
-              ...CORS_HEADERS,
-              "Content-Type": "application/json",
-              "X-Request-Id": "010-wrapped-stale-1",
-            },
-            body: JSON.stringify(createPlaylistResponse({ title: "Stale Mix", trackCount: 99 })),
-          });
+          await fulfillJson(
+            route,
+            200,
+            createPlaylistResponse({ title: "Stale Mix", trackCount: 99 }),
+            { "X-Request-Id": "010-wrapped-stale-1" },
+          );
         } catch {
           // Expected when Playwright closes the route after browser AbortController.abort().
         }
         return;
       }
 
-      await route.fulfill({
-        status: 200,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": "application/json",
-          "X-Request-Id": "010-wrapped-retry-2",
-        },
-        body: JSON.stringify(createPlaylistResponse({ title: "Second Wind Mix", trackCount: 4 })),
-      });
+      await fulfillJson(
+        route,
+        200,
+        createPlaylistResponse({ title: "Second Wind Mix", trackCount: 4 }),
+        { "X-Request-Id": "010-wrapped-retry-2" },
+      );
     });
 
     await page.goto("/");
@@ -376,13 +314,13 @@ test.describe("010-wrapped-loading-motion", () => {
     await expect(composer.aura).toHaveAttribute("data-wrapped-loading", "idle");
     expect(postCount).toBe(2);
 
-    expectNoDiagnostics(diagnostics);
+    expectNoOfflineDiagnostics(diagnostics);
   });
 
   test("CA-3: pressing Escape while focused inside the composer cancels the in-flight request and returns focus to textarea", async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
     let releaseRequest: () => void = () => {};
     const requestGate = new Promise<void>((resolve) => {
       releaseRequest = resolve;
@@ -392,16 +330,11 @@ test.describe("010-wrapped-loading-motion", () => {
       if (await fulfillCorsPreflight(route)) return;
       await requestGate;
       try {
-        await route.fulfill({
-          status: 200,
-          headers: {
-            ...CORS_HEADERS,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(
-            createPlaylistResponse({ title: "Should Be Ignored", trackCount: 3 }),
-          ),
-        });
+        await fulfillJson(
+          route,
+          200,
+          createPlaylistResponse({ title: "Should Be Ignored", trackCount: 3 }),
+        );
       } catch {
         // Expected when aborted before fulfillment.
       }
@@ -429,13 +362,13 @@ test.describe("010-wrapped-loading-motion", () => {
     await expect(composer.alert).toHaveCount(0);
 
     releaseRequest();
-    expectNoDiagnostics(diagnostics);
+    expectNoOfflineDiagnostics(diagnostics);
   });
 
   test('CA-4: respects reducedMotion: "reduce", keeps Hero above the fold in idle, and prevents horizontal overflow across Dark and Light modes during loading on desktop', async ({
     page,
   }) => {
-    const diagnostics = trackDiagnostics(page);
+    const diagnostics = await installOfflineGuard(page);
     let releaseRequest: () => void = () => {};
     const requestGate = new Promise<void>((resolve) => {
       releaseRequest = resolve;
@@ -445,14 +378,7 @@ test.describe("010-wrapped-loading-motion", () => {
       if (await fulfillCorsPreflight(route)) return;
       await requestGate;
       try {
-        await route.fulfill({
-          status: 200,
-          headers: {
-            ...CORS_HEADERS,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(createPlaylistResponse()),
-        });
+        await fulfillJson(route, 200, createPlaylistResponse());
       } catch {
         // Expected on cancel.
       }
@@ -495,14 +421,14 @@ test.describe("010-wrapped-loading-motion", () => {
     await expect(composer.aura).toHaveAttribute("data-wrapped-loading", "idle");
 
     releaseRequest();
-    expectNoDiagnostics(diagnostics);
+    expectNoOfflineDiagnostics(diagnostics);
   });
 
   for (const viewport of MOBILE_VIEWPORTS) {
     test(`CA-4: keeps WrappedLoadingAura and Cancel button free of horizontal overflow on ${viewport.name} (${viewport.width}x${viewport.height}) in Dark and Light modes during loading`, async ({
       page,
     }) => {
-      const diagnostics = trackDiagnostics(page);
+      const diagnostics = await installOfflineGuard(page);
       let releaseRequest: () => void = () => {};
       const requestGate = new Promise<void>((resolve) => {
         releaseRequest = resolve;
@@ -512,14 +438,7 @@ test.describe("010-wrapped-loading-motion", () => {
         if (await fulfillCorsPreflight(route)) return;
         await requestGate;
         try {
-          await route.fulfill({
-            status: 200,
-            headers: {
-              ...CORS_HEADERS,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(createPlaylistResponse()),
-          });
+          await fulfillJson(route, 200, createPlaylistResponse());
         } catch {
           // Expected on cancel.
         }
@@ -549,7 +468,7 @@ test.describe("010-wrapped-loading-motion", () => {
       await expect(composer.aura).toHaveAttribute("data-wrapped-loading", "idle");
 
       releaseRequest();
-      expectNoDiagnostics(diagnostics);
+      expectNoOfflineDiagnostics(diagnostics);
     });
   }
 });
