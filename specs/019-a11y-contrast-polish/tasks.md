@@ -18,7 +18,7 @@
   - `complejidad:` alta
   - Extender el escenario con audio simulado, playlist mixta, controles de rango y enlaces. Comprobar el ciclo antes y después de montar el reproductor, la restauración en ambos cierres y la reapertura sin POST. Resolver cualquier ocultación o pérdida de foco sin duplicar el gestor del diálogo.
 
-- [ ] **T3 — Medir y corregir el contraste en ambos temas**
+- [x] **T3 — Medir y corregir el contraste en ambos temas**
   - `cubre:` CA-5, CA-1, CA-3
   - `archivos:` `e2e/a11y-contrast.spec.ts`, `e2e/mvp-offline-flows.spec.ts`, `src/app/globals.css`, `src/components/ui/glass-button.tsx`
   - `complejidad:` alta
