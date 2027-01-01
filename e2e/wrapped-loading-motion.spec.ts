@@ -94,7 +94,7 @@ function createPlaylistResponse(overrides: { title?: string; trackCount?: number
         explicit: false,
         popularityRank: 410000,
         coverUrl: STUDY_COVER_URI,
-        previewUrl: "https://cdns-preview.dzcdn.net/stream/101.mp3",
+        previewUrl: "https://preview.feltlist.test/101.mp3",
         previewSource: "deezer",
         externalUrl: "https://www.deezer.com/track/101",
         reason: "Relaxed instrumental beat for studying.",

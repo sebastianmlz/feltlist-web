@@ -1,6 +1,6 @@
 import { expect, type Page, type Route } from "@playwright/test";
 
-import { API_URL } from "./api";
+import { API_URL, BASE_URL } from "./api";
 
 export const GENERATE_ENDPOINT_PATTERN = "**/playlists/generate";
 
@@ -17,7 +17,7 @@ const EXPECTED_NETWORK_CONSOLE_ERROR_PATTERN =
 
 const NON_NETWORK_SCHEMES = new Set(["data:", "blob:", "about:"]);
 const API_ORIGIN = new URL(API_URL).origin;
-const DEFAULT_FRONTEND_ORIGINS = ["http://localhost:3100", "http://127.0.0.1:3100"] as const;
+const FRONTEND_ORIGIN = new URL(BASE_URL).origin;
 
 export interface OfflineDiagnostics {
   consoleErrors: string[];
@@ -49,21 +49,6 @@ function normalizeOrigin(originOrUrl: string): string {
     return new URL(originOrUrl).origin;
   } catch {
     return originOrUrl.replace(/\/+$/, "");
-  }
-}
-
-function isLocalFrontendOrigin(origin: string): boolean {
-  if (origin === API_ORIGIN) {
-    return false;
-  }
-  try {
-    const parsed = new URL(origin);
-    return (
-      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
-      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
-    );
-  } catch {
-    return false;
   }
 }
 
@@ -108,7 +93,7 @@ export async function installOfflineGuard(
     externalRequests: [],
   };
 
-  const allowedOrigins = new Set<string>(DEFAULT_FRONTEND_ORIGINS);
+  const allowedOrigins = new Set([FRONTEND_ORIGIN]);
   for (const origin of options.allowedExternalOrigins ?? []) {
     allowedOrigins.add(normalizeOrigin(origin));
   }
@@ -152,15 +137,6 @@ export async function installOfflineGuard(
       diagnostics.externalRequests.push(url);
       await route.abort("blockedbyclient");
       return;
-    }
-
-    // Allow the active frontend app origin if running on a custom local port.
-    const currentPageUrl = page.url();
-    if (currentPageUrl.startsWith("http://") || currentPageUrl.startsWith("https://")) {
-      const currentOrigin = normalizeOrigin(currentPageUrl);
-      if (isLocalFrontendOrigin(currentOrigin)) {
-        allowedOrigins.add(currentOrigin);
-      }
     }
 
     if (

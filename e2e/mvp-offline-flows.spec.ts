@@ -1,4 +1,4 @@
-﻿import { expect, test, type Page, type Locator, type Route } from "@playwright/test";
+import { expect, test, type Page, type Locator, type Route } from "@playwright/test";
 import type { components } from "../src/lib/api/schema";
 import { API_URL } from "./support/api";
 import { mockPreviewAudio, readPreviewAudio } from "./support/audio";
@@ -111,6 +111,11 @@ async function openLanding(page: Page, respond: (route: Route, index: number) =>
   };
 }
 
+async function readUnreleasedAudio(page: Page) {
+  const instances = await readPreviewAudio(page);
+  return instances.filter(({ paused, src }) => !paused || src !== "");
+}
+
 async function checkAttribution(dialog: Locator, player: Locator) {
   const footer = dialog.getByRole("contentinfo", { name: "Music catalog attribution" });
   await footer.scrollIntoViewIfNeeded();
@@ -191,13 +196,13 @@ test("CA-2 / CA-1: generate from a chip, control previews and reopen the saved p
   await expect(player.getByText("Lap 1")).toBeVisible();
   await expect(player).toBeInViewport({ ratio: 0.99 });
   const firstAudio = { src: playlist.tracks[0]!.previewUrl, paused: false };
-  await expect.poll(() => readPreviewAudio(page)).toEqual([firstAudio]);
+  await expect.poll(() => readUnreleasedAudio(page)).toEqual([firstAudio]);
   await player.getByRole("button", { name: "Pause preview" }).click();
   await expect(first).toHaveAccessibleName(playLabel);
-  await expect.poll(() => readPreviewAudio(page)).toEqual([{ ...firstAudio, paused: true }]);
+  await expect.poll(() => readUnreleasedAudio(page)).toEqual([{ ...firstAudio, paused: true }]);
   await player.getByRole("button", { name: "Play preview" }).click();
   await expect(first).toHaveAccessibleName("Pause preview of Lap 1 by Daybreak");
-  await expect.poll(() => readPreviewAudio(page)).toEqual([firstAudio]);
+  await expect.poll(() => readUnreleasedAudio(page)).toEqual([firstAudio]);
   const next = player.getByRole("button", { name: "Next preview" });
   await next.click();
   await expect(first).toHaveAccessibleName(playLabel);
@@ -206,31 +211,41 @@ test("CA-2 / CA-1: generate from a chip, control previews and reopen the saved p
   );
   await expect(player.getByText("Lap 3")).toBeVisible();
   await expect(next).toBeDisabled();
-  const stopped = { src: "", paused: true };
   await expect
-    .poll(() => readPreviewAudio(page))
-    .toEqual([stopped, { src: playlist.tracks[2]!.previewUrl, paused: false }]);
+    .poll(() => readUnreleasedAudio(page))
+    .toEqual([{ src: playlist.tracks[2]!.previewUrl, paused: false }]);
   await checkAttribution(dialog, player);
   await close.click();
   await expect(dialog).toHaveCount(0);
-  await expect.poll(() => readPreviewAudio(page)).toEqual([stopped, stopped]);
-  for (const reload of [false, true]) {
+  await expect.poll(() => readUnreleasedAudio(page)).toEqual([]);
+  for (const [reload, dismiss] of [
+    [false, "Escape"],
+    [true, "backdrop"],
+  ] as const) {
     if (reload) await page.reload();
     await composer.getByRole("button", { name: /Open last playlist/ }).click();
     await expect(dialog).toBeVisible();
     await expect(rows).toHaveCount(4);
     await expect(first).toHaveAccessibleName(playLabel);
     await expect(player).toHaveCount(0);
-    expect(await readPreviewAudio(page)).toEqual(reload ? [] : [stopped, stopped]);
-    await close.click();
+    expect(await readUnreleasedAudio(page)).toEqual([]);
+    await first.click();
+    await expect.poll(() => readUnreleasedAudio(page)).toEqual([firstAudio]);
+    if (dismiss === "Escape") {
+      await page.keyboard.press("Escape");
+    } else {
+      const box = await dialog.boundingBox();
+      if (!box || box.x <= 0) throw new Error("No visible backdrop beside the playlist");
+      await page.mouse.click(box.x / 2, box.y + box.height / 2);
+    }
     await expect(dialog).toHaveCount(0);
+    await expect.poll(() => readUnreleasedAudio(page)).toEqual([]);
     expect(posts).toEqual([{ prompt }]);
   }
   expectNoOfflineDiagnostics(diagnostics);
 });
-test("CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playlist in light mode", async ({
-  page,
-}) => {
+
+async function checkErrorRecovery(page: Page) {
   const failures = [
     [422, "INSUFFICIENT_TRACKS"],
     [429, "RATE_LIMITED"],
@@ -261,6 +276,8 @@ test("CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playl
   await input.fill(original);
   await generate.click();
   await expect(alert).toContainText("We could not find enough matching tracks");
+  await checkWidth(html);
+  await checkWidth(alert);
   await expect(input).toHaveValue(original);
   await expect(retry).toHaveCount(0);
   await input.fill(revised);
@@ -268,6 +285,8 @@ test("CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playl
   await generate.click();
   await expect(alert).toContainText("Too many playlist requests");
   await expect(alert).toContainText("Try again in 2s");
+  await checkWidth(html);
+  await checkWidth(alert);
   await expect(generate).toBeDisabled();
   await expect(retry).toBeDisabled();
   await input.fill(edited);
@@ -283,6 +302,8 @@ test("CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playl
   await expect(html).toHaveAttribute("lang", "es");
   await expect(alert).toContainText("Hay demasiadas solicitudes");
   await expect(alert).toContainText("Intenta de nuevo en 1s");
+  await checkWidth(html);
+  await checkWidth(alert);
   const retryEs = alert.getByRole("button", { name: "Intentar de nuevo" });
   await expect(retryEs).toBeDisabled();
   const submitEs = page.getByRole("button", { name: "Generar", exact: true });
@@ -295,17 +316,24 @@ test("CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playl
   await page.clock.resume();
   await retryEs.click();
   await expect(alert).toContainText("La generación tardó más de lo esperado");
+  await checkWidth(html);
+  await checkWidth(alert);
   await expect(page.getByRole("textbox")).toHaveValue(edited);
   const theme = page.getByRole("button", { name: "Modo oscuro" });
   await expect(theme).toHaveAttribute("aria-pressed", "true");
   await theme.click();
   await expect(html).toHaveCSS("color-scheme", "light");
+  await checkWidth(html);
+  await checkWidth(alert);
   await retryEs.click();
   await expect(dialog).toBeVisible();
   const banner = dialog.getByRole("region", { name: "Resumen de la playlist" }).getByRole("status");
   await expect(banner).toBeVisible();
   await expect(banner).toContainText("Coincidencia parcial");
   await expect(banner).toContainText("Encontramos 1 canción menos de lo pedido");
+  await checkWidth(html);
+  await checkWidth(dialog);
+  await checkWidth(banner);
   const rows = dialog
     .getByRole("region", { name: "Canciones de la playlist" })
     .getByRole("listitem");
@@ -325,12 +353,13 @@ test("CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playl
   await expect(html).toHaveAttribute("lang", "es");
   await expect(html).toHaveCSS("color-scheme", "light");
   await expect(theme).toHaveAttribute("aria-pressed", "false");
+  await checkWidth(html);
   expect(posts).toEqual([original, revised, edited, edited].map((prompt) => ({ prompt })));
   expectNoOfflineDiagnostics(diagnostics, {
     allowedConsoleErrorPattern:
       /^Failed to load resource: the server responded with a status of (422|429|504)\b/,
   });
-});
+}
 
 async function checkWidth(locator: Locator) {
   await expect
@@ -343,6 +372,13 @@ for (const [width, height] of [
   [375, 812],
   [320, 568],
 ] as const) {
+  test(`CA-3 / CA-1: recover from 422, 429 and 504 in Spanish with a partial playlist in light mode at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await checkErrorRecovery(page);
+  });
+
   test(`CA-4 / CA-1: generate, play, scroll and close with reduced motion at ${width}x${height}`, async ({
     page,
   }) => {

@@ -12,12 +12,12 @@
 | Ronda | Auditor | Hallazgos | Tomados | Notas |
 | --- | --- | :-: | :-: | --- |
 | Spec | pendiente | 0 | 0 | |
-| Rama | pendiente | 0 | 0 | |
+| Rama | `claude-sonnet-5-5` `low` | 4 | 4 | Se verificó el cierre con Escape y clic en el fondo durante la reproducción, se amplió la recuperación de errores a ambos tamaños móviles, se compartió el origen exacto de la app y se quitó el BOM conservando los imports usados y los diagnósticos de red. |
 
 ## Observaciones del evaluador
 
 | Tarea | Observación | ¿Se tomó? |
 | --- | --- | :-: |
-| T1 | `e2e/support/offline.ts`: `DEFAULT_FRONTEND_ORIGINS` fija puerto `3100` en literal -> propuesta: compartir `BASE_URL` o `PORT` desde `e2e/support/api.ts` para evitar desincronización con `playwright.config.ts` | no |
-| T1 | `e2e/wrapped-loading-motion.spec.ts` y `e2e/api-error-feedback.spec.ts`: `previewUrl` conserva URLs `dzcdn.net` en el DTO aunque no se reproducen -> propuesta: usar URLs sintéticas offline si alguna vez se reutilizan con audio | no |
-| T2 | `e2e/mvp-offline-flows.spec.ts` (212–224) espera dos instancias de Audio. El evaluador propone comprobar que haya una única fuente activa y que todas se liberen al cerrar, sin fijar el número de instancias. | no |
+| T1 | Playwright y el guardia usan `BASE_URL` de `e2e/support/api.ts`. El guardia dejó de añadir orígenes según la URL de la página. Coincide con el tercer hallazgo de la auditoría. | sí |
+| T1 | Las pruebas de carga y errores usan URL ficticias de `preview.feltlist.test` para las previews. | sí |
+| T2 | Ajuste 6 en `e2e/mvp-offline-flows.spec.ts`. Se comprueban la URL y el estado de pausa de la única fuente en uso y la liberación de todas las fuentes al cerrar y reabrir con y sin recarga, sin depender del número ni del orden de las instancias de Audio. | sí |

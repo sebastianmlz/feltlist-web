@@ -108,7 +108,7 @@ const COMPLETE_PLAYLIST_RESPONSE = {
       explicit: false,
       popularityRank: 390000,
       coverUrl: SUNSET_COVER_URI,
-      previewUrl: "https://cdns-preview.dzcdn.net/stream/202.mp3",
+      previewUrl: "https://preview.feltlist.test/202.mp3",
       previewSource: "deezer",
       externalUrl: "https://www.deezer.com/track/202",
       reason: "Warm synth melody for sunset driving.",
