@@ -6,7 +6,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Recorrer la página y el compositor con teclado**
+- [x] **T1 — Recorrer la página y el compositor con teclado**
   - `cubre:` CA-1, CA-2
   - `archivos:` `e2e/a11y-keyboard.spec.ts`, `src/components/playlist/prompt-composer.tsx`, `src/components/landing/cover-deck.tsx`, `src/components/ui/glass-surface.tsx`
   - `complejidad:` media

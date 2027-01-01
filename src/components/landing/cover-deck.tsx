@@ -756,6 +756,7 @@ export function CoverDeck({
         </div>
 
         <motion.div
+          tabIndex={-1}
           drag={canCycle && !prefersReducedMotion ? "x" : false}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.85}
@@ -785,7 +786,7 @@ export function CoverDeck({
             onClick={handleFrontClick}
             onKeyDown={handleFrontKeyDown}
             className={cn(
-              "group relative block size-full rounded-2xl text-left",
+              "group relative block size-full scroll-my-3 rounded-2xl text-left",
               "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
             )}
           >

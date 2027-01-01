@@ -120,6 +120,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
           )}
         >
           <form
+            className="scroll-my-6"
             onSubmit={(event) => {
               event.preventDefault();
               if (submitBlocked) return;
@@ -147,6 +148,10 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
               placeholder={composer.placeholder}
               aria-invalid={invalid}
               aria-describedby={`${guidanceId} ${countId}`}
+              onFocus={(event) => {
+                // The focus ring surrounds the whole Glass card, beyond the text caret.
+                event.currentTarget.form?.scrollIntoView?.({ block: "nearest" });
+              }}
               onChange={(event) => editPrompt(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (
@@ -281,7 +286,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
               type="button"
               disabled={loading}
               onClick={() => selectExample(t(promptKey))}
-              className="min-h-9 cursor-pointer touch-manipulation rounded-full border border-(--glass-border)! px-3 text-xs font-medium hover:border-felt-blue! hover:bg-felt-blue/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-safe:transition-colors"
+              className="min-h-9 scroll-my-2 cursor-pointer touch-manipulation rounded-full border border-(--glass-border)! px-3 text-xs font-medium hover:border-felt-blue! hover:bg-felt-blue/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-safe:transition-colors"
             >
               {t(labelKey)}
             </button>

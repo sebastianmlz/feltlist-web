@@ -2,12 +2,12 @@
 
 ## Tareas
 
-| Tarea | Implementador | Rechazos | Escalamiento | Notas                   |
-| ----- | ------------- | :------: | ------------ | ----------------------- |
-| T1    | —             |    —     | —            | Pendiente · CA-1 y CA-2 |
-| T2    | —             |    —     | —            | Pendiente · CA-3 y CA-4 |
-| T3    | —             |    —     | —            | Pendiente · CA-5        |
-| T4    | —             |    —     | —            | Pendiente · CA-6        |
+| Tarea | Implementador              | Rechazos | Escalamiento | Notas                                                                         |
+| ----- | -------------------------- | :------: | ------------ | ----------------------------------------------------------------------------- |
+| T1    | Codex gpt-6.3-astra medium |    0     | Ninguno      | CA-1 y CA-2 aprobados. Lint, typecheck, Vitest y Playwright (97/97) en verde. |
+| T2    | —                          |    —     | —            | Pendiente · CA-3 y CA-4                                                       |
+| T3    | —                          |    —     | —            | Pendiente · CA-5                                                              |
+| T4    | —                          |    —     | —            | Pendiente · CA-6                                                              |
 
 ## Evidencia de contraste
 
@@ -19,11 +19,11 @@ Registrar una fila por combinación medida, con el peor caso de cada superficie 
 
 ## Recorridos
 
-| Escenario                                                  | Tema, idioma y viewport | Evidencia | Resultado |
-| ---------------------------------------------------------- | ----------------------- | --------- | --------- |
-| Teclado, cancelación y errores                             | —                       | —         | Pendiente |
-| Diálogo, reproducción y reapertura                         | —                       | —         | Pendiente |
-| Movimiento normal, reducido inicial y cambio durante carga | —                       | —         | Pendiente |
+| Escenario                                                  | Tema, idioma y viewport                                           | Evidencia                                                                                                                                                | Resultado                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Teclado, cancelación y errores                             | Oscuro/en y claro/es. 1280×800 normal, 375×812 y 320×568 reducido | `a11y-keyboard.spec.ts` en Chromium. Foco recortado y parada extra de Motion. Compilación local con fuentes Geist simuladas y tráfico externo bloqueado. | 5/12 antes, 12/12 después |
+| Diálogo, reproducción y reapertura                         | —                                                                 | —                                                                                                                                                        | Pendiente                 |
+| Movimiento normal, reducido inicial y cambio durante carga | —                                                                 | —                                                                                                                                                        | Pendiente                 |
 
 ## Auditorías
 
@@ -34,5 +34,6 @@ Registrar una fila por combinación medida, con el peor caso de cada superficie 
 
 ## Observaciones del evaluador
 
-| Tarea | Observación | ¿Se tomó? |
-| ----- | ----------- | :-------: |
+| Tarea | Observación                                                                                                                                                    |      ¿Se tomó?      |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----------------: |
+| T1    | `e2e/a11y-keyboard.spec.ts` comprueba la edición tras 503 y la desaparición del reintento tras 422. Se propone probar la edición con teclado también tras 422. | Pendiente de Gate 2 |
