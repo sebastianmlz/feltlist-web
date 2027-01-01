@@ -139,3 +139,66 @@ it.each(["close", "replace", "unmount"])("releases a pending preview on %s", asy
   if (reason !== "unmount")
     expect(result.current).toMatchObject({ status: "idle", activeTrack: null });
 });
+
+it("skips unavailable tracks without wrapping and retains independent sound controls", async () => {
+  const { result } = setup();
+  act(() => {
+    result.current.setVolume(-1);
+    result.current.setMuted(true);
+  });
+  await act(async () => result.current.next());
+  expect(audio()).toMatchObject({ volume: 0, muted: true, src: first.previewUrl });
+  act(() => result.current.setVolume(2));
+  expect(audio().volume).toBe(1);
+  act(() => result.current.setVolume(0.4));
+  await act(async () => result.current.next());
+  expect(audio()).toMatchObject({ src: last.previewUrl, volume: 0.4, muted: true });
+  act(() => {
+    result.current.next();
+    result.current.setMuted(false);
+  });
+  expect(instances).toHaveLength(2);
+  expect(audio()).toMatchObject({ volume: 0.4, muted: false });
+  act(() => result.current.stop());
+  expect(result.current).toMatchObject({ status: "idle", volume: 1, muted: false });
+});
+
+it("limits short previews, clamps seek and resets at the end", async () => {
+  const { result } = setup();
+  await act(async () => result.current.play(first));
+  audio().duration = 12;
+  audio().currentTime = 4;
+  act(() => audio().emit("durationchange"));
+  expect(result.current).toMatchObject({ duration: 12, position: 4 });
+  act(() => result.current.seek(-1));
+  expect(audio().currentTime).toBe(0);
+  act(() => result.current.seek(45));
+  expect(result.current).toMatchObject({ status: "ended", position: 0 });
+  expect(audio().pause).toHaveBeenCalled();
+  await act(async () => result.current.play(first));
+  act(() => audio().emit("ended"));
+  expect(result.current.status).toBe("ended");
+});
+
+it("schedules a 30s cutoff against media time and cancels it on pause and close", async () => {
+  vi.useFakeTimers();
+  const { result, rerender } = setup();
+  await act(async () => result.current.play(first));
+  audio().duration = 100;
+  act(() => audio().emit("durationchange"));
+  expect(result.current.duration).toBe(30);
+  act(() => result.current.seek(29));
+  expect(audio().currentTime).toBe(29);
+  act(() => vi.advanceTimersByTime(1000));
+  expect(result.current.status).toBe("playing");
+  act(() => result.current.pause());
+  expect(vi.getTimerCount()).toBe(0);
+  await act(async () => result.current.play(first));
+  audio().currentTime = 30;
+  act(() => vi.advanceTimersByTime(1000));
+  expect(result.current.status).toBe("ended");
+  expect(audio().pause).toHaveBeenCalledTimes(2);
+  await act(async () => result.current.play(first));
+  rerender({ list: tracks, open: false });
+  expect(vi.getTimerCount()).toBe(0);
+});

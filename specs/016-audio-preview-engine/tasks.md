@@ -12,7 +12,7 @@ Archivos de ambas tareas en `src/components/playlist/`.
   - `archivos:` use-audio-preview.ts, use-audio-preview.test.ts
   - `complejidad:` alta
   - Aislar cambios de pista, errores y cierres durante la carga.
-- [ ] **T2 — Navegación y controles**
+- [x] **T2 — Navegación y controles**
   - `cubre:` CA-2, CA-3, CA-5
   - `archivos:` use-audio-preview.ts, use-audio-preview.test.ts
   - `complejidad:` media
