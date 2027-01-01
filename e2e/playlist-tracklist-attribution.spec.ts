@@ -1,3 +1,4 @@
+import { mockPreviewAudio } from "./support/audio";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 
 const HYDRATION_WARNING_PATTERN = /hydrat|did not match|mismatch/i;
@@ -275,6 +276,9 @@ async function expectTabularNums(locator: Locator, label: string): Promise<void>
 }
 
 test.describe("015-playlist-tracklist-attribution", () => {
+  test.beforeEach(async ({ page }) => {
+    await mockPreviewAudio(page);
+  });
   test("CA-1: renders mixed tracks with valid, null, and 404 covers, metadata, tabular-nums duration, explicit badge, optional reason, and safe external links", async ({
     page,
   }) => {
@@ -763,7 +767,11 @@ test.describe("015-playlist-tracklist-attribution", () => {
     await playButton.focus();
     await expect(playButton).toBeFocused();
     await page.keyboard.press("Enter");
+    const player = dialog.getByRole("region", { name: "Preview player" });
+    await expect(player.getByText("Glass Horizon")).toBeVisible();
+    await expect(player.getByRole("button", { name: "Next preview" })).toBeDisabled();
     await page.keyboard.press("Space");
+    await expect(player.getByRole("button", { name: "Play preview" })).toBeVisible();
     await expect(playButton).toHaveAttribute("aria-pressed", "false");
 
     await page.keyboard.press("Tab");
@@ -810,6 +818,12 @@ test.describe("015-playlist-tracklist-attribution", () => {
     await expect(esPlayButton).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(esExternalLink).toBeFocused();
+    await esPlayButton.press("Enter");
+    await expect(
+      dialog
+        .getByRole("region", { name: "Reproductor de avances" })
+        .getByRole("button", { name: "Pausar avance" }),
+    ).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -891,6 +905,37 @@ test.describe("015-playlist-tracklist-attribution", () => {
       await expect(tracklistRegion).toBeVisible();
       await expect(tracklistRegion.getByRole("list").getByRole("listitem")).toHaveCount(12);
 
+      const first = tracklistRegion.getByRole("button", {
+        name: /Play 30-second preview of An Extraordinarily/,
+      });
+      await first.click();
+      const player = dialog.getByRole("region", { name: "Preview player" });
+      await expect(player).toBeInViewport({ ratio: 0.99 });
+      const pinned = await player.boundingBox();
+      await player.getByRole("button", { name: "Pause preview" }).press("Space");
+      await expect(first).toHaveAttribute("aria-pressed", "false");
+      await player.getByRole("button", { name: "Play preview" }).press("Enter");
+      const position = player.getByRole("slider", { name: "Preview position" });
+      await position.press("PageUp");
+      await expect(position).toHaveValue("3");
+      await expect(player.getByText("0:03")).toBeVisible();
+      const volume = player.getByRole("slider", { name: "Volume" });
+      await volume.press("ArrowLeft");
+      await player.getByRole("button", { name: "Mute", exact: true }).press("Space");
+      await tracklistRegion
+        .getByRole("button", { name: /Play 30-second preview of Nocturne Session Track 3 / })
+        .click();
+      await player.getByRole("button", { name: "Next preview" }).press("Enter");
+      await expect(player.getByText("Nocturne Session Track 5")).toBeVisible();
+      await expect(
+        tracklistRegion.getByRole("button", { name: /Pause .*Nocturne Session Track 5 / }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(volume).toHaveValue("99");
+      await expect(player.getByRole("button", { name: "Unmute" })).toBeVisible();
+      await expect(position).toHaveValue("0");
+      await tracklistRegion.evaluate((el) => {
+        el.scrollTop = 0;
+      });
       // Verify internal scroll works and does not overflow horizontally.
       const scrollMetrics = await tracklistRegion.evaluate((el) => {
         const before = el.scrollTop;
@@ -931,6 +976,10 @@ test.describe("015-playlist-tracklist-attribution", () => {
       await expect(attributionFooter).toContainText("Deezer");
       await expect(attributionFooter).toContainText(ITUNES_LITERAL_NOTICE);
 
+      await expect(attributionFooter).toBeInViewport();
+      await expect(player).toBeInViewport({ ratio: 0.99 });
+      expect((await player.boundingBox())?.y).toBeCloseTo(pinned!.y, 0);
+      expect(await player.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await expectNoHorizontalOverflow(page, `${viewport.name} tracklist modal`);
 
       await page.keyboard.press("Escape");

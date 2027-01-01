@@ -6,9 +6,13 @@ import { GlassModal } from "@/components/ui/glass";
 import type { GeneratePlaylistResponse, PlaylistTrack } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
+import { MiniPlayer } from "./mini-player";
+import { useAudioPreview } from "./use-audio-preview";
 import { PlaylistHeader } from "./playlist-header";
 import { usePlaylist } from "./playlist-provider";
 import { PlaylistTracklist } from "./playlist-tracklist";
+
+const emptyTracks: readonly PlaylistTrack[] = [];
 
 export interface PlaylistModalProps {
   renderHeader?: (playlist: GeneratePlaylistResponse) => ReactNode;
@@ -37,6 +41,9 @@ export function PlaylistModal({
   const { messages } = useI18n();
   const { modal } = messages;
 
+  const player = useAudioPreview(playlist?.tracks ?? emptyTracks, isModalOpen);
+  const running = player.status === "playing" || player.status === "loading";
+
   if (!playlist) return null;
 
   return (
@@ -44,6 +51,7 @@ export function PlaylistModal({
       open={isModalOpen}
       onOpenChange={(open) => {
         if (open) return;
+        player.stop();
         onBeforeClose?.();
         closeModal();
       }}
@@ -64,7 +72,13 @@ export function PlaylistModal({
               />
             )
       }
-      footer={renderFooter?.(playlist)}
+      footer={
+        renderFooter ? (
+          renderFooter(playlist)
+        ) : player.activeTrack ? (
+          <MiniPlayer player={player} tracks={playlist.tracks} />
+        ) : null
+      }
       finalFocus={() => {
         // Base UI can suppress focus on outside press. Wait for React to commit the remounted button.
         queueMicrotask(() => {
@@ -83,9 +97,9 @@ export function PlaylistModal({
         <PlaylistTracklist
           tracks={playlist.tracks}
           attribution={playlist.attribution}
-          activeTrackId={activeTrackId}
-          isPlaying={isPlaying}
-          onToggleTrack={onToggleTrack}
+          activeTrackId={onToggleTrack ? activeTrackId : player.activeTrack?.deezerTrackId}
+          isPlaying={onToggleTrack ? isPlaying : running}
+          onToggleTrack={onToggleTrack ?? player.toggle}
         />
       )}
     </GlassModal>

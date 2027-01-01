@@ -341,8 +341,7 @@ function renderPlaylistModal(options: HarnessOptions = {}) {
 
   return {
     ...rendered,
-    rerenderModal: (modalProps?: PlaylistModalProps) =>
-      rendered.rerender(renderTree(modalProps)),
+    rerenderModal: (modalProps?: PlaylistModalProps) => rendered.rerender(renderTree(modalProps)),
     user,
     client,
     generatePlaylist,
@@ -381,6 +380,7 @@ afterEach(() => {
   mockedPlaylistOverride = null;
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   resetGlassCapabilitiesCache();
   if (originalMatchMediaDescriptor) {
     Object.defineProperty(window, "matchMedia", originalMatchMediaDescriptor);
@@ -392,6 +392,51 @@ afterEach(() => {
 });
 
 describe("PlaylistModal", () => {
+  it.each(["button", "escape", "backdrop"])(
+    "stops a pending preview on %s dismissal and reopens idle",
+    async (method) => {
+      const pending = createDeferred<void>();
+      const pause = vi.fn();
+      const removeAttribute = vi.fn();
+      vi.stubGlobal(
+        "Audio",
+        class extends EventTarget {
+          play = () => pending.promise;
+          pause = pause;
+          removeAttribute = removeAttribute;
+          load = vi.fn();
+        },
+      );
+      const { user, generatePlaylist } = renderPlaylistModal({ withComposer: true });
+      generatePlaylist.mockResolvedValueOnce(createPlaylistFixture());
+      await user.click(screen.getByRole("textbox", { name: dictionaries.en.composer.inputLabel }));
+      await user.paste("A bright playlist for a morning run");
+      await user.click(screen.getByRole("button", { name: dictionaries.en.composer.submitLabel }));
+      await user.click(
+        await screen.findByRole("button", { name: /Play 30-second preview of Sunlit Pace/ }),
+      );
+      const player = { name: dictionaries.en.modal.playerRegionLabel };
+      expect(within(screen.getByRole("region", player)).getByRole("status").textContent).toContain(
+        "Loading",
+      );
+      if (method === "escape") await user.keyboard("{Escape}");
+      else
+        await user.click(
+          method === "button"
+            ? screen.getByRole("button", { name: dictionaries.en.modal.closeLabel })
+            : findBackdropElement(),
+        );
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(pause).toHaveBeenCalledOnce();
+      expect(removeAttribute).toHaveBeenCalledWith("src");
+      await user.click(getReopenButton());
+      await screen.findByRole("dialog");
+      await act(async () => pending.resolve());
+      expect(screen.queryByRole("region", player)).toBeNull();
+      expect(generatePlaylist).toHaveBeenCalledOnce();
+    },
+  );
+
   it("CA-1: renders no dialog in idle or loading state and keeps Escape cancelling in PromptComposer", async () => {
     const deferred = createDeferred<GeneratePlaylistResponse>();
     const { user, generatePlaylist, getPlaylistState } = renderPlaylistModal({
@@ -896,9 +941,7 @@ describe("PlaylistModal", () => {
     });
 
     const banner = within(headerRegion).getByRole("status");
-    expect(
-      within(banner).getByText(dictionaries.en.modal.header.partialBannerTitle),
-    ).toBeTruthy();
+    expect(within(banner).getByText(dictionaries.en.modal.header.partialBannerTitle)).toBeTruthy();
     expect(
       within(banner).getByText(
         translate("en", "modal.header.partialInsufficientTracks", { count: 3 }),
@@ -911,7 +954,9 @@ describe("PlaylistModal", () => {
       expect(within(tracklistRegion).getByText(track.title)).toBeTruthy();
     }
 
-    await user.click(within(dialog).getByRole("button", { name: dictionaries.en.modal.closeLabel }));
+    await user.click(
+      within(dialog).getByRole("button", { name: dictionaries.en.modal.closeLabel }),
+    );
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
@@ -1423,9 +1468,7 @@ describe("PlaylistModal", () => {
 
     expect(within(rows[1]!).getByText(noPreviewTrack.title)).toBeTruthy();
     expect(within(rows[1]!).queryByRole("button")).toBeNull();
-    expect(
-      within(rows[1]!).getByText(dictionaries.en.modal.tracklist.noPreviewBadge),
-    ).toBeTruthy();
+    expect(within(rows[1]!).getByText(dictionaries.en.modal.tracklist.noPreviewBadge)).toBeTruthy();
     expect(
       within(rows[1]!).getByText(
         translate("en", "modal.tracklist.noPreviewAriaLabel", {
