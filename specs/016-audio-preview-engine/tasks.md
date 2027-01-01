@@ -7,7 +7,7 @@
 
 Archivos de ambas tareas en `src/components/playlist/`.
 
-- [ ] **T1 — Ciclo de reproducción y limpieza**
+- [x] **T1 — Ciclo de reproducción y limpieza**
   - `cubre:` CA-1, CA-4, CA-5
   - `archivos:` use-audio-preview.ts, use-audio-preview.test.ts
   - `complejidad:` alta
