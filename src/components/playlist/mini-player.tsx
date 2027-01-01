@@ -1,0 +1,113 @@
+"use client";
+
+import { Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
+import type { PlaylistTrack } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import {
+  formatTrackDuration,
+  hasTrackPreview,
+  normalizeTrackCoverUrl,
+} from "./playlist-tracklist-utils";
+import { TrackCover } from "./track-row";
+import type { useAudioPreview } from "./use-audio-preview";
+
+interface MiniPlayerProps {
+  player: ReturnType<typeof useAudioPreview>;
+  tracks: readonly PlaylistTrack[];
+}
+
+const iconButton =
+  "grid size-10 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-40";
+const range =
+  "h-8 min-w-0 cursor-pointer accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-50";
+
+export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
+  const { messages, t } = useI18n();
+  const labels = messages.modal.player;
+  const { activeTrack: track, status, position, duration, volume, muted } = player;
+  if (!track) return null;
+  const cover = normalizeTrackCoverUrl(track.coverUrl);
+  const running = status === "playing" || status === "loading";
+  const Toggle = running ? Pause : Play;
+  const Sound = muted || volume === 0 ? VolumeX : Volume2;
+  const elapsed = formatTrackDuration(Math.floor(position));
+  const total = formatTrackDuration(duration);
+  const hasNext = tracks.slice(tracks.indexOf(track) + 1).some(hasTrackPreview);
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-foreground md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)_auto] md:gap-x-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <TrackCover key={cover} coverUrl={cover} />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold" title={track.title}>
+            {track.title}
+          </p>
+          <p className="truncate text-xs text-foreground/80" title={track.artist}>
+            {track.artist}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          className="grid size-11 cursor-pointer place-items-center rounded-full bg-felt-green text-black hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          aria-label={running ? labels.pause : labels.play}
+          onClick={() => player.toggle(track)}
+        >
+          <Toggle aria-hidden="true" className="size-5 fill-current" />
+        </button>
+        <button
+          type="button"
+          className={iconButton}
+          disabled={!hasNext}
+          aria-label={labels.next}
+          onClick={player.next}
+        >
+          <SkipForward aria-hidden="true" className="size-4 fill-current" />
+        </button>
+      </div>
+      <div className="flex min-w-0 items-center gap-2 font-mono text-xs tabular-nums">
+        <span>{elapsed}</span>
+        <input
+          type="range"
+          className={`${range} flex-1`}
+          aria-label={labels.position}
+          aria-valuetext={t("modal.player.time", { elapsed, total })}
+          max={duration}
+          step={0.1}
+          value={position}
+          disabled={status === "ended" || status === "error" || status === "loading"}
+          onChange={(event) => player.seek(event.currentTarget.valueAsNumber)}
+        />
+        <span>{total}</span>
+      </div>
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          className={iconButton}
+          aria-label={muted ? labels.unmute : labels.mute}
+          onClick={() => player.setMuted(!muted)}
+        >
+          <Sound aria-hidden="true" className="size-4" />
+        </button>
+        <input
+          type="range"
+          className={`${range} w-14 sm:w-20`}
+          aria-label={labels.volume}
+          aria-valuetext={`${Math.round(volume * 100)}%`}
+          value={Math.round(volume * 100)}
+          onChange={(event) => player.setVolume(event.currentTarget.valueAsNumber / 100)}
+        />
+      </div>
+      {status === "loading" && (
+        <span role="status" className="sr-only">
+          {labels.loading}
+        </span>
+      )}
+      {status === "error" && (
+        <p role="alert" className="col-span-full text-sm">
+          {labels.error}
+        </p>
+      )}
+    </div>
+  );
+}

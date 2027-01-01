@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Construir el mini-reproductor accesible**
+- [x] **T1 — Construir el mini-reproductor accesible**
   - `cubre:` CA-1 a CA-4 a nivel de componente
   - `archivos:` src/components/playlist/mini-player.tsx, src/components/playlist/mini-player.test.tsx, src/components/playlist/track-row.tsx, src/lib/i18n/dictionaries.ts
   - `complejidad:` media

@@ -24,7 +24,7 @@ export interface TrackRowProps {
   className?: string;
 }
 
-function TrackCover({ coverUrl }: { coverUrl: string | null }) {
+export function TrackCover({ coverUrl }: { coverUrl: string | null }) {
   const [failed, setFailed] = useState(false);
 
   return (

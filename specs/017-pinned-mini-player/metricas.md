@@ -2,10 +2,10 @@
 
 ## Tareas
 
-| Tarea | Implementador | Rechazos | Escalamiento | Notas     |
-| ----- | ------------- | -------- | ------------ | --------- |
-| T1    | Codex         | —        | —            | Pendiente |
-| T2    | Codex         | —        | —            | Pendiente |
+| Tarea | Implementador | Rechazos | Escalamiento | Notas                                                                 |
+| ----- | ------------- | -------- | ------------ | --------------------------------------------------------------------- |
+| T1    | Codex         | —        | —            | 3 pruebas de componente, ESLint de los archivos y typecheck en verde. |
+| T2    | Codex         | —        | —            | Pendiente                                                             |
 
 ## Auditorías
 
