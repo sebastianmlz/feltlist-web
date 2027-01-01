@@ -5,7 +5,7 @@
 
 ## Tareas
 
-- [ ] **T1 — Add shared offline network guard and remove external cover URLs from existing E2E suites**
+- [x] **T1 — Add shared offline network guard and remove external cover URLs from existing E2E suites**
   - `cubre:` CA-1, CA-4
   - `archivos:` `e2e/support/offline.ts`, `e2e/wrapped-loading-motion.spec.ts`, `e2e/api-error-feedback.spec.ts`
   - `complejidad:` baja
