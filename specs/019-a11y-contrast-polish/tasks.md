@@ -24,7 +24,7 @@
   - `complejidad:` alta
   - Automatizar los pares deterministas de la página y reutilizar los estados simulados del flujo completo para medir alertas, diálogo y reproductor. Ajustar los tokens o usos funcionales que fallen. Documentar las mediciones renderizadas de Glass y Wrapped en la bitácora de la tarea.
 
-- [ ] **T4 — Comprobar movimiento reducido al inicio y durante la carga**
+- [x] **T4 — Comprobar movimiento reducido al inicio y durante la carga**
   - `cubre:` CA-6, CA-2, CA-3
   - `archivos:` `e2e/wrapped-loading-motion.spec.ts`, `e2e/mvp-offline-flows.spec.ts`, `src/components/playlist/wrapped-loading-aura.tsx`, `src/components/ui/glass-button.tsx`
   - `complejidad:` media

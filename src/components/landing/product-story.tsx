@@ -73,7 +73,8 @@ export function ProductStory({ className }: ProductStoryProps = {}) {
         <div className="divide-y">
           {PRODUCT_STORY_ITEMS.map(({ id, step, accent, titleKey, bodyKey }) => (
             <motion.article
-              key={id}
+              // Motion reads initial only on mount. Observation becomes available after hydration.
+              key={`${id}-${reveal}`}
               initial={reveal ? { opacity: 0.7, y: 12 } : false}
               whileInView={reveal ? { opacity: 1, y: 0 } : undefined}
               viewport={{ once: true, amount: "some" }}

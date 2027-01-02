@@ -426,6 +426,160 @@ for (const [width, height] of [
   });
 }
 
+// Start before the action so even the first opening and last closing frames count.
+async function observeMotion(page: Page, selector: string) {
+  const observer = await page.evaluateHandle((selector) => {
+    let frames = 0;
+    let transformed = false;
+    const initialX = new WeakMap<Element, number>();
+    let movedRight = false;
+    let faded = false;
+    let animating = false;
+    let id: number;
+    function sample() {
+      const nodes = document.querySelectorAll(selector);
+      if (nodes.length) frames++;
+      for (const node of nodes) {
+        const style = getComputedStyle(node);
+        const matrix = new DOMMatrix(style.transform === "none" ? undefined : style.transform);
+        transformed ||= !matrix.isIdentity;
+        const startX = initialX.get(node);
+        if (startX === undefined) initialX.set(node, matrix.m41);
+        else movedRight ||= matrix.m41 > startX;
+        faded ||= Number(style.opacity) < 1;
+        animating ||= node.getAnimations().some((a) => a.playState === "running");
+      }
+      id = requestAnimationFrame(sample);
+    }
+    sample();
+    return () => {
+      cancelAnimationFrame(id);
+      return { frames, transformed, movedRight, faded, animating };
+    };
+  }, selector);
+  return async () => {
+    const result = await observer.evaluate(async (stop) => {
+      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+      return stop();
+    });
+    await observer.dispose();
+    expect(result.frames).toBeGreaterThan(0);
+    return result;
+  };
+}
+
+for (const [mode, locale, theme, width, height] of [
+  ["normal", "en", "dark", 1280, 800],
+  ["initial", "en", "dark", 1280, 800],
+  ["live", "es", "light", 1280, 800],
+  ["initial", "es", "light", 375, 812],
+  ["live", "en", "dark", 320, 568],
+] as const) {
+  test(`CA-6: ${mode} motion for deck, story and playlist in ${locale} ${theme} at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: mode === "initial" ? "reduce" : "no-preference" });
+    const gate = Promise.withResolvers<void>();
+    const { diagnostics, posts, html, dialog } = await openLanding(page, async (route) => {
+      await gate.promise;
+      await fulfillJson(route, 200, playlist);
+    });
+    const copy = getDictionary(locale);
+    const banner = page.getByRole("banner");
+    if (locale === "es") await banner.getByRole("button", { name: "Español" }).click();
+    if (theme === "light") await banner.getByRole("button", { name: copy.theme.ariaLabel }).click();
+    await expect(html).toHaveCSS("color-scheme", theme);
+    const field = page.getByRole("textbox", { name: copy.composer.inputLabel });
+    const prompt = "Morning music for a run";
+    const reduced = mode !== "normal";
+    const still = { transformed: false, movedRight: false, faded: false, animating: false };
+    try {
+      await field.fill(prompt);
+      await field.press("Enter");
+      await expect.poll(() => posts).toEqual([{ prompt }]);
+      if (mode === "live") await page.emulateMedia({ reducedMotion: "reduce" });
+      const deck = page.getByRole("region", { name: copy.hero.stageSlotLabel });
+      const front = deck.getByRole("button", {
+        name: locale === "en" ? /^Next album cover:/ : /^Siguiente portada:/,
+      });
+      await expect(deck.locator("[data-active-cover]")).toHaveAttribute(
+        "data-reduced-motion",
+        String(reduced),
+      );
+      const name = await front.getAttribute("aria-label");
+      await front.scrollIntoViewIfNeeded();
+      const finishFront = await observeMotion(
+        page,
+        "[data-active-cover] :is(div:has(> button[aria-describedby]), button[aria-describedby] > span)",
+      );
+      // The layer immediately before the front stays empty in reduced mode.
+      // Include it as a sampling anchor, excluding the permanently offset back stack.
+      const exitLayer =
+        '[data-active-cover] [aria-hidden="true"]:has(+ div > button[aria-describedby])';
+      const finishExit = await observeMotion(page, `${exitLayer}, ${exitLayer} > *`);
+      await front.press("ArrowRight");
+      await expect(front).not.toHaveAccessibleName(name!);
+      const [cover, exit] = await Promise.all([finishFront(), finishExit()]);
+      if (reduced) {
+        expect(cover).toMatchObject(still);
+        expect(exit).toMatchObject(still);
+      } else {
+        expect(cover.transformed).toBe(true);
+        expect(exit.movedRight, "Outgoing cover flies right on ArrowRight").toBe(true);
+      }
+
+      const articles = page.getByRole("article");
+      await expect(articles).toHaveCount(3);
+      const finishStory = await observeMotion(page, "article");
+      for (const article of await articles.all()) {
+        await article.scrollIntoViewIfNeeded();
+        await expect(article.getByRole("heading")).toBeInViewport();
+        await expect(article).toHaveCSS("opacity", "1");
+      }
+      const story = await finishStory();
+      if (reduced) expect(story).toMatchObject(still);
+      else
+        expect
+          .soft(story.transformed || story.faded || story.animating, "Story reveals on scroll")
+          .toBe(true);
+      await expect(page.getByRole("button", { name: copy.composer.cancelLabel })).toBeVisible();
+      await checkWidth(html);
+    } catch (error) {
+      gate.resolve();
+      throw error;
+    }
+    const finishOpen = await observeMotion(page, '[role="dialog"]');
+    gate.resolve();
+    await expect(dialog).toBeVisible();
+    const opening = await finishOpen();
+    if (reduced) expect(opening).toMatchObject(still);
+    else expect(opening.transformed).toBe(true);
+    const { modal } = copy;
+    const list = dialog.getByRole("region", { name: modal.tracklistRegionLabel });
+    await expect(dialog.getByRole("button", { name: modal.closeLabel })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(list).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(list.getByRole("listitem").first().getByRole("button")).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect
+      .poll(() => readUnreleasedAudio(page))
+      .toEqual([{ src: playlist.tracks[0]!.previewUrl, paused: false }]);
+    await checkWidth(dialog);
+    const finishClose = await observeMotion(page, '[role="dialog"]');
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[role="dialog"], [data-base-ui-portal]')).toHaveCount(0);
+    const closing = await finishClose();
+    if (reduced) expect(closing).toMatchObject(still);
+    else expect(closing.transformed).toBe(true);
+    await expect.poll(() => readUnreleasedAudio(page)).toEqual([]);
+    await expect(field).toBeFocused();
+    expect(posts).toEqual([{ prompt }]);
+    expectNoOfflineDiagnostics(diagnostics);
+  });
+}
+
 async function checkKeyboardFocus(target: Locator) {
   await expect(target).toBeFocused();
   await expect(target).toBeVisible();
