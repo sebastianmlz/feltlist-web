@@ -9,10 +9,17 @@
 | T3    | Codex gpt-6.3-astra medium |    0     | Ninguno      | CA-5 aprobado. Lint, typecheck, Vitest (661) y Playwright (113/113) en verde.         |
 | T4    | Codex gpt-6.3-astra medium |    1     | Codex high   | CA-6 aprobado. Lint, typecheck, Vitest (661) y Playwright (120/120) en verde.         |
 | T5    | Codex                      |    —     | —            | CA-5 en Gate 2. Las 3200 lecturas cumplieron el umbral de 4,5:1.                      |
+| T6    | Codex                      |    —     | —            | Ajustes de foco y contraste tras el primer CI del PR #44 (CA-2 y CA-5).               |
 
 ### T5 · Verificación local
 
 Pasaron lint, typecheck y build. Tras agotar el tiempo al ejecutar varias suites simultáneamente, Vitest pasó 666/666 pruebas con dos workers. Playwright offline pasó 119/120. En CA-2, en español y escritorio, se agotó la espera de 750 ms. Al repetir por separado la suite de teclado pasaron las 12/12 pruebas, incluido ese caso.
+
+### T6 · Primer CI del PR #44
+
+Playwright pasó 117/120 pruebas. En claro/es a 375×812, el foco de la portada anterior alcanzó 4,4855:1 y el contorno de «Intentar de nuevo» quedó recortado. En oscuro/en a 1280×800, el foco del campo inválido alcanzó 4,4019:1. Se oscureció `--ring` en claro y se aclaró `--destructive` en oscuro. Al recibir el foco, el botón de reintento se desplaza lo mínimo necesario para mostrar su contorno con margen vertical.
+
+Las lecturas de T5 son históricas y preceden a estos ajustes. La verificación final se consulta en los [checks del PR #44](https://github.com/sebastianmlz/feltlist-web/pull/44/checks).
 
 ## Evidencia de contraste
 

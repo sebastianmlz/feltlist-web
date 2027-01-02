@@ -36,4 +36,10 @@
   - `complejidad:` media
   - Recuperar el foco cuando se deshabilita el deslizador de posición. Medir el contraste de la insignia E y el motivo de la recomendación. Probar la edición tras un 422. Llevar los estilos específicos a sus componentes, identificar la capa de salida con un atributo estable, sustituir la espera fija por una condición verificable y actualizar el seguimiento SDD.
 
+- [x] **T6 — Corregir los fallos de foco detectados en el CI del PR #44**
+  - `cubre:` CA-2, CA-5
+  - `archivos:` `src/app/globals.css`, `src/components/playlist/api-error-banner.tsx`, `tasks.md`, `metricas.md`
+  - `complejidad:` baja
+  - Aumentar el contraste del foco en la portada anterior y el campo inválido. Mantener visible el contorno de «Intentar de nuevo» al recibir el foco en móvil.
+
 Cada tarea corresponde a un commit. Las rutas de producción son candidatas según el diagnóstico. Si el defecto reside en otro archivo, comunicar el ajuste en `motivo`. Al cerrar cada tarea ejecutar `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm test:e2e`.

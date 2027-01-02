@@ -68,7 +68,8 @@ export function ApiErrorBanner({
             type="button"
             disabled={countingDown}
             onClick={onRetry}
-            className="bg-foreground text-background enabled:hover:bg-foreground/90 focus-visible:outline-ring disabled:bg-foreground/10 disabled:text-foreground inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 enabled:cursor-pointer disabled:cursor-not-allowed motion-safe:transition-colors"
+            onFocus={(event) => event.currentTarget.scrollIntoView?.({ block: "nearest" })}
+            className="bg-foreground text-background enabled:hover:bg-foreground/90 focus-visible:outline-ring disabled:bg-foreground/10 disabled:text-foreground inline-flex min-h-11 min-w-0 scroll-my-2 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 enabled:cursor-pointer disabled:cursor-not-allowed motion-safe:transition-colors"
           >
             <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
             {t("composer.errors.retryAction")}

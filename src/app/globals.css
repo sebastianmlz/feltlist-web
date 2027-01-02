@@ -23,7 +23,7 @@
   --destructive-foreground: #ffffff;
   --border: rgba(13, 13, 18, 0.1);
   --input: rgba(13, 13, 18, 0.14);
-  --ring: #003da8;
+  --ring: #00328f;
   --error-icon: #bf203e;
   --warning-icon: #935600;
   --radius: 1rem;
@@ -57,7 +57,7 @@
   --muted-foreground: #9b9baa;
   --accent: #22222c;
   --accent-foreground: #f4f4f7;
-  --destructive: #ff4558;
+  --destructive: #ff6475;
   --destructive-foreground: #ffffff;
   --border: rgba(255, 255, 255, 0.09);
   --input: rgba(255, 255, 255, 0.14);
