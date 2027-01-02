@@ -19,11 +19,13 @@
   --muted-foreground: #5a5a68;
   --accent: #e8e8f0;
   --accent-foreground: #0d0d12;
-  --destructive: #d92d20;
+  --destructive: #b51f19;
   --destructive-foreground: #ffffff;
   --border: rgba(13, 13, 18, 0.1);
   --input: rgba(13, 13, 18, 0.14);
-  --ring: #0066ff;
+  --ring: #00328f;
+  --error-icon: #bf203e;
+  --warning-icon: #935600;
   --radius: 1rem;
 
   /* Wrapped energy spectrum (calibrated for light surfaces) */
@@ -55,11 +57,13 @@
   --muted-foreground: #9b9baa;
   --accent: #22222c;
   --accent-foreground: #f4f4f7;
-  --destructive: #ff4558;
+  --destructive: #ff6475;
   --destructive-foreground: #ffffff;
   --border: rgba(255, 255, 255, 0.09);
   --input: rgba(255, 255, 255, 0.14);
-  --ring: #2f80ff;
+  --ring: #86bdff;
+  --error-icon: var(--felt-coral);
+  --warning-icon: var(--felt-amber);
 
   /* Wrapped energy spectrum (phosphorescent on dark) */
   --felt-blue: #2f80ff;
@@ -94,6 +98,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-error-icon: var(--error-icon);
+  --color-warning-icon: var(--warning-icon);
   --color-felt-blue: var(--felt-blue);
   --color-felt-coral: var(--felt-coral);
   --color-felt-green: var(--felt-green);
@@ -114,5 +120,9 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family:
+    var(--font-geist-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import type { PlaylistTrack } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -23,8 +24,17 @@ const range =
 
 export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
   const { messages, t } = useI18n();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const positionFocused = useRef(false);
   const labels = messages.modal.player;
   const { activeTrack: track, status, position, duration, volume, muted } = player;
+  const positionDisabled = status === "ended" || status === "error" || status === "loading";
+  useLayoutEffect(() => {
+    if (!track || positionDisabled) {
+      if (positionFocused.current) toggleRef.current?.focus();
+      positionFocused.current = false;
+    }
+  }, [track, positionDisabled]);
   if (!track) return null;
   const cover = normalizeTrackCoverUrl(track.coverUrl);
   const running = status === "playing" || status === "loading";
@@ -32,7 +42,7 @@ export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
   const Sound = muted || volume === 0 ? VolumeX : Volume2;
   const elapsed = formatTrackDuration(Math.floor(position));
   const total = formatTrackDuration(duration);
-  const hasNext = tracks.slice(tracks.indexOf(track) + 1).some(hasTrackPreview);
+  const upcoming = tracks.slice(tracks.indexOf(track) + 1).filter(hasTrackPreview);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-foreground md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)_auto] md:gap-x-4">
       <div className="flex min-w-0 items-center gap-3">
@@ -48,6 +58,7 @@ export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
       </div>
       <div className="flex items-center gap-1">
         <button
+          ref={toggleRef}
           type="button"
           className="grid size-11 cursor-pointer place-items-center rounded-full bg-felt-green text-black hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           aria-label={running ? labels.pause : labels.play}
@@ -58,9 +69,15 @@ export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
         <button
           type="button"
           className={iconButton}
-          disabled={!hasNext}
+          disabled={upcoming.length === 0}
           aria-label={labels.next}
-          onClick={player.next}
+          onClick={(event) => {
+            // Move focus before the last skip disables this button.
+            if (upcoming.length === 1 && event.currentTarget === document.activeElement) {
+              toggleRef.current?.focus();
+            }
+            player.next();
+          }}
         >
           <SkipForward aria-hidden="true" className="size-4 fill-current" />
         </button>
@@ -75,7 +92,14 @@ export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
           max={duration}
           step={0.1}
           value={position}
-          disabled={status === "ended" || status === "error" || status === "loading"}
+          disabled={positionDisabled}
+          onFocus={() => {
+            positionFocused.current = true;
+          }}
+          onBlur={(event) => {
+            // Disabling the slider can fire blur before the layout effect runs.
+            if (!event.currentTarget.disabled) positionFocused.current = false;
+          }}
           onChange={(event) => player.seek(event.currentTarget.valueAsNumber)}
         />
         <span>{total}</span>

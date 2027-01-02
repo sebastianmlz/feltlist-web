@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { mockPreviewAudio } from "./support/audio";
 
 import {
   GENERATE_ENDPOINT_PATTERN,
@@ -8,6 +9,11 @@ import {
   fulfillJson,
   installOfflineGuard,
 } from "./support/offline";
+
+test.use({ serviceWorkers: "block" });
+test.beforeEach(async ({ page }) => {
+  await mockPreviewAudio(page);
+});
 
 const EN_COPY = {
   composerRegion: "Prompt composer",
@@ -150,6 +156,93 @@ async function getRequiredBox(locator: Locator, description: string) {
   expect(rect.width, `${description} should have positive width`).toBeGreaterThan(0);
   expect(rect.height, `${description} should have positive height`).toBeGreaterThan(0);
   return rect;
+}
+
+// Motion can write styles directly on each frame, outside the Web Animations API.
+async function sampleLoading(surface: Locator) {
+  return surface.evaluateAll(async (roots) => {
+    const frames = new Set<string>();
+    let looping = false;
+    for (let i = 0; i < 6; i++) {
+      await new Promise(requestAnimationFrame);
+      const styles = roots.flatMap((root) => {
+        looping ||= root
+          .getAnimations({ subtree: true })
+          .some((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity);
+        return [root, ...root.querySelectorAll("*")].map((node) => {
+          const style = getComputedStyle(node);
+          return [style.transform, style.opacity, style.rotate, style.translate, style.scale];
+        });
+      });
+      frames.add(JSON.stringify(styles));
+    }
+    return { moving: frames.size > 1, looping };
+  });
+}
+
+for (const mode of ["initial", "live"] as const) {
+  test(`CA-6: ${mode} reduction stops waves, pulse and spinner while messages and Escape work`, async ({
+    page,
+  }) => {
+    const diagnostics = await installOfflineGuard(page);
+    const gate = Promise.withResolvers<void>();
+    let posts = 0;
+    await page.route(GENERATE_ENDPOINT_PATTERN, async (route) => {
+      if (await fulfillCorsPreflight(route)) return;
+      if (route.request().method() !== "POST") return route.fallback();
+      posts++;
+      await gate.promise;
+      await fulfillJson(route, 200, createPlaylistResponse());
+    });
+    await page.emulateMedia({ reducedMotion: mode === "initial" ? "reduce" : "no-preference" });
+    await page.goto("/");
+    const composer = getComposerLocators(page);
+    const prompt = "Calm ambient music for reading";
+    try {
+      await composer.textarea.fill(prompt);
+      await composer.textarea.press("Enter");
+      await expect.poll(() => posts).toBe(1);
+      await expect(composer.status).toHaveText(EN_COPY.loadingSteps.readingMood);
+      const layers = composer.aura.locator(':scope > [aria-hidden="true"]');
+      await expect(layers.first()).toBeVisible();
+      await expect(composer.submittingButton).toBeVisible();
+      if (mode === "live") {
+        // Let the entrance finish so it cannot stand in for the continuous effects.
+        await expect(composer.status).toHaveText(EN_COPY.loadingSteps.matchingTracks, {
+          timeout: 6000,
+        });
+        await expect
+          .poll(async () => (await sampleLoading(layers.locator("svg"))).moving)
+          .toBe(true);
+        await expect
+          .poll(async () => (await sampleLoading(composer.submittingButton.locator("svg"))).moving)
+          .toBe(true);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+      }
+      await expect(composer.aura).toHaveAttribute("data-motion-mode", "reduced");
+      const still = { moving: false, looping: false };
+      await expect.poll(() => sampleLoading(layers)).toEqual(still);
+      await expect.poll(() => sampleLoading(composer.submittingButton)).toEqual(still);
+      await expect(composer.status).toHaveText(
+        mode === "live"
+          ? EN_COPY.loadingSteps.fittingDuration
+          : EN_COPY.loadingSteps.matchingTracks,
+        { timeout: 6000 },
+      );
+      await expect(composer.submittingButton).toBeVisible();
+      expect(await sampleLoading(layers)).toEqual(still);
+      expect(await sampleLoading(composer.submittingButton)).toEqual(still);
+      await page.keyboard.press("Escape");
+      await expect(composer.status).toHaveText(EN_COPY.cancelledStatus);
+      await expect(composer.textarea).toBeFocused();
+      await expect(composer.textarea).toHaveValue(prompt);
+      await expect(layers).toHaveCount(0);
+    } finally {
+      gate.resolve();
+    }
+    expect(posts).toBe(1);
+    expectNoOfflineDiagnostics(diagnostics);
+  });
 }
 
 test.describe("010-wrapped-loading-motion", () => {

@@ -718,7 +718,11 @@ export function CoverDeck({
           })}
         </div>
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
+        <div
+          data-cover-exit-layer=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30"
+        >
           <AnimatePresence initial={false}>
             {!prefersReducedMotion && exitingCard ? (
               <motion.div
@@ -756,6 +760,7 @@ export function CoverDeck({
         </div>
 
         <motion.div
+          tabIndex={-1}
           drag={canCycle && !prefersReducedMotion ? "x" : false}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.85}
@@ -785,8 +790,8 @@ export function CoverDeck({
             onClick={handleFrontClick}
             onKeyDown={handleFrontKeyDown}
             className={cn(
-              "group relative block size-full rounded-2xl text-left",
-              "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+              "group relative block size-full scroll-my-3 rounded-2xl text-left",
+              "focus-visible:ring-5 focus-visible:ring-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             )}
           >
             <motion.span
@@ -826,7 +831,7 @@ export function CoverDeck({
               onClick={retreatCover}
               className={cn(
                 "inline-flex size-11 items-center justify-center rounded-full border border-border bg-card/85 text-foreground/85 transition-colors hover:bg-accent hover:text-foreground sm:size-9",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                "focus-visible:ring-5 focus-visible:ring-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               )}
             >
               <ChevronLeft className="size-4" aria-hidden="true" />

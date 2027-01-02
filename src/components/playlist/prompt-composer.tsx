@@ -114,12 +114,11 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
         <GlassCard
           className={cn(
             "p-3.5 has-[textarea:focus]:ring-2 sm:px-4 sm:py-3",
-            invalid
-              ? "has-[textarea:focus]:ring-destructive"
-              : "has-[textarea:focus]:ring-felt-blue",
+            invalid ? "has-[textarea:focus]:ring-destructive" : "has-[textarea:focus]:ring-ring",
           )}
         >
           <form
+            className="scroll-my-6"
             onSubmit={(event) => {
               event.preventDefault();
               if (submitBlocked) return;
@@ -147,6 +146,10 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
               placeholder={composer.placeholder}
               aria-invalid={invalid}
               aria-describedby={`${guidanceId} ${countId}`}
+              onFocus={(event) => {
+                // The focus ring surrounds the whole Glass card, beyond the text caret.
+                event.currentTarget.form?.scrollIntoView?.({ block: "nearest" });
+              }}
               onChange={(event) => editPrompt(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (
@@ -219,7 +222,10 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
         error={error}
         remainingSeconds={retryCountdown.remainingSeconds}
         countdownReady={retryCountdown.isReady}
-        onRetry={() => input.current?.form?.requestSubmit()}
+        onRetry={() => {
+          input.current?.focus();
+          input.current?.form?.requestSubmit();
+        }}
       />
       <p
         role="status"
@@ -281,7 +287,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
               type="button"
               disabled={loading}
               onClick={() => selectExample(t(promptKey))}
-              className="min-h-9 cursor-pointer touch-manipulation rounded-full border border-(--glass-border)! px-3 text-xs font-medium hover:border-felt-blue! hover:bg-felt-blue/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-safe:transition-colors"
+              className="min-h-9 scroll-my-2 cursor-pointer touch-manipulation rounded-full border border-(--glass-border)! px-3 text-xs font-medium hover:border-felt-blue! hover:bg-felt-blue/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60 motion-safe:transition-colors"
             >
               {t(labelKey)}
             </button>

@@ -92,7 +92,7 @@ export function TrackRow({
               { title, artist },
             )}
             onClick={() => onToggleTrack?.(track)}
-            className="absolute -right-1 -bottom-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-card! bg-foreground text-background shadow-sm hover:bg-felt-green hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-pressed:bg-felt-green aria-pressed:text-black motion-safe:transition-colors"
+            className="absolute -right-1 -bottom-1 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-card! bg-foreground text-background shadow-sm hover:bg-felt-green hover:text-black focus-visible:ring-5 focus-visible:ring-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground aria-pressed:bg-felt-green aria-pressed:text-black motion-safe:transition-colors"
           >
             <PreviewIcon aria-hidden="true" className="size-4 fill-current" />
           </button>

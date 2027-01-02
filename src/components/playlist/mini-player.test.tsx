@@ -38,17 +38,40 @@ function setup(status: ReturnType<typeof useAudioPreview>["status"], locale: Loc
     setMuted: vi.fn(),
     setVolume: vi.fn(),
   };
-  render(
+  const view = (current: typeof status) => (
     <LanguageProvider defaultLocale={locale}>
       <MiniPlayer
-        player={player}
+        player={{ ...player, status: current }}
         tracks={[track, { ...track, deezerTrackId: "2", previewUrl: null, previewSource: "none" }]}
       />
-    </LanguageProvider>,
+    </LanguageProvider>
   );
-  return player;
+  const { rerender } = render(view(status));
+  return { ...player, updateStatus: (current: typeof status) => rerender(view(current)) };
 }
 afterEach(cleanup);
+
+it.each(["ended", "error", "loading"] as const)(
+  "returns focus from position to the toggle on %s",
+  (status) => {
+    const player = setup("playing");
+    const position = screen.getByRole("slider", { name: "Preview position" });
+    position.focus();
+    player.updateStatus(status);
+    expect(position.hasAttribute("disabled")).toBe(true);
+    const name = status === "loading" ? "Pause preview" : "Play preview";
+    expect(document.activeElement).toBe(screen.getByRole("button", { name }));
+  },
+);
+
+it("leaves focus on volume when playback ends", () => {
+  const player = setup("playing");
+  const volume = screen.getByRole("slider", { name: "Volume" });
+  screen.getByRole("slider", { name: "Preview position" }).focus();
+  volume.focus();
+  player.updateStatus("ended");
+  expect(document.activeElement).toBe(volume);
+});
 
 it("shows the active song and delegates transport, position and sound", async () => {
   const user = userEvent.setup();
