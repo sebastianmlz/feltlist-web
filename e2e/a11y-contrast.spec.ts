@@ -29,6 +29,20 @@ const mask = `
   body:has([data-probe]:focus-visible) * { -webkit-text-fill-color:transparent !important }
 `;
 
+async function waitForDialogEntry(dialog: Locator) {
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await dialog.evaluate(async (el) => {
+    const animations = el
+      .getAnimations({ subtree: true })
+      .filter(
+        (animation) =>
+          animation.playState === "running" &&
+          Number.isFinite(animation.effect?.getComputedTiming().endTime),
+      );
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+  });
+}
+
 async function sample(target: Locator, state: string) {
   const page = target.page();
   const { width, height } = page.viewportSize()!;
@@ -262,6 +276,7 @@ const covers = ["#1257ad", "#752eb4", "#c32e77", "#078058"].map((fill, i) =>
   createOfflineCoverDataUri(String(i + 1), fill),
 );
 const sources = ["deezer", "none", "itunes", "none"] as const;
+const trackReason = "Steady beat";
 const playlist = {
   title: "Sunrise Circuit",
   moodSummary: "Bright guitars and steady beats for an early run.",
@@ -279,7 +294,7 @@ const playlist = {
   constraintsApplied: {
     targetTrackCount: 4,
     targetDurationSec: 1800,
-    allowExplicit: false,
+    allowExplicit: true,
     popularityBalance: "balanced",
     moodTags: ["upbeat"],
   },
@@ -307,7 +322,8 @@ const playlist = {
     artist: "Daybreak",
     album: "First Light",
     durationSec: 450,
-    explicit: false,
+    explicit: i === 0,
+    reason: i === 0 ? trackReason : undefined,
     popularityRank: 125000,
     coverUrl: covers[i]!,
     previewSource,
@@ -511,11 +527,17 @@ for (const [width, height, locale, theme, motion] of [
       const rows = list.getByRole("listitem");
       const first = rows.first().getByRole("button");
       await expect(header.getByRole("status")).toBeVisible();
-      if (motion === "no-preference") await page.waitForTimeout(500);
+      await waitForDialogEntry(dialog);
       await read(header, "partial");
       await control(close, "close");
       await focus(list, "scroll region");
-      await read(rows.first(), "track");
+      await expect(
+        rows.first().getByRole("img", { name: modal.tracklist.explicitLabel }),
+      ).toBeVisible();
+      const trackSamples = await read(rows.first(), "track");
+      expect(trackSamples.map(({ label }) => label)).toEqual(
+        expect.arrayContaining(["E", trackReason]),
+      );
       await control(first, "preview");
       await expect(rows.nth(1).getByText(modal.tracklist.noPreviewBadge)).toBeVisible();
       await expect(rows.nth(1).getByRole("button")).toHaveCount(0);
@@ -564,7 +586,7 @@ for (const [width, height, locale, theme, motion] of [
       await field.press("Enter");
       await expect(header).toBeVisible();
       await expect(header.getByRole("status")).toHaveCount(0);
-      if (motion === "no-preference") await page.waitForTimeout(500);
+      await waitForDialogEntry(dialog);
       await read(header, "complete");
       expectNoOfflineDiagnostics(diagnostics, {
         allowedConsoleErrorPattern: /Failed to load resource.*(503|422)/,

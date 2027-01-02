@@ -30,4 +30,10 @@
   - `complejidad:` media
   - Retener la generación para alternar la preferencia y verificar que no queden bucles. Cubrir mazo, historia al desplazarse, cancelación y transición del diálogo con el escenario integrado. Contrastar con el modo normal y corregir solo los efectos residuales detectados.
 
+- [x] **T5 — Resolver los hallazgos F1–F7 de Gate 2**
+  - `cubre:` CA-1, CA-2, CA-3, CA-4, CA-5, CA-6
+  - `archivos:` `src/components/playlist/mini-player.tsx`, `src/components/playlist/mini-player.test.tsx`, `src/components/playlist/api-error-banner.tsx`, `src/components/playlist/prompt-composer.tsx`, `src/components/playlist/prompt-composer.test.tsx`, `src/components/playlist/track-row.tsx`, `src/components/landing/cover-deck.tsx`, `src/app/globals.css`, `e2e/a11y-keyboard.spec.ts`, `e2e/a11y-contrast.spec.ts`, `e2e/mvp-offline-flows.spec.ts`, `requirements.md`, `tasks.md`, `metricas.md`
+  - `complejidad:` media
+  - Recuperar el foco cuando se deshabilita el deslizador de posición. Medir el contraste de la insignia E y el motivo de la recomendación. Probar la edición tras un 422. Llevar los estilos específicos a sus componentes, identificar la capa de salida con un atributo estable, sustituir la espera fija por una condición verificable y actualizar el seguimiento SDD.
+
 Cada tarea corresponde a un commit. Las rutas de producción son candidatas según el diagnóstico. Si el defecto reside en otro archivo, comunicar el ajuste en `motivo`. Al cerrar cada tarea ejecutar `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm test:e2e`.

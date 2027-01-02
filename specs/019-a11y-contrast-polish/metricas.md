@@ -8,8 +8,28 @@
 | T2    | Codex gpt-6.3-astra medium |    0     | Ninguno      | CA-3 y CA-4 aprobados. Lint, typecheck, Vitest (661) y Playwright (105/105) en verde. |
 | T3    | Codex gpt-6.3-astra medium |    0     | Ninguno      | CA-5 aprobado. Lint, typecheck, Vitest (661) y Playwright (113/113) en verde.         |
 | T4    | Codex gpt-6.3-astra medium |    1     | Codex high   | CA-6 aprobado. Lint, typecheck, Vitest (661) y Playwright (120/120) en verde.         |
+| T5    | Codex                      |    —     | —            | CA-5 en Gate 2. Las 3200 lecturas cumplieron el umbral de 4,5:1.                      |
+
+### T5 · Verificación local
+
+Pasaron lint, typecheck y build. Tras agotar el tiempo al ejecutar varias suites simultáneamente, Vitest pasó 666/666 pruebas con dos workers. Playwright offline pasó 119/120. En CA-2, en español y escritorio, se agotó la espera de 750 ms. Al repetir por separado la suite de teclado pasaron las 12/12 pruebas, incluido ese caso.
 
 ## Evidencia de contraste
+
+### T5 · Verificación de Gate 2
+
+En Chromium, las 3200 lecturas alcanzaron al menos 4,5:1 sin redondear. El mínimo global fue 4,51191125984017:1 en el icono de reapertura con foco (#0066ff sobre #f7f7f7), en tema claro, inglés y movimiento reducido a 1280×800.
+
+Se midieron la insignia de contenido explícito y el motivo de la recomendación en reposo y durante la reproducción. Los mínimos de ambos elementos se dieron durante la reproducción.
+
+| Tema   | Glass  | Insignia E | Motivo «Steady beat» |
+| ------ | ------ | ---------: | -------------------: |
+| Claro  | CSS    |  10,6342:1 |             8,4489:1 |
+| Claro  | WebGL2 |  11,1012:1 |             8,5067:1 |
+| Oscuro | CSS    |  10,3542:1 |             9,6004:1 |
+| Oscuro | WebGL2 |  10,4658:1 |             9,6004:1 |
+
+### T3 · Comparación histórica antes y después de la corrección
 
 En Chromium se tomaron 3184 lecturas por versión. Antes, 98 quedaron por debajo de 4,5:1. Después, ninguna. La prueba compara sin redondear. El mínimo final fue 4,51191125984017:1 en el icono de reapertura claro y 4,512343669742614:1 en el foco del campo inválido oscuro con WebGL2.
 
@@ -84,16 +104,16 @@ La revelación normal de ProductStory fallaba tras hidratar porque Motion solo l
 
 ## Auditorías
 
-| Ronda | Auditor | Hallazgos | Tomados | Notas         |
-| ----- | ------- | :-------: | :-----: | ------------- |
-| Spec  | —       |     —     |    —    | Sin registrar |
-| Rama  | —       |     —     |    —    | Sin registrar |
+| Ronda | Auditor           | Hallazgos | Tomados | Notas                                                                                  |
+| ----- | ----------------- | :-------: | :-----: | -------------------------------------------------------------------------------------- |
+| Spec  | —                 |     —     |    —    | Sin registrar                                                                          |
+| Rama  | agy (Antigravity) |     7     |    7    | Se tomaron F1–F7, incluido F6, opcional, para sustituir las esperas fijas del diálogo. |
 
 ## Observaciones del evaluador
 
-| Tarea | Observación                                                                                                                                                                          |      ¿Se tomó?      |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-----------------: |
-| T1    | `e2e/a11y-keyboard.spec.ts` comprueba la edición tras 503 y la desaparición del reintento tras 422. Se propone probar la edición con teclado también tras 422.                       | Pendiente de Gate 2 |
-| T2    | El fallo de audio se simula con el foco en la fila. Se propone probar también el foco en el deslizador de posición cuando se deshabilita por error o fin de pista.                   | Pendiente de Gate 2 |
-| T3    | En `e2e/a11y-contrast.spec.ts` las pistas simuladas carecen de `explicit` y `reason`. Se propone añadir una pista con ambos para medir la insignia E y el texto secundario opcional. | Pendiente de Gate 2 |
-| T4    | El selector de la capa saliente en mvp-offline-flows.spec.ts depende de su posición junto a la portada frontal.                                                                      | Pendiente de Gate 2 |
+| Tarea | Observación                                                                                                                                                                          | ¿Se tomó? |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------: |
+| T1    | `e2e/a11y-keyboard.spec.ts` comprueba la edición tras 503 y la desaparición del reintento tras 422. Se propone probar la edición con teclado también tras 422.                       |    Sí     |
+| T2    | El fallo de audio se simula con el foco en la fila. Se propone probar también el foco en el deslizador de posición cuando se deshabilita por error o fin de pista.                   |    Sí     |
+| T3    | En `e2e/a11y-contrast.spec.ts` las pistas simuladas carecen de `explicit` y `reason`. Se propone añadir una pista con ambos para medir la insignia E y el texto secundario opcional. |    Sí     |
+| T4    | El selector de la capa saliente en mvp-offline-flows.spec.ts depende de su posición junto a la portada frontal.                                                                      |    Sí     |

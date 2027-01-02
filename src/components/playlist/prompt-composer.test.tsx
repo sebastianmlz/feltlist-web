@@ -1252,6 +1252,33 @@ describe("PromptComposer — 011-api-error-feedback", () => {
     },
   );
 
+  it("returns focus to the prompt for keyboard edits when a retry fails with 422", async () => {
+    const { user, generatePlaylist } = renderComposer();
+    generatePlaylist
+      .mockRejectedValueOnce(
+        new FeltlistApiError({ code: "LLM_UNAVAILABLE", message: "Unavailable", status: 503 }),
+      )
+      .mockRejectedValueOnce(
+        new FeltlistApiError({ code: "INSUFFICIENT_TRACKS", message: "Too few", status: 422 }),
+      );
+
+    const textarea = getTextarea("en");
+    await user.type(textarea, "Soft jazz{Enter}");
+    const retry = await screen.findByRole("button", {
+      name: dictionaries.en.composer.errors.retryAction,
+    });
+    retry.focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      dictionaries.en.composer.errors.insufficientTracks,
+    );
+    expect(document.activeElement).toBe(textarea);
+    await user.keyboard("{End} piano");
+    expect(textarea.value).toBe("Soft jazz piano");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("CA-3: clicking inline Try again on a retryable error clears the banner and retries the preserved prompt", async () => {
     const playlist = createPlaylistFixture({ title: "Recovered Mix", trackCount: 6 });
     const { user, generatePlaylist, getPlaylistState } = renderComposer();
@@ -1272,9 +1299,7 @@ describe("PromptComposer — 011-api-error-feedback", () => {
     await user.click(getSubmitButton("en"));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe(
-        "CATALOG_UNAVAILABLE",
-      );
+      expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("CATALOG_UNAVAILABLE");
     });
 
     const retryButton = within(screen.getByRole("alert")).getByRole("button", {
@@ -1360,9 +1385,10 @@ describe("PromptComposer — 011-api-error-feedback", () => {
     expect(textarea.value).toBe(editedPrompt);
     expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("RATE_LIMITED");
     expect(
-      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
-        "data-retry-countdown",
-      ),
+      screen
+        .getByRole("alert")
+        .querySelector("[data-retry-countdown]")
+        ?.getAttribute("data-retry-countdown"),
     ).toBe("3");
 
     // Advance 1 second: 3 -> 2.
@@ -1370,9 +1396,10 @@ describe("PromptComposer — 011-api-error-feedback", () => {
       vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS);
     });
     expect(
-      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
-        "data-retry-countdown",
-      ),
+      screen
+        .getByRole("alert")
+        .querySelector("[data-retry-countdown]")
+        ?.getAttribute("data-retry-countdown"),
     ).toBe("2");
 
     // Switch EN -> ES mid-countdown without resetting the counter or losing edits.
@@ -1394,9 +1421,10 @@ describe("PromptComposer — 011-api-error-feedback", () => {
     expect(getTextarea("es").value).toBe(chipPrompt);
     expect(screen.getByRole("alert").getAttribute("data-error-code")).toBe("RATE_LIMITED");
     expect(
-      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
-        "data-retry-countdown",
-      ),
+      screen
+        .getByRole("alert")
+        .querySelector("[data-retry-countdown]")
+        ?.getAttribute("data-retry-countdown"),
     ).toBe("2");
 
     // Advance 2 -> 1 -> 0.
@@ -1404,9 +1432,10 @@ describe("PromptComposer — 011-api-error-feedback", () => {
       vi.advanceTimersByTime(RETRY_COUNTDOWN_TICK_MS);
     });
     expect(
-      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
-        "data-retry-countdown",
-      ),
+      screen
+        .getByRole("alert")
+        .querySelector("[data-retry-countdown]")
+        ?.getAttribute("data-retry-countdown"),
     ).toBe("1");
 
     act(() => {
@@ -1462,9 +1491,10 @@ describe("PromptComposer — 011-api-error-feedback", () => {
     });
 
     expect(
-      screen.getByRole("alert").querySelector("[data-retry-countdown]")?.getAttribute(
-        "data-retry-countdown",
-      ),
+      screen
+        .getByRole("alert")
+        .querySelector("[data-retry-countdown]")
+        ?.getAttribute("data-retry-countdown"),
     ).toBe("1");
 
     act(() => {
@@ -1611,7 +1641,9 @@ describe("PromptComposer — 012-session-playlist-reopen", () => {
     expect(getPlaylistState()?.isModalOpen).toBe(false);
     expect(getPlaylistState()?.hasSavedPlaylist).toBe(true);
     expect(getPlaylistState()?.playlist).toEqual(playlist);
-    expect(getPlaylistState()?.lastPrompt).toBe("30 minutes of upbeat indie rock for a morning run");
+    expect(getPlaylistState()?.lastPrompt).toBe(
+      "30 minutes of upbeat indie rock for a morning run",
+    );
 
     const reopenButton = getReopenButton("en");
     expect(reopenButton.disabled).toBe(false);
@@ -1853,13 +1885,13 @@ describe("PromptComposer — 012-session-playlist-reopen", () => {
         count: secondPlaylist.trackCount,
       }),
     );
-    expect(JSON.parse(window.sessionStorage.getItem(PLAYLIST_SESSION_STORAGE_KEY) as string)).toEqual(
-      {
-        version: PLAYLIST_SESSION_SCHEMA_VERSION,
-        prompt: "Fourth generation replacing cache",
-        playlist: secondPlaylist,
-      },
-    );
+    expect(
+      JSON.parse(window.sessionStorage.getItem(PLAYLIST_SESSION_STORAGE_KEY) as string),
+    ).toEqual({
+      version: PLAYLIST_SESSION_SCHEMA_VERSION,
+      prompt: "Fourth generation replacing cache",
+      playlist: secondPlaylist,
+    });
   });
 
   it("CA-3: reopens the saved playlist without another request during a 429 Retry-After cooldown", async () => {

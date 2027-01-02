@@ -98,6 +98,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-error-icon: var(--error-icon);
+  --color-warning-icon: var(--warning-icon);
   --color-felt-blue: var(--felt-blue);
   --color-felt-coral: var(--felt-coral);
   --color-felt-green: var(--felt-green);
@@ -118,25 +120,9 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-}
-
-/* Keep the Wrapped palette intact for the aura, borders and gradients. */
-[data-glass-mode]:has(textarea:focus:not([aria-invalid="true"])) {
-  --tw-ring-color: var(--ring);
-}
-
-[data-error-code] > .text-felt-coral {
-  color: var(--error-icon);
-}
-
-[data-error-code] > .text-felt-amber {
-  color: var(--warning-icon);
-}
-
-/* Give the outline a solid backing over variable artwork and halos. */
-[data-active-cover] button:focus-visible,
-[data-playing] button[aria-pressed]:focus-visible {
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--card);
+  font-family:
+    var(--font-geist-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { PlaylistTrack } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -25,8 +25,16 @@ const range =
 export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
   const { messages, t } = useI18n();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const positionFocused = useRef(false);
   const labels = messages.modal.player;
   const { activeTrack: track, status, position, duration, volume, muted } = player;
+  const positionDisabled = status === "ended" || status === "error" || status === "loading";
+  useLayoutEffect(() => {
+    if (!track || positionDisabled) {
+      if (positionFocused.current) toggleRef.current?.focus();
+      positionFocused.current = false;
+    }
+  }, [track, positionDisabled]);
   if (!track) return null;
   const cover = normalizeTrackCoverUrl(track.coverUrl);
   const running = status === "playing" || status === "loading";
@@ -84,7 +92,14 @@ export function MiniPlayer({ player, tracks }: MiniPlayerProps) {
           max={duration}
           step={0.1}
           value={position}
-          disabled={status === "ended" || status === "error" || status === "loading"}
+          disabled={positionDisabled}
+          onFocus={() => {
+            positionFocused.current = true;
+          }}
+          onBlur={(event) => {
+            // Disabling the slider can fire blur before the layout effect runs.
+            if (!event.currentTarget.disabled) positionFocused.current = false;
+          }}
           onChange={(event) => player.seek(event.currentTarget.valueAsNumber)}
         />
         <span>{total}</span>

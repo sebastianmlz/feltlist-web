@@ -513,10 +513,8 @@ for (const [mode, locale, theme, width, height] of [
         page,
         "[data-active-cover] :is(div:has(> button[aria-describedby]), button[aria-describedby] > span)",
       );
-      // The layer immediately before the front stays empty in reduced mode.
-      // Include it as a sampling anchor, excluding the permanently offset back stack.
-      const exitLayer =
-        '[data-active-cover] [aria-hidden="true"]:has(+ div > button[aria-describedby])';
+      // Sample the layer itself too, since it stays empty in reduced mode.
+      const exitLayer = "[data-cover-exit-layer]";
       const finishExit = await observeMotion(page, `${exitLayer}, ${exitLayer} > *`);
       await front.press("ArrowRight");
       await expect(front).not.toHaveAccessibleName(name!);
@@ -781,6 +779,22 @@ for (const [width, height, locale, theme] of [
       await expect(dialog.locator(":focus")).toHaveCount(1);
     }
     await checkKeyboardFocus(pause);
+    const finishPreview = (event: "ended" | "error") =>
+      page.evaluate((type) => {
+        const { offlineAudioInstances } = window as typeof window & {
+          offlineAudioInstances: HTMLAudioElement[];
+        };
+        offlineAudioInstances.find((audio) => !audio.paused)?.dispatchEvent(new Event(type));
+      }, event);
+    for (const event of ["ended", "error"] as const) {
+      await tabThrough([position]);
+      await finishPreview(event);
+      await expect(position).toBeDisabled();
+      await checkKeyboardFocus(button(labels.play));
+      await key("Space");
+      await expect(position).toBeEnabled();
+      await checkKeyboardFocus(pause);
+    }
     await tabThrough([position]);
     await key("Escape");
     await expect(dialog).toHaveCount(0);
@@ -797,12 +811,7 @@ for (const [width, height, locale, theme] of [
     await tabThrough([list, first]);
     await key("Enter");
     await expect.poll(() => readUnreleasedAudio(page)).toEqual([active]);
-    await page.evaluate(() => {
-      const { offlineAudioInstances } = window as typeof window & {
-        offlineAudioInstances: HTMLAudioElement[];
-      };
-      offlineAudioInstances.find((audio) => !audio.paused)?.dispatchEvent(new Event("error"));
-    });
+    await finishPreview("error");
     await expect(player.getByRole("alert")).toHaveText(labels.error);
     await expect.poll(() => readUnreleasedAudio(page)).toEqual([]);
     await checkKeyboardFocus(first);

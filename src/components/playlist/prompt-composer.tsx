@@ -114,9 +114,7 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
         <GlassCard
           className={cn(
             "p-3.5 has-[textarea:focus]:ring-2 sm:px-4 sm:py-3",
-            invalid
-              ? "has-[textarea:focus]:ring-destructive"
-              : "has-[textarea:focus]:ring-felt-blue",
+            invalid ? "has-[textarea:focus]:ring-destructive" : "has-[textarea:focus]:ring-ring",
           )}
         >
           <form
@@ -224,7 +222,10 @@ export function PromptComposer({ className }: PromptComposerProps = {}): React.J
         error={error}
         remainingSeconds={retryCountdown.remainingSeconds}
         countdownReady={retryCountdown.isReady}
-        onRetry={() => input.current?.form?.requestSubmit()}
+        onRetry={() => {
+          input.current?.focus();
+          input.current?.form?.requestSubmit();
+        }}
       />
       <p
         role="status"

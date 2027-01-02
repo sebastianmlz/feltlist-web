@@ -45,7 +45,7 @@ export function ApiErrorBanner({
     >
       <Icon
         aria-hidden="true"
-        className={cn("size-5 shrink-0", warning ? "text-felt-amber" : "text-felt-coral")}
+        className={cn("size-5 shrink-0", warning ? "text-warning-icon" : "text-error-icon")}
       />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-[1_1_18rem]">

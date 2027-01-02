@@ -293,6 +293,12 @@ for (const viewport of [
         await expect(alert).toContainText(composer.errors.insufficientTracks);
         await expect(retry).toHaveCount(0);
         const edited = { prompt: prompt + " solo" };
+        await expectFocus(field);
+        await expect(field).toHaveValue(edited.prompt);
+        await page.keyboard.press("Control+End");
+        await page.keyboard.type(" acoustic");
+        await expect(field).toHaveValue(edited.prompt + " acoustic");
+        await expect(alert).toHaveCount(0);
         expect(posts).toEqual([{ prompt }, { prompt }, { prompt }, edited, edited]);
       });
     });
